@@ -1,0 +1,10 @@
+{
+  "run_id": "1002",
+  "cause": "The 'requests' package is imported but missing from the project's dependencies.",
+  "evidence": [
+    {"source": "log", "quote": "ModuleNotFoundError: No module named 'requests'"},
+    {"source": "log", "quote": "sample_app/client.py:1: in <module>"}
+  ],
+  "confidence": 0.95,
+  "status": "diagnosed"
+}

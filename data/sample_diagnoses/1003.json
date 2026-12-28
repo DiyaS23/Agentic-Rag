@@ -1,0 +1,10 @@
+{
+  "run_id": "1003",
+  "cause": "The environment variable APP_DB_URL is not set when tests run.",
+  "evidence": [
+    {"source": "log", "quote": "KeyError: 'APP_DB_URL'"},
+    {"source": "log", "quote": "sample_app/config.py:5: KeyError"}
+  ],
+  "confidence": 0.8,
+  "status": "diagnosed"
+}

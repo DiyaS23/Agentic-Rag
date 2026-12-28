@@ -1,0 +1,15 @@
+##[group]Run pytest
+============================= test session starts ==============================
+collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+_________________________ ERROR collecting tests/test_api.py ___________________
+tests/test_api.py:1: in <module>
+    from sample_app.client import fetch_status
+sample_app/client.py:1: in <module>
+    import requests
+E   ModuleNotFoundError: No module named 'requests'
+=========================== short test summary info ============================
+ERROR tests/test_api.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+##[error]Process completed with exit code 2.
