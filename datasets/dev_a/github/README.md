@@ -18,7 +18,7 @@ Secret scans (5.5) must allow-list the `FAKE` marker.
 
 ## Scenario IDs
 
-Run `7100000001 + n` and job IDs `8100000000 + 10 * n + k` (n = scenario index in creation order, k = job position starting at 1). `missing_dependency_artifact_not_found` was added last (run `7100000016`, jobs `8100000151` to `8100000153`), and `ambiguous_commons_lang3_removed` keeps the IDs it had before it was renamed (run `7100000009`, jobs `8100000081` to `8100000083`), so scenario names no longer follow alphabetical order. Read `run.json` and `jobs.json` for the actual values.
+Run `7100000001 + n` and job IDs `8100000000 + 10 * n + k` (n = scenario index in creation order, k = job position starting at 1). `missing_dependency_artifact_not_found` was added last (run `7100000016`, jobs `8100000151` to `8100000153`), and `ambiguous_commons_lang3_removed` keeps the IDs it had before it was renamed (run `7100000009`, jobs `8100000081` to `8100000083`), so scenario names no longer follow alphabetical order. `unsupported_python_release_script_failure` (run `7100000017`, jobs `8100000161` to `8100000164`) and `unsupported_node_lint_failure` (run `7100000018`, jobs `8100000171` to `8100000174`) were added after that. Read `run.json` and `jobs.json` for the actual values.
 
 ## Error fixtures
 

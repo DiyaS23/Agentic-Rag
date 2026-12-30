@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 
 import httpx
@@ -70,7 +71,13 @@ def make_settings(**overrides: object) -> Settings:
 
 
 class Harness:
-    def __init__(self, handler: Handler, **overrides: object) -> None:
+    def __init__(
+        self,
+        handler: Handler,
+        *,
+        clock: Callable[[], float] | None = None,
+        **overrides: object,
+    ) -> None:
         self.requests: list[httpx.Request] = []
         self.sleeps: list[float] = []
 
@@ -84,6 +91,7 @@ class Harness:
             http_client=http,
             sleep=self.sleeps.append,
             jitter=lambda: 1.0,
+            **({"clock": clock} if clock is not None else {}),
         )
 
 
@@ -592,3 +600,84 @@ def test_token_not_in_exception_chain_of_transport_errors(
         Harness(boom).client.get_workflow_run(REPO, 42)
     for text in _chain_texts(info.value):
         assert TOKEN not in text
+
+
+class _FakeClock:
+    """Monotonic clock that only moves when a test advances it."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+class _DripStream(httpx.SyncByteStream):
+    """Yields chunks and advances the fake clock before each one (no real waiting)."""
+
+    def __init__(self, clock: _FakeClock, chunks: list[bytes], step: float) -> None:
+        self._clock = clock
+        self._chunks = chunks
+        self._step = step
+
+    def __iter__(self) -> Iterator[bytes]:
+        for chunk in self._chunks:
+            self._clock.now += self._step
+            yield chunk
+
+
+def _drip_response(clock: _FakeClock, body: bytes, step: float) -> httpx.Response:
+    chunks = [body[i : i + 1] for i in range(len(body))]
+    return httpx.Response(200, stream=_DripStream(clock, chunks, step))
+
+
+def test_slow_drip_json_aborts_with_timeout_and_is_retried_within_limit() -> None:
+    clock = _FakeClock()
+    body = json.dumps(RUN_JSON).encode()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        clock.now = 0.0
+        return _drip_response(clock, body, step=1.0)  # deadline is 5s, body has many bytes
+
+    h = Harness(handler, clock=clock)
+    with pytest.raises(GitHubTimeoutError) as info:
+        h.client.get_workflow_run(REPO, 42)
+    assert len(h.requests) == 3  # 1 + github_max_retries (2), then gives up
+    assert len(h.sleeps) == 2
+    for text in _chain_texts(info.value):
+        assert TOKEN not in text
+
+
+def test_slow_drip_then_fast_response_succeeds_on_retry() -> None:
+    clock = _FakeClock()
+    body = json.dumps(RUN_JSON).encode()
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        clock.now = 0.0
+        if calls == 1:
+            return _drip_response(clock, body, step=1.0)
+        return _drip_response(clock, body, step=0.0)
+
+    h = Harness(handler, clock=clock)
+    assert h.client.get_workflow_run(REPO, 42).run_id == 42
+    assert len(h.requests) == 2
+
+
+def test_fast_response_within_deadline_is_unaffected() -> None:
+    clock = _FakeClock()
+    body = json.dumps(RUN_JSON).encode()
+    h = Harness(lambda r: _drip_response(clock, body, step=0.01), clock=clock)
+    assert h.client.get_workflow_run(REPO, 42).run_id == 42
+    assert len(h.requests) == 1
+
+
+def test_log_download_is_not_subject_to_the_json_deadline() -> None:
+    clock = _FakeClock()
+    body = b"line one\nline two\n"
+    h = Harness(lambda r: _drip_response(clock, body, step=1.0), clock=clock)
+    assert h.client.download_job_log(REPO, 7) == body
+    assert clock.now > 5.0  # far beyond github_timeout_s, and still accepted
+    assert len(h.requests) == 1

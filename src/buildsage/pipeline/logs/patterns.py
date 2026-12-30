@@ -12,6 +12,14 @@ supporting a new tool means adding rows, not code. A row is ``(name, regex, kind
 
 Regexes are kept linear: no nested unbounded quantifiers, and wildcards inside a line are bounded.
 Callers must also bound the text they match (see :data:`MAX_SCAN_CHARS`).
+
+Python and Node.js rows are GENERIC failure evidence only: they let the segmenter keep a traceback
+or an npm failure as a segment, so such a job is reported as ``unsupported`` rather than
+``unclassified``. They are deliberately NOT mapped to any of the five failure categories, and
+``classification/rules.py`` has no rules for them. A Python ``ModuleNotFoundError`` or a Node
+``Cannot find module`` is semantically a missing dependency, but category coverage for non-Java
+ecosystems is a scope decision (OD-8, Code RAG language scope, pending; the MVP scope is Java).
+Recommendation for joint review: decide under OD-8 whether to add Python and Node category rules.
 """
 
 from __future__ import annotations
@@ -118,6 +126,40 @@ ERROR_PATTERNS: tuple[ErrorPattern, ...] = (
         re.IGNORECASE,
     ),
     _p("config.required_property", r"\brequired property\b", "error", "config", re.IGNORECASE),
+    # --- Python (generic, not mapped to a category; see the module docstring) -----------------
+    _p("python.traceback", r"^\s*Traceback \(most recent call last\):", "stack_trace", "python"),
+    _p(
+        "python.frame",
+        r'^\s*File "[^"\n]{1,300}", line \d{1,7}(?:, in [^\n]{1,200})?\s*$',
+        "stack_trace",
+        "python",
+    ),
+    # The suffix is required and a prefix is needed before it, so "Error: x" and words such as
+    # "error-prone" or "Exception handling enabled" do not match.
+    _p(
+        "python.exception",
+        r"^[A-Za-z_][\w.]{0,150}(?:Error|Exception)(?::\s|:?\s*$)",
+        "error",
+        "python",
+    ),
+    # --- Node.js / npm (generic, not mapped to a category; see the module docstring) ----------
+    _p("node.npm_err", r"^\s*npm ERR!", "error", "node"),
+    _p("node.npm_error", r"^\s*npm error\b", "error", "node"),
+    _p("node.module_not_found", r"\bError: Cannot find module\b", "error", "node"),
+    _p(
+        "node.internal_frame",
+        r"(?:^|[\s(])node:internal/[\w/.\-]{1,200}",
+        "stack_trace",
+        "node",
+    ),
+    # JavaScript frames end in ``:line:column`` and have no ``.java``, which tells them from Java.
+    _p(
+        "node.js_frame",
+        r"^\s*at (?:async )?(?:[^()\n]{1,200} \()?[^\s()]{1,300}:\d{1,7}:\d{1,7}\)?\s*$",
+        "stack_trace",
+        "node",
+    ),
+    _p("node.elifecycle", r"\bELIFECYCLE\b", "failure_message", "node"),
     # --- Generic ------------------------------------------------------------------------------
     # Any ``##[error]`` message, except the bare exit-code restatement, which only repeats the job
     # conclusion and is matched by ``generic.exit_code`` instead.

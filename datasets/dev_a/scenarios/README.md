@@ -3,6 +3,8 @@
 Each folder holds `scenario.json` (expected outcome, category, failed jobs, code locations, log indicators, notes) and `patch.diff`, a unified diff against `../java_app/`.
 Apply with `patch -p1 -d datasets/dev_a/java_app < datasets/dev_a/scenarios/<id>/patch.diff` (on a copy; the base app stays unchanged).
 `expected_locations` line numbers refer to the files AFTER the patch is applied. Paths are relative to `java_app/`.
+The two non-Java scenarios (`unsupported_python_release_script_failure`, `unsupported_node_lint_failure`) have patches that add a Python script or a `package.json` next to the workflow job. Their logs are generic failures (a Python traceback, `npm ERR!` output). They are `unsupported` because Python and Node.js category rules are out of scope until OD-8 is decided.
+
 An empty `patch.diff` means the failure is environmental only (`insufficient_evidence_silent_failure`).
 `multiple_failed_jobs_test_and_docker` has an extra key, `per_job_categories`, because each failed job has its own category and `expected_category` is null.
 
@@ -24,3 +26,5 @@ An empty `patch.diff` means the failure is environmental only (`insufficient_evi
 | `unit_test_npe_null_customer` | classified | unit_test | test | `OrderService.java:23-27` |
 | `unit_test_wrong_cancel_status` | classified | unit_test | test | `OrderService.java:40-47` |
 | `unsupported_license_check_failure` | unsupported | - | license-check | `ci.yml:43-48` |
+| `unsupported_node_lint_failure` | unsupported | - | lint | `ci.yml:43-51`, `package.json:5-7` |
+| `unsupported_python_release_script_failure` | unsupported | - | release-notes | `release_notes.py:11-17`, `ci.yml:43-48` |
