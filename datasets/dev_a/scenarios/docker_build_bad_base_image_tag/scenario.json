@@ -1,0 +1,25 @@
+{
+  "scenario_id": "docker_build_bad_base_image_tag",
+  "title": "Dockerfile build stage uses a non-existent base image tag",
+  "expected_outcome": "classified",
+  "expected_category": "docker_build",
+  "candidate_categories": [],
+  "failed_jobs": [
+    "docker"
+  ],
+  "expected_locations": [
+    {
+      "path": "Dockerfile",
+      "start_line": 2,
+      "end_line": 2,
+      "symbol": "Dockerfile build stage base image",
+      "is_test": false
+    }
+  ],
+  "log_indicators": [
+    "maven:3.9-eclipse-temurin-99",
+    "not found",
+    "failed to solve"
+  ],
+  "notes": "Image resolution fails at the first FROM line."
+}

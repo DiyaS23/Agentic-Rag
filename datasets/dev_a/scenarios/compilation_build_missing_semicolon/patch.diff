@@ -1,0 +1,11 @@
+--- a/src/main/java/com/example/orders/service/OrderService.java
++++ b/src/main/java/com/example/orders/service/OrderService.java
+@@ -26,7 +26,7 @@
+             throw new IllegalArgumentException("unknown customer: " + customerId);
+         }
+         Order order = new Order(customer.getId(), customer.getName(), total);
+-        return orderRepository.save(order);
++        return orderRepository.save(order)
+     }
+ 
+     public Order getOrder(Long id) {

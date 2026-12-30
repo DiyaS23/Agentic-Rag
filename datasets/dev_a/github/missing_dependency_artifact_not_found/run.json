@@ -1,0 +1,18 @@
+{
+  "run_id": 7100000016,
+  "repository": {
+    "owner": "example-org",
+    "name": "orders-service",
+    "full_name": "example-org/orders-service"
+  },
+  "workflow_name": "ci",
+  "branch": "fix/missing-dependency-artifact-not-found",
+  "head_sha": "3b9c1e7a52d84f06a1c7e9d0b4f58a2c6e1d7f30",
+  "event": "push",
+  "status": "completed",
+  "conclusion": "failure",
+  "created_at": "2026-01-16T10:20:00Z",
+  "updated_at": "2026-01-16T10:21:05Z",
+  "html_url": "https://github.com/example-org/orders-service/actions/runs/7100000016",
+  "run_attempt": 1
+}

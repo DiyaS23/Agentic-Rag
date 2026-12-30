@@ -1,0 +1,66 @@
+2026-01-14T10:20:05.0018000Z ##[group]Set up job
+2026-01-14T10:20:05.0115193Z Current runner version: '2.321.0'
+2026-01-14T10:20:05.0291579Z Operating System
+2026-01-14T10:20:05.0547148Z   Ubuntu
+2026-01-14T10:20:05.0881900Z   24.04.1
+2026-01-14T10:20:05.1295855Z   LTS
+2026-01-14T10:20:05.1788993Z Runner Image
+2026-01-14T10:20:05.2361324Z   Image: ubuntu-24.04
+2026-01-14T10:20:05.3012848Z GITHUB_TOKEN Permissions
+2026-01-14T10:20:05.3743555Z   Contents: read
+2026-01-14T10:20:05.4553455Z   Metadata: read
+2026-01-14T10:20:05.5442548Z ##[endgroup]
+2026-01-14T10:20:05.5510824Z ##[group]Run actions/checkout@v4
+2026-01-14T10:20:05.5658293Z with:
+2026-01-14T10:20:05.5884955Z   repository: example-org/orders-service
+2026-01-14T10:20:05.6190800Z   fetch-depth: 1
+2026-01-14T10:20:05.6575848Z ##[endgroup]
+2026-01-14T10:20:05.7040079Z Syncing repository: example-org/orders-service
+2026-01-14T10:20:05.7583493Z ##[group]Getting Git version info
+2026-01-14T10:20:05.8206100Z Working directory is '/home/runner/work/orders-service/orders-service'
+2026-01-14T10:20:05.8907900Z [command]/usr/bin/git version
+2026-01-14T10:20:05.9688893Z git version 2.43.0
+2026-01-14T10:20:06.0549079Z ##[endgroup]
+2026-01-14T10:20:06.0588448Z [command]/usr/bin/git fetch --no-tags --prune --depth=1 origin +HEAD
+2026-01-14T10:20:06.0707000Z [command]/usr/bin/git log -1 --format='%H'
+2026-01-14T10:20:06.0904755Z ##[group]Run actions/setup-java@v4
+2026-01-14T10:20:06.1181693Z with:
+2026-01-14T10:20:06.1537824Z   java-version: 17
+2026-01-14T10:20:06.1973148Z   distribution: temurin
+2026-01-14T10:20:06.2487655Z   cache: maven
+2026-01-14T10:20:06.3081355Z ##[endgroup]
+2026-01-14T10:20:06.3754248Z Resolved Java 17.0.10+7 from tool-cache
+2026-01-14T10:20:06.4506324Z Setting Java 17.0.10+7 as the default
+2026-01-14T10:20:06.5337593Z Java configuration:
+2026-01-14T10:20:06.6248055Z   Distribution: temurin
+2026-01-14T10:20:06.6337700Z   Version: 17.0.10+7
+2026-01-14T10:20:06.6506548Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.10-7/x64
+2026-01-14T10:20:06.6754579Z Maven cache is not found
+2026-01-14T10:20:06.7081793Z ##[group]Run mvn -B -DskipTests compile
+2026-01-14T10:20:06.7488200Z mvn -B -DskipTests compile
+2026-01-14T10:20:06.7973800Z env:
+2026-01-14T10:20:06.8538593Z   GITHUB_TOKEN: ghp_FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE
+2026-01-14T10:20:06.9182579Z   AWS_ACCESS_KEY_ID: AKIAFAKEFAKEFAKEFAKE
+2026-01-14T10:20:06.9905748Z ##[endgroup]
+2026-01-14T10:20:07.0708100Z [[1;34mINFO[m] Scanning for projects...
+2026-01-14T10:20:07.1589655Z [[1;34mINFO[m] ----------------------< com.example:order-management >-----------------------
+2026-01-14T10:20:07.1650393Z [[1;34mINFO[m] Building order-management 1.0.0
+2026-01-14T10:20:07.1790324Z [[1;34mINFO[m] --------------------------------[ jar ]---------------------------------
+2026-01-14T10:20:07.2009448Z [[1;33mWARNING[m] The POM for org.apache.commons:commons-lang3:jar:99.0.0 is missing, no dependency information available
+2026-01-14T10:20:07.2307755Z [[1;34mINFO[m] ------------------------------------------------------------------------
+2026-01-14T10:20:07.2685255Z [[1;34mINFO[m] [1;31mBUILD FAILURE[m
+2026-01-14T10:20:07.3141948Z [[1;34mINFO[m] ------------------------------------------------------------------------
+2026-01-14T10:20:07.3677824Z [[1;34mINFO[m] Total time:  2.904 s
+2026-01-14T10:20:07.4292893Z [[1;34mINFO[m] Finished at: 2026-01-15T10:22:34Z
+2026-01-14T10:20:07.4987155Z [[1;34mINFO[m] ------------------------------------------------------------------------
+2026-01-14T10:20:07.5760600Z [[1;31mERROR[m] Failed to execute goal on project order-management: Could not resolve dependencies for project com.example:order-management:jar:1.0.0: Could not find artifact org.apache.commons:commons-lang3:jar:99.0.0 in central (https://repo.maven.apache.org/maven2) -> [Help 1]
+2026-01-14T10:20:07.6613248Z [[1;31mERROR[m] 
+2026-01-14T10:20:07.6645079Z [[1;31mERROR[m] To see the full stack trace of the errors, re-run Maven with the -e switch.
+2026-01-14T10:20:07.6756093Z [[1;31mERROR[m] Re-run Maven using the -X switch to enable full debug logging.
+2026-01-14T10:20:07.6946300Z [[1;31mERROR[m] For more information about the errors and possible solutions, please read the following articles:
+2026-01-14T10:20:07.7215700Z [[1;31mERROR[m] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException
+2026-01-14T10:20:07.7564293Z ##[error]Process completed with exit code 1.
+2026-01-14T10:20:07.7992079Z Post job cleanup.
+2026-01-14T10:20:07.8499048Z [command]/usr/bin/git version
+2026-01-14T10:20:07.9085200Z git version 2.43.0
+2026-01-14T10:20:07.9750555Z Cleaning up orphan processes

@@ -1,0 +1,11 @@
+--- a/src/main/java/com/example/orders/service/CustomerService.java
++++ b/src/main/java/com/example/orders/service/CustomerService.java
+@@ -2,7 +2,7 @@
+ 
+ import com.example.orders.model.Customer;
+ import com.example.orders.repository.CustomerRepository;
+-import org.apache.commons.lang3.StringUtils;
++import org.apache.commons.lang.StringUtils;
+ import org.springframework.stereotype.Service;
+ 
+ @Service

@@ -1,0 +1,18 @@
+{
+  "run_id": 7100000010,
+  "repository": {
+    "owner": "example-org",
+    "name": "orders-service",
+    "full_name": "example-org/orders-service"
+  },
+  "workflow_name": "ci",
+  "branch": "fix/missing-dependency-unresolvable-version",
+  "head_sha": "f24d14e20b99d4c394ec93e8f864d5cdcc830a83",
+  "event": "push",
+  "status": "completed",
+  "conclusion": "failure",
+  "created_at": "2026-01-14T10:20:00Z",
+  "updated_at": "2026-01-14T10:21:05Z",
+  "html_url": "https://github.com/example-org/orders-service/actions/runs/7100000010",
+  "run_attempt": 1
+}

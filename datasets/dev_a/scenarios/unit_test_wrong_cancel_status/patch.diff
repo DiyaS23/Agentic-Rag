@@ -1,0 +1,11 @@
+--- a/src/main/java/com/example/orders/service/OrderService.java
++++ b/src/main/java/com/example/orders/service/OrderService.java
+@@ -42,7 +42,7 @@
+         if (order == null) {
+             throw new IllegalArgumentException("unknown order: " + id);
+         }
+-        order.setStatus(OrderStatus.CANCELLED);
++        order.setStatus(OrderStatus.NEW);
+         return orderRepository.save(order);
+     }
+ }

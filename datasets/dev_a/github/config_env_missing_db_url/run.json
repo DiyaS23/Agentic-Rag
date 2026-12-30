@@ -1,0 +1,18 @@
+{
+  "run_id": 7100000004,
+  "repository": {
+    "owner": "example-org",
+    "name": "orders-service",
+    "full_name": "example-org/orders-service"
+  },
+  "workflow_name": "ci",
+  "branch": "fix/config-env-missing-db-url",
+  "head_sha": "8d2f330b68f2ebdbdee93bb8e4af23c14c7e964b",
+  "event": "push",
+  "status": "completed",
+  "conclusion": "failure",
+  "created_at": "2026-01-08T10:20:00Z",
+  "updated_at": "2026-01-08T10:22:22Z",
+  "html_url": "https://github.com/example-org/orders-service/actions/runs/7100000004",
+  "run_attempt": 1
+}

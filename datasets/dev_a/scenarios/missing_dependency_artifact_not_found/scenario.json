@@ -1,0 +1,25 @@
+{
+  "scenario_id": "missing_dependency_artifact_not_found",
+  "title": "commons-lang3 artifactId changed to an artifact that does not exist",
+  "expected_outcome": "classified",
+  "expected_category": "missing_dependency",
+  "candidate_categories": [],
+  "failed_jobs": [
+    "build"
+  ],
+  "expected_locations": [
+    {
+      "path": "pom.xml",
+      "start_line": 28,
+      "end_line": 31,
+      "symbol": "pom.xml commons-lang3-utils dependency",
+      "is_test": false
+    }
+  ],
+  "log_indicators": [
+    "Could not resolve dependencies",
+    "org.apache.commons:commons-lang3-utils:jar:3.14.0",
+    "Could not find artifact"
+  ],
+  "notes": "The pom.xml names an artifact (commons-lang3-utils) that does not exist in Maven Central. Maven fails during dependency resolution, before compilation starts, so the log has no javac error. The Maven message names the missing artifact, which is direct evidence for missing_dependency."
+}

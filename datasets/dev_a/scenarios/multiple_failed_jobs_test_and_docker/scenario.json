@@ -1,0 +1,44 @@
+{
+  "scenario_id": "multiple_failed_jobs_test_and_docker",
+  "title": "The test job and the docker job both fail for different reasons",
+  "expected_outcome": "classified",
+  "expected_category": null,
+  "candidate_categories": [],
+  "failed_jobs": [
+    "test",
+    "docker"
+  ],
+  "expected_locations": [
+    {
+      "path": "src/main/java/com/example/orders/service/OrderService.java",
+      "start_line": 40,
+      "end_line": 47,
+      "symbol": "OrderService.cancelOrder",
+      "is_test": false
+    },
+    {
+      "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+      "start_line": 52,
+      "end_line": 61,
+      "symbol": "OrderServiceTest.cancelOrder_ShouldSetCancelledStatus",
+      "is_test": true
+    },
+    {
+      "path": "Dockerfile",
+      "start_line": 9,
+      "end_line": 14,
+      "symbol": "Dockerfile runtime stage",
+      "is_test": false
+    }
+  ],
+  "log_indicators": [
+    "expected: <CANCELLED> but was: <NEW>",
+    "order-management-2.0.0.jar",
+    "failed to compute cache key"
+  ],
+  "notes": "The patch removes the `needs:` lines from ci.yml so that the jobs run independently, and introduces two unrelated faults. Each failed job is classified on its own: test is unit_test and docker is docker_build. The top-level expected_category is null because there is no single category; see per_job_categories. The build job succeeds.",
+  "per_job_categories": {
+    "test": "unit_test",
+    "docker": "docker_build"
+  }
+}

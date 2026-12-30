@@ -1,0 +1,33 @@
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -29,8 +29,6 @@
+           java-version: "17"
+       - name: Run unit tests
+         run: mvn -B test
+-        env:
+-          DB_URL: jdbc:h2:mem:orders
+ 
+   docker:
+     runs-on: ubuntu-latest
+--- a/src/test/java/com/example/orders/OrderStartupTest.java
++++ b/src/test/java/com/example/orders/OrderStartupTest.java
+@@ -0,0 +1,19 @@
++package com.example.orders;
++
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++
++import com.example.orders.config.AppConfig;
++import org.junit.jupiter.api.Test;
++import org.springframework.boot.SpringApplication;
++import org.springframework.context.ConfigurableApplicationContext;
++
++class OrderStartupTest {
++
++    @Test
++    void context_ShouldStart() {
++        try (ConfigurableApplicationContext ctx =
++                SpringApplication.run(OrderApplication.class, "--server.port=0")) {
++            assertNotNull(ctx.getBean(AppConfig.class));
++        }
++    }
++}

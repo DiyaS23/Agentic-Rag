@@ -1,0 +1,25 @@
+{
+  "scenario_id": "compilation_build_incompatible_return_type",
+  "title": "OrderController.get returns a String where an Order is declared",
+  "expected_outcome": "classified",
+  "expected_category": "compilation_build",
+  "candidate_categories": [],
+  "failed_jobs": [
+    "build"
+  ],
+  "expected_locations": [
+    {
+      "path": "src/main/java/com/example/orders/controller/OrderController.java",
+      "start_line": 29,
+      "end_line": 32,
+      "symbol": "OrderController.get",
+      "is_test": false
+    }
+  ],
+  "log_indicators": [
+    "COMPILATION ERROR",
+    "OrderController.java",
+    "incompatible types: java.lang.String cannot be converted to com.example.orders.model.Order"
+  ],
+  "notes": "Type error in OrderController.get. Fails in the build job."
+}

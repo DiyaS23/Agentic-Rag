@@ -1,0 +1,18 @@
+{
+  "run_id": 7100000007,
+  "repository": {
+    "owner": "example-org",
+    "name": "orders-service",
+    "full_name": "example-org/orders-service"
+  },
+  "workflow_name": "ci",
+  "branch": "fix/docker-build-wrong-jar-name",
+  "head_sha": "5dbaa5e4eafd2374e50fa41866a63fc3ff2dc106",
+  "event": "push",
+  "status": "completed",
+  "conclusion": "failure",
+  "created_at": "2026-01-11T10:20:00Z",
+  "updated_at": "2026-01-11T10:23:53Z",
+  "html_url": "https://github.com/example-org/orders-service/actions/runs/7100000007",
+  "run_attempt": 1
+}

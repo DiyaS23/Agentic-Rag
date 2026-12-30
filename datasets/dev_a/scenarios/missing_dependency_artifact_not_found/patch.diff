@@ -1,0 +1,11 @@
+--- a/pom.xml
++++ b/pom.xml
+@@ -27,7 +27,7 @@
+     </dependency>
+     <dependency>
+       <groupId>org.apache.commons</groupId>
+-      <artifactId>commons-lang3</artifactId>
++      <artifactId>commons-lang3-utils</artifactId>
+     </dependency>
+     <dependency>
+       <groupId>org.junit.jupiter</groupId>

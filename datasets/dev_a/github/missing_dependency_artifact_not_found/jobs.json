@@ -1,0 +1,86 @@
+[
+  {
+    "job_id": 8100000151,
+    "run_id": 7100000016,
+    "name": "build",
+    "status": "completed",
+    "conclusion": "failure",
+    "started_at": "2026-01-16T10:20:05Z",
+    "completed_at": "2026-01-16T10:21:02Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-java@v4",
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Compile",
+        "number": 4,
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "html_url": "https://github.com/example-org/orders-service/actions/runs/7100000016/job/8100000151"
+  },
+  {
+    "job_id": 8100000152,
+    "run_id": 7100000016,
+    "name": "test",
+    "status": "completed",
+    "conclusion": "skipped",
+    "started_at": "2026-01-16T10:21:05Z",
+    "completed_at": "2026-01-16T10:21:05Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "number": 1,
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "html_url": "https://github.com/example-org/orders-service/actions/runs/7100000016/job/8100000152"
+  },
+  {
+    "job_id": 8100000153,
+    "run_id": 7100000016,
+    "name": "docker",
+    "status": "completed",
+    "conclusion": "skipped",
+    "started_at": "2026-01-16T10:21:05Z",
+    "completed_at": "2026-01-16T10:21:05Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "number": 1,
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "html_url": "https://github.com/example-org/orders-service/actions/runs/7100000016/job/8100000153"
+  }
+]

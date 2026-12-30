@@ -1,0 +1,142 @@
+{
+  "description": "Error fixtures for GitHub client and log collector tests (task 5.3). Every entry is a scripted response of one operation. No entry contains a real token.",
+  "reference_time": "2026-01-15T10:30:00Z",
+  "entries": [
+    {
+      "id": "not_found_404",
+      "operation": "get_workflow_run",
+      "kind": "http_response",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-github-request-id": "A1B2:3C4D:5E6F7A:8B9C0D:6788FAKE"
+      },
+      "body": {
+        "message": "Not Found",
+        "documentation_url": "https://docs.github.com/rest/actions/workflow-runs#get-a-workflow-run"
+      },
+      "expected_error": "NotFoundError"
+    },
+    {
+      "id": "forbidden_403",
+      "operation": "list_jobs",
+      "kind": "http_response",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-github-request-id": "A1B2:3C4D:5E6F7A:8B9C0D:6788FAKE",
+        "x-ratelimit-remaining": "4987",
+        "x-ratelimit-limit": "5000"
+      },
+      "body": {
+        "message": "Resource not accessible by integration",
+        "documentation_url": "https://docs.github.com/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run"
+      },
+      "expected_error": "RepositoryNotAccessibleError"
+    },
+    {
+      "id": "rate_limited_429",
+      "operation": "download_job_log",
+      "kind": "http_response",
+      "status": 429,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-github-request-id": "A1B2:3C4D:5E6F7A:8B9C0D:6788FAKE",
+        "retry-after": "60",
+        "x-ratelimit-limit": "5000",
+        "x-ratelimit-remaining": "0",
+        "x-ratelimit-used": "5000",
+        "x-ratelimit-reset": "1768473060",
+        "x-ratelimit-resource": "core"
+      },
+      "body": {
+        "message": "API rate limit exceeded for user ID 1234567.",
+        "documentation_url": "https://docs.github.com/rest/overview/rate-limits-for-the-rest-api"
+      },
+      "note": "x-ratelimit-reset is epoch seconds (2026-01-15T10:31:00Z), 60 s after reference_time.",
+      "expected_error": "RateLimitedError"
+    },
+    {
+      "id": "timeout",
+      "operation": "download_job_log",
+      "kind": "timeout",
+      "status": null,
+      "headers": {},
+      "body": null,
+      "delay_seconds": 31,
+      "exception": "read timeout (no response within the client timeout)",
+      "expected_error": "GitHubTimeoutError"
+    },
+    {
+      "id": "expired_log",
+      "operation": "download_job_log",
+      "kind": "http_response",
+      "status": 410,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-github-request-id": "A1B2:3C4D:5E6F7A:8B9C0D:6788FAKE"
+      },
+      "body": {
+        "message": "Logs have expired and are no longer available.",
+        "documentation_url": "https://docs.github.com/rest/actions/workflow-jobs#download-job-logs-for-a-workflow-run"
+      },
+      "note": "GitHub also answers 404 for logs removed by retention. Treat both as MissingLog(reason='expired' or 'unavailable').",
+      "expected_missing_log_reason": "expired"
+    },
+    {
+      "id": "empty_log",
+      "operation": "download_job_log",
+      "kind": "http_response",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "content-length": "0"
+      },
+      "body_file": "empty_log.txt",
+      "size_bytes": 0,
+      "expected_missing_log_reason": "empty"
+    },
+    {
+      "id": "oversized_log",
+      "operation": "download_job_log",
+      "kind": "http_response",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body_file": null,
+      "body_recipe": {
+        "type": "repeat_lines",
+        "description": "Not committed. Build the bytes as head_lines + (repeat_line with N = 1..count) + tail_lines, each line joined with LF. Each repeated line is prefixed with a timestamp starting at start_timestamp, increasing by 1 ms per line, in the form YYYY-MM-DDTHH:MM:SS.mmm0000Z. In repeat_line, '{n}' is replaced by the 1-based repetition number.",
+        "start_timestamp": "2026-01-15T10:22:31.0000000Z",
+        "head_lines": [
+          "##[group]Run mvn -B test",
+          "mvn -B test",
+          "##[endgroup]"
+        ],
+        "repeat_line": "[INFO] Download progress {n}: https://repo.maven.apache.org/maven2/org/example/artifact/1.0/artifact-1.0.jar (123 kB at 4.2 MB/s)",
+        "count": 60000,
+        "tail_lines": [
+          "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile (default-compile) on project order-management: Compilation failure",
+          "##[error]Process completed with exit code 1."
+        ],
+        "approx_size_bytes": 9000000
+      },
+      "note": "About 9 MB, larger than any log size limit under test. The failure indicators sit at the very end, so a head-only truncation loses them.",
+      "expected_truncated": true
+    },
+    {
+      "id": "binary_log",
+      "operation": "download_job_log",
+      "kind": "http_response",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body_file": "binary_log.bin",
+      "contains_nul_bytes": true,
+      "note": "Short file with NUL and non-UTF-8 bytes. The log preprocessor must not crash and should report the log as unusable.",
+      "expected_missing_log_reason": "error"
+    }
+  ]
+}

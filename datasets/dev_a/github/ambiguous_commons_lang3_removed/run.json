@@ -1,0 +1,18 @@
+{
+  "run_id": 7100000009,
+  "repository": {
+    "owner": "example-org",
+    "name": "orders-service",
+    "full_name": "example-org/orders-service"
+  },
+  "workflow_name": "ci",
+  "branch": "main",
+  "head_sha": "f3325d3057d12188c3ea46b9904ee108889c800f",
+  "event": "push",
+  "status": "completed",
+  "conclusion": "failure",
+  "created_at": "2026-01-13T10:20:00Z",
+  "updated_at": "2026-01-13T10:21:05Z",
+  "html_url": "https://github.com/example-org/orders-service/actions/runs/7100000009",
+  "run_attempt": 1
+}
