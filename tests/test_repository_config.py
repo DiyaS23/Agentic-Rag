@@ -16,7 +16,8 @@ from hypothesis import settings
 ROOT = Path(__file__).resolve().parents[1]
 PYPROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
-APPROVED_RUNTIME = {"pydantic", "pydantic-settings", "httpx"}
+APPROVED_RUNTIME = {"pydantic", "pydantic-settings", "httpx", "chromadb"}
+APPROVED_OPTIONAL = {"knowledge-embeddings": {"sentence-transformers"}}
 APPROVED_DEV = {"pytest", "hypothesis", "ruff", "mypy"}
 
 
@@ -32,8 +33,20 @@ def test_only_approved_dependencies_are_declared() -> None:
     assert _names(dev) == APPROVED_DEV
 
 
+def test_optional_dependencies_are_the_approved_ones_only() -> None:
+    optional = PYPROJECT["project"]["optional-dependencies"]
+    assert {k: _names(v) for k, v in optional.items()} == APPROVED_OPTIONAL
+
+
 def test_every_dependency_is_pinned_to_an_exact_version() -> None:
-    declared = [*PYPROJECT["project"]["dependencies"], *PYPROJECT["dependency-groups"]["dev"]]
+    optional = [
+        r for group in PYPROJECT["project"]["optional-dependencies"].values() for r in group
+    ]
+    declared = [
+        *PYPROJECT["project"]["dependencies"],
+        *PYPROJECT["dependency-groups"]["dev"],
+        *optional,
+    ]
     for requirement in declared:
         assert re.fullmatch(r"[A-Za-z0-9_.-]+==\d+(\.\d+)*", requirement), requirement
 

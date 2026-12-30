@@ -1,0 +1,35 @@
+{
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_8420ae0f1aebd81fc54c724a",
+          "observed_excerpt": "<dependency>",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-code-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "code_investigation",
+      "source": "code",
+      "statement": "The pom declares pricing-lib version 2.3.1.",
+      "status": "evidence_supported_hypothesis"
+    }
+  ],
+  "mismatches": [],
+  "relationships": [],
+  "relevant_locations": [
+    {
+      "class_name": "dependency pricing-lib",
+      "end_line": 56,
+      "evidence_id": "ev_8420ae0f1aebd81fc54c724a",
+      "is_test": false,
+      "method_name": "dependency pricing-lib",
+      "path": "pom.xml",
+      "reason": "Named by the failure evidence.",
+      "start_line": 52
+    }
+  ],
+  "retrieval_status": "success"
+}

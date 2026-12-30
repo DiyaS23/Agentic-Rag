@@ -1,0 +1,36 @@
+{
+  "conflicts": [],
+  "cross_job_links": [],
+  "limitations": [],
+  "per_job": [
+    {
+      "insufficient_evidence": null,
+      "job_id": 2002,
+      "root_causes": [
+        {
+          "citations": [
+            {
+              "evidence_id": "ev_0f3b5bb43b7c7ddbdb3a1753",
+              "observed_excerpt": null,
+              "role": "supports"
+            },
+            {
+              "evidence_id": "ev_8420ae0f1aebd81fc54c724a",
+              "observed_excerpt": null,
+              "role": "supports"
+            }
+          ],
+          "conflict_group": null,
+          "distinguishing_evidence": [],
+          "job_ids": [
+            2002
+          ],
+          "root_cause_id": "rc-1",
+          "statement": "Either the version does not exist or the repository credentials are not valid.",
+          "status": "evidence_supported_hypothesis",
+          "support_level": "moderate"
+        }
+      ]
+    }
+  ]
+}

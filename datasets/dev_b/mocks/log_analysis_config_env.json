@@ -1,0 +1,38 @@
+{
+  "extracted": {
+    "docker_instruction": null,
+    "docker_stage": null,
+    "exception_type": "java.lang.IllegalStateException",
+    "failing_test": null,
+    "message": "Environment variable DB_URL is not set",
+    "missing_artifact": null,
+    "missing_version": null,
+    "stack_frames": [
+      {
+        "file": "Config.java",
+        "line": 19,
+        "symbol": "Config.load"
+      }
+    ],
+    "variable_name": "DB_URL"
+  },
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_0f3b5bb43b7c7ddbdb3a1753",
+          "observed_excerpt": "Environment variable DB_URL is not set",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-log-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "log_analysis",
+      "source": "log",
+      "statement": "Start-up failed because DB_URL is not set.",
+      "status": "confirmed_observation"
+    }
+  ],
+  "missing_information": []
+}

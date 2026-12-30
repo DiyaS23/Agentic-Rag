@@ -1,0 +1,64 @@
+[
+  {
+    "content": "Step 6/9 : COPY target/app.jar /app/app.jar\nCOPY failed: file not found in build context or excluded by .dockerignore: stat target/app.jar: file does not exist",
+    "content_hash": "f85950b80e1b098d9a7ca35ae2e03f38ad359a576c487a2aa85d408610c5b4cb",
+    "evidence_id": "ev_0f3b5bb43b7c7ddbdb3a1753",
+    "reference": {
+      "end_line": 121,
+      "job_id": 2002,
+      "kind": "log",
+      "log_sha256": "abababababababababababababababababababababababababababababababab",
+      "run_id": 1001,
+      "start_line": 120,
+      "step_name": "Run build"
+    },
+    "registered_by": "log_preprocessing",
+    "relevance": null,
+    "source_type": "log"
+  },
+  {
+    "content": "COPY target/app.jar /app/app.jar\nENTRYPOINT [\"java\", \"-jar\", \"/app/app.jar\"]",
+    "content_hash": "f7b22eafbd17656cf1acc190538453aa09a5f1e12c02f242ae51c7d03180706f",
+    "evidence_id": "ev_a932ab1a709bfa63b09f38a0",
+    "reference": {
+      "commit_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "end_line": 7,
+      "kind": "code",
+      "path": "Dockerfile",
+      "repository": "acme/order-service",
+      "start_line": 6,
+      "symbol": "COPY target/app.jar"
+    },
+    "registered_by": "code_retrieval",
+    "relevance": 0.88,
+    "source_type": "code"
+  },
+  {
+    "content": "Run the package step first, remove the ignore rule or copy a different path, and pass the correct context.",
+    "content_hash": "af6ccecbc104ca73bbbcac6c3791ba6517a036e0b8b416a34e8db2db85eac74e",
+    "evidence_id": "ev_457d2c5d4edeed98ba99b239",
+    "reference": {
+      "doc_id": "KB-DK-001",
+      "kind": "knowledge",
+      "section": "Fixes",
+      "version": "1"
+    },
+    "registered_by": "knowledge_retrieval",
+    "relevance": 0.9,
+    "source_type": "knowledge"
+  },
+  {
+    "content": "Moved the Docker build step after `mvn package`.",
+    "content_hash": "b3dee80e8c9161fa9769c5c65381121aea89ca9b8a1b7cbb3264744ecfc461af",
+    "evidence_id": "ev_819b8d29ec5b22da85af7dd9",
+    "reference": {
+      "doc_id": "INC-2025-030",
+      "kind": "knowledge",
+      "section": "Fix",
+      "version": "1"
+    },
+    "registered_by": "knowledge_retrieval",
+    "relevance": 0.9,
+    "source_type": "knowledge"
+  }
+]

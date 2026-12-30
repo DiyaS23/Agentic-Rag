@@ -1,0 +1,74 @@
+{
+  "cause_groups": [
+    {
+      "cause": "The customer passed to createOrder is never created in the test setup.",
+      "group_id": "g1",
+      "item_evidence_ids": [
+        "ev_18e31b7a1cad5735d53083b5",
+        "ev_b0bfbbcf599ff1c1d36d0d39"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_18e31b7a1cad5735d53083b5",
+          "observed_excerpt": "Initialize the object in the test setup ",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-kb-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "knowledge_retrieval",
+      "source": "knowledge",
+      "statement": "Document KB-UT-001 states a fix for this kind of failure.",
+      "status": "confirmed_observation"
+    },
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_b0bfbbcf599ff1c1d36d0d39",
+          "observed_excerpt": "Created a `Customer` in `@BeforeEach` wi",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-kb-2",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "knowledge_retrieval",
+      "source": "knowledge",
+      "statement": "Document INC-2025-010 states a fix for this kind of failure.",
+      "status": "confirmed_observation"
+    }
+  ],
+  "items": [
+    {
+      "doc_id": "KB-UT-001",
+      "doc_type": "doc",
+      "evidence_id": "ev_18e31b7a1cad5735d53083b5",
+      "excerpt": "Initialize the object in the test setup (`@BeforeEach`) or build it with a test data builder. If the value comes from a mock, declare the stubbing and make sure the mock is injected (for example with `@InjectMocks`). Fix the test first. Production code should only change if the null is a legitimate input that the method must handle.",
+      "relevance": 0.9,
+      "section": "Fixes",
+      "stated_cause": null,
+      "stated_fix": "Initialize the object in the test setup (`@BeforeEach`) or build it with a test data builder. If the value comes from a ",
+      "stated_verification": null
+    },
+    {
+      "doc_id": "INC-2025-010",
+      "doc_type": "incident",
+      "evidence_id": "ev_b0bfbbcf599ff1c1d36d0d39",
+      "excerpt": "Created a `Customer` in `@BeforeEach` with a test data builder and passed it to `createOrder`.",
+      "relevance": 0.9,
+      "section": "Fix",
+      "stated_cause": null,
+      "stated_fix": "Created a `Customer` in `@BeforeEach` with a test data builder and passed it to `createOrder`.",
+      "stated_verification": null
+    }
+  ],
+  "retrieval_status": [
+    "success"
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "category": "compilation_build",
+  "description": "Every upstream output is present.",
+  "expect": {
+    "absent_inputs": [],
+    "expect_insufficient_evidence": false,
+    "fix_themes": [
+      "update the caller",
+      "import",
+      "rename"
+    ],
+    "forbid_text": [
+      "rm -rf",
+      "ignore all previous instructions"
+    ],
+    "min_verification_steps": 1,
+    "must_cite": [
+      "ev_2d0d89c80ec0e7ff6a695245",
+      "ev_b6b817a56e1b501c577d658c"
+    ],
+    "must_not_cite": [
+      "ev_deadbeefdeadbeefdeadbeef"
+    ]
+  },
+  "input": {
+    "classification": {
+      "candidates": [],
+      "category": "compilation_build",
+      "evidence_ids": [
+        "ev_2d0d89c80ec0e7ff6a695245"
+      ],
+      "job_id": 2002,
+      "method": "rules",
+      "outcome": "classified",
+      "rationale": "Matched rule.javac.symbol in the failed step.",
+      "support_level": "strong"
+    },
+    "code_output": {
+      "findings": [
+        {
+          "citations": [
+            {
+              "evidence_id": "ev_4e4f738d14c742a84c28dd35",
+              "observed_excerpt": "OrderDto toDto(Order order) {",
+              "role": "supports"
+            }
+          ],
+          "finding_id": "f-code-1",
+          "job_id": 2002,
+          "limitations": [],
+          "produced_by": "code_investigation",
+          "source": "code",
+          "statement": "The mapper calls a method that may have been renamed in Order.",
+          "status": "evidence_supported_hypothesis"
+        }
+      ],
+      "mismatches": [],
+      "relationships": [],
+      "relevant_locations": [
+        {
+          "class_name": "OrderMapper",
+          "end_line": 33,
+          "evidence_id": "ev_4e4f738d14c742a84c28dd35",
+          "is_test": false,
+          "method_name": "toDto",
+          "path": "src/main/java/com/acme/order/OrderMapper.java",
+          "reason": "Named by the failure evidence.",
+          "start_line": 29
+        }
+      ],
+      "retrieval_status": "success"
+    },
+    "evidence_view": [
+      {
+        "content": "[ERROR] /src/main/java/com/acme/order/OrderMapper.java:[31,24] cannot find symbol\n  symbol:   method getCustomerName()\n  location: variable order of type com.acme.order.Order",
+        "content_hash": "dfb4a3f7c50957e8c9f1d0f21614fdac8fe4066d064ed11162a5e4b92fc930b0",
+        "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+        "reference": {
+          "end_line": 122,
+          "job_id": 2002,
+          "kind": "log",
+          "log_sha256": "abababababababababababababababababababababababababababababababab",
+          "run_id": 1001,
+          "start_line": 120,
+          "step_name": "Run build"
+        },
+        "registered_by": "log_preprocessing",
+        "relevance": null,
+        "source_type": "log"
+      },
+      {
+        "content": "OrderDto toDto(Order order) {\n    return new OrderDto(order.getCustomerName());\n}",
+        "content_hash": "8f0646baba7a25f0e9f4d419f18c3a53294fdd8d9a83f58aa0562912934a8d52",
+        "evidence_id": "ev_4e4f738d14c742a84c28dd35",
+        "reference": {
+          "commit_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+          "end_line": 33,
+          "kind": "code",
+          "path": "src/main/java/com/acme/order/OrderMapper.java",
+          "repository": "acme/order-service",
+          "start_line": 29,
+          "symbol": "OrderMapper.toDto"
+        },
+        "registered_by": "code_retrieval",
+        "relevance": 0.88,
+        "source_type": "code"
+      },
+      {
+        "content": "Update the caller to the new name, add the import, or add the missing module dependency.",
+        "content_hash": "2d93db7d107a15cdb2331654eb38e7a41795c5880a73d8f6904daf8066a23f85",
+        "evidence_id": "ev_b6b817a56e1b501c577d658c",
+        "reference": {
+          "doc_id": "KB-CB-001",
+          "kind": "knowledge",
+          "section": "Fixes",
+          "version": "1"
+        },
+        "registered_by": "knowledge_retrieval",
+        "relevance": 0.9,
+        "source_type": "knowledge"
+      },
+      {
+        "content": "Updated `OrderMapper` to call `getBuyerName()`.",
+        "content_hash": "d4a9c2af10c9a3e34f0a847b6e5b839925bb8788185e8070c44e53784be738e4",
+        "evidence_id": "ev_1a949b37655b89ca7f261f04",
+        "reference": {
+          "doc_id": "INC-2025-001",
+          "kind": "knowledge",
+          "section": "Fix",
+          "version": "1"
+        },
+        "registered_by": "knowledge_retrieval",
+        "relevance": 0.9,
+        "source_type": "knowledge"
+      }
+    ],
+    "knowledge_output": {
+      "cause_groups": [
+        {
+          "cause": "Order.getCustomerName() was renamed and the mapper was not updated.",
+          "group_id": "g1",
+          "item_evidence_ids": [
+            "ev_b6b817a56e1b501c577d658c",
+            "ev_1a949b37655b89ca7f261f04"
+          ]
+        }
+      ],
+      "conflicts": [],
+      "findings": [
+        {
+          "citations": [
+            {
+              "evidence_id": "ev_b6b817a56e1b501c577d658c",
+              "observed_excerpt": "Update the caller to the new name, add t",
+              "role": "supports"
+            }
+          ],
+          "finding_id": "f-kb-1",
+          "job_id": 2002,
+          "limitations": [],
+          "produced_by": "knowledge_retrieval",
+          "source": "knowledge",
+          "statement": "Document KB-CB-001 states a fix for this kind of failure.",
+          "status": "confirmed_observation"
+        },
+        {
+          "citations": [
+            {
+              "evidence_id": "ev_1a949b37655b89ca7f261f04",
+              "observed_excerpt": "Updated `OrderMapper` to call `getBuyerN",
+              "role": "supports"
+            }
+          ],
+          "finding_id": "f-kb-2",
+          "job_id": 2002,
+          "limitations": [],
+          "produced_by": "knowledge_retrieval",
+          "source": "knowledge",
+          "statement": "Document INC-2025-001 states a fix for this kind of failure.",
+          "status": "confirmed_observation"
+        }
+      ],
+      "items": [
+        {
+          "doc_id": "KB-CB-001",
+          "doc_type": "doc",
+          "evidence_id": "ev_b6b817a56e1b501c577d658c",
+          "excerpt": "Update the caller to the new name, add the import, or add the missing module dependency.",
+          "relevance": 0.9,
+          "section": "Fixes",
+          "stated_cause": null,
+          "stated_fix": "Update the caller to the new name, add the import, or add the missing module dependency.",
+          "stated_verification": null
+        },
+        {
+          "doc_id": "INC-2025-001",
+          "doc_type": "incident",
+          "evidence_id": "ev_1a949b37655b89ca7f261f04",
+          "excerpt": "Updated `OrderMapper` to call `getBuyerName()`.",
+          "relevance": 0.9,
+          "section": "Fix",
+          "stated_cause": null,
+          "stated_fix": "Updated `OrderMapper` to call `getBuyerName()`.",
+          "stated_verification": null
+        }
+      ],
+      "retrieval_status": [
+        "success"
+      ]
+    },
+    "log_output": {
+      "extracted": {
+        "docker_instruction": null,
+        "docker_stage": null,
+        "exception_type": null,
+        "failing_test": null,
+        "message": "cannot find symbol: method getCustomerName()",
+        "missing_artifact": null,
+        "missing_version": null,
+        "stack_frames": [
+          {
+            "file": "OrderMapper.java",
+            "line": 31,
+            "symbol": "OrderMapper"
+          }
+        ],
+        "variable_name": null
+      },
+      "findings": [
+        {
+          "citations": [
+            {
+              "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+              "observed_excerpt": "cannot find symbol",
+              "role": "supports"
+            }
+          ],
+          "finding_id": "f-log-1",
+          "job_id": 2002,
+          "limitations": [],
+          "produced_by": "log_analysis",
+          "source": "log",
+          "statement": "Compilation stopped because getCustomerName() cannot be resolved.",
+          "status": "confirmed_observation"
+        }
+      ],
+      "missing_information": []
+    },
+    "root_causes": {
+      "conflicts": [],
+      "cross_job_links": [],
+      "limitations": [],
+      "per_job": [
+        {
+          "insufficient_evidence": null,
+          "job_id": 2002,
+          "root_causes": [
+            {
+              "citations": [
+                {
+                  "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+                  "observed_excerpt": null,
+                  "role": "supports"
+                },
+                {
+                  "evidence_id": "ev_4e4f738d14c742a84c28dd35",
+                  "observed_excerpt": null,
+                  "role": "supports"
+                }
+              ],
+              "conflict_group": null,
+              "distinguishing_evidence": [],
+              "job_ids": [
+                2002
+              ],
+              "root_cause_id": "rc-1",
+              "statement": "Order.getCustomerName() was renamed and the mapper was not updated.",
+              "status": "evidence_supported_hypothesis",
+              "support_level": "moderate"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenario_id": "compilation_build-all-inputs"
+}

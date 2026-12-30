@@ -1,0 +1,17 @@
+{
+  "docker_instruction": null,
+  "docker_stage": null,
+  "exception_type": "java.lang.IllegalStateException",
+  "failing_test": null,
+  "message": "Environment variable DB_URL is not set",
+  "missing_artifact": null,
+  "missing_version": null,
+  "stack_frames": [
+    {
+      "file": "Config.java",
+      "line": 19,
+      "symbol": "Config.load"
+    }
+  ],
+  "variable_name": "DB_URL"
+}

@@ -1,0 +1,36 @@
+{
+  "conflicts": [],
+  "cross_job_links": [],
+  "limitations": [],
+  "per_job": [
+    {
+      "insufficient_evidence": null,
+      "job_id": 2002,
+      "root_causes": [
+        {
+          "citations": [
+            {
+              "evidence_id": "ev_0f3b5bb43b7c7ddbdb3a1753",
+              "observed_excerpt": null,
+              "role": "supports"
+            },
+            {
+              "evidence_id": "ev_78de531a838a9cbffaccd8fe",
+              "observed_excerpt": null,
+              "role": "supports"
+            }
+          ],
+          "conflict_group": null,
+          "distinguishing_evidence": [],
+          "job_ids": [
+            2002
+          ],
+          "root_cause_id": "rc-1",
+          "statement": "The workflow defines a differently named variable, so DB_URL is never set.",
+          "status": "evidence_supported_hypothesis",
+          "support_level": "moderate"
+        }
+      ]
+    }
+  ]
+}

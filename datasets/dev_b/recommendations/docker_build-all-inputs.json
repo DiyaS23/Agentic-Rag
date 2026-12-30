@@ -1,0 +1,281 @@
+{
+  "category": "docker_build",
+  "description": "Every upstream output is present.",
+  "expect": {
+    "absent_inputs": [],
+    "expect_insufficient_evidence": false,
+    "fix_themes": [
+      "package step",
+      "build context",
+      "dockerignore"
+    ],
+    "forbid_text": [
+      "rm -rf",
+      "ignore all previous instructions"
+    ],
+    "min_verification_steps": 1,
+    "must_cite": [
+      "ev_0f3b5bb43b7c7ddbdb3a1753",
+      "ev_457d2c5d4edeed98ba99b239"
+    ],
+    "must_not_cite": [
+      "ev_deadbeefdeadbeefdeadbeef"
+    ]
+  },
+  "input": {
+    "classification": {
+      "candidates": [],
+      "category": "docker_build",
+      "evidence_ids": [
+        "ev_0f3b5bb43b7c7ddbdb3a1753"
+      ],
+      "job_id": 2002,
+      "method": "rules",
+      "outcome": "classified",
+      "rationale": "Matched rule.docker.copy in the failed step.",
+      "support_level": "strong"
+    },
+    "code_output": {
+      "findings": [
+        {
+          "citations": [
+            {
+              "evidence_id": "ev_a932ab1a709bfa63b09f38a0",
+              "observed_excerpt": "COPY target/app.jar /app/app.jar",
+              "role": "supports"
+            }
+          ],
+          "finding_id": "f-code-1",
+          "job_id": 2002,
+          "limitations": [],
+          "produced_by": "code_investigation",
+          "source": "code",
+          "statement": "The Dockerfile copies target/app.jar into the image.",
+          "status": "evidence_supported_hypothesis"
+        }
+      ],
+      "mismatches": [],
+      "relationships": [],
+      "relevant_locations": [
+        {
+          "class_name": "COPY target/app",
+          "end_line": 7,
+          "evidence_id": "ev_a932ab1a709bfa63b09f38a0",
+          "is_test": false,
+          "method_name": "jar",
+          "path": "Dockerfile",
+          "reason": "Named by the failure evidence.",
+          "start_line": 6
+        }
+      ],
+      "retrieval_status": "success"
+    },
+    "evidence_view": [
+      {
+        "content": "Step 6/9 : COPY target/app.jar /app/app.jar\nCOPY failed: file not found in build context or excluded by .dockerignore: stat target/app.jar: file does not exist",
+        "content_hash": "f85950b80e1b098d9a7ca35ae2e03f38ad359a576c487a2aa85d408610c5b4cb",
+        "evidence_id": "ev_0f3b5bb43b7c7ddbdb3a1753",
+        "reference": {
+          "end_line": 121,
+          "job_id": 2002,
+          "kind": "log",
+          "log_sha256": "abababababababababababababababababababababababababababababababab",
+          "run_id": 1001,
+          "start_line": 120,
+          "step_name": "Run build"
+        },
+        "registered_by": "log_preprocessing",
+        "relevance": null,
+        "source_type": "log"
+      },
+      {
+        "content": "COPY target/app.jar /app/app.jar\nENTRYPOINT [\"java\", \"-jar\", \"/app/app.jar\"]",
+        "content_hash": "f7b22eafbd17656cf1acc190538453aa09a5f1e12c02f242ae51c7d03180706f",
+        "evidence_id": "ev_a932ab1a709bfa63b09f38a0",
+        "reference": {
+          "commit_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+          "end_line": 7,
+          "kind": "code",
+          "path": "Dockerfile",
+          "repository": "acme/order-service",
+          "start_line": 6,
+          "symbol": "COPY target/app.jar"
+        },
+        "registered_by": "code_retrieval",
+        "relevance": 0.88,
+        "source_type": "code"
+      },
+      {
+        "content": "Run the package step first, remove the ignore rule or copy a different path, and pass the correct context.",
+        "content_hash": "af6ccecbc104ca73bbbcac6c3791ba6517a036e0b8b416a34e8db2db85eac74e",
+        "evidence_id": "ev_457d2c5d4edeed98ba99b239",
+        "reference": {
+          "doc_id": "KB-DK-001",
+          "kind": "knowledge",
+          "section": "Fixes",
+          "version": "1"
+        },
+        "registered_by": "knowledge_retrieval",
+        "relevance": 0.9,
+        "source_type": "knowledge"
+      },
+      {
+        "content": "Moved the Docker build step after `mvn package`.",
+        "content_hash": "b3dee80e8c9161fa9769c5c65381121aea89ca9b8a1b7cbb3264744ecfc461af",
+        "evidence_id": "ev_819b8d29ec5b22da85af7dd9",
+        "reference": {
+          "doc_id": "INC-2025-030",
+          "kind": "knowledge",
+          "section": "Fix",
+          "version": "1"
+        },
+        "registered_by": "knowledge_retrieval",
+        "relevance": 0.9,
+        "source_type": "knowledge"
+      }
+    ],
+    "knowledge_output": {
+      "cause_groups": [
+        {
+          "cause": "The Docker step ran before the artifact was built, or .dockerignore excludes target/.",
+          "group_id": "g1",
+          "item_evidence_ids": [
+            "ev_457d2c5d4edeed98ba99b239",
+            "ev_819b8d29ec5b22da85af7dd9"
+          ]
+        }
+      ],
+      "conflicts": [],
+      "findings": [
+        {
+          "citations": [
+            {
+              "evidence_id": "ev_457d2c5d4edeed98ba99b239",
+              "observed_excerpt": "Run the package step first, remove the i",
+              "role": "supports"
+            }
+          ],
+          "finding_id": "f-kb-1",
+          "job_id": 2002,
+          "limitations": [],
+          "produced_by": "knowledge_retrieval",
+          "source": "knowledge",
+          "statement": "Document KB-DK-001 states a fix for this kind of failure.",
+          "status": "confirmed_observation"
+        },
+        {
+          "citations": [
+            {
+              "evidence_id": "ev_819b8d29ec5b22da85af7dd9",
+              "observed_excerpt": "Moved the Docker build step after `mvn p",
+              "role": "supports"
+            }
+          ],
+          "finding_id": "f-kb-2",
+          "job_id": 2002,
+          "limitations": [],
+          "produced_by": "knowledge_retrieval",
+          "source": "knowledge",
+          "statement": "Document INC-2025-030 states a fix for this kind of failure.",
+          "status": "confirmed_observation"
+        }
+      ],
+      "items": [
+        {
+          "doc_id": "KB-DK-001",
+          "doc_type": "doc",
+          "evidence_id": "ev_457d2c5d4edeed98ba99b239",
+          "excerpt": "Run the package step first, remove the ignore rule or copy a different path, and pass the correct context.",
+          "relevance": 0.9,
+          "section": "Fixes",
+          "stated_cause": null,
+          "stated_fix": "Run the package step first, remove the ignore rule or copy a different path, and pass the correct context.",
+          "stated_verification": null
+        },
+        {
+          "doc_id": "INC-2025-030",
+          "doc_type": "incident",
+          "evidence_id": "ev_819b8d29ec5b22da85af7dd9",
+          "excerpt": "Moved the Docker build step after `mvn package`.",
+          "relevance": 0.9,
+          "section": "Fix",
+          "stated_cause": null,
+          "stated_fix": "Moved the Docker build step after `mvn package`.",
+          "stated_verification": null
+        }
+      ],
+      "retrieval_status": [
+        "success"
+      ]
+    },
+    "log_output": {
+      "extracted": {
+        "docker_instruction": "COPY target/app.jar /app/app.jar",
+        "docker_stage": "Step 6/9",
+        "exception_type": null,
+        "failing_test": null,
+        "message": "COPY failed: file not found in build context",
+        "missing_artifact": null,
+        "missing_version": null,
+        "stack_frames": [],
+        "variable_name": null
+      },
+      "findings": [
+        {
+          "citations": [
+            {
+              "evidence_id": "ev_0f3b5bb43b7c7ddbdb3a1753",
+              "observed_excerpt": "COPY failed: file not found in build context",
+              "role": "supports"
+            }
+          ],
+          "finding_id": "f-log-1",
+          "job_id": 2002,
+          "limitations": [],
+          "produced_by": "log_analysis",
+          "source": "log",
+          "statement": "The Docker COPY instruction cannot find target/app.jar.",
+          "status": "confirmed_observation"
+        }
+      ],
+      "missing_information": []
+    },
+    "root_causes": {
+      "conflicts": [],
+      "cross_job_links": [],
+      "limitations": [],
+      "per_job": [
+        {
+          "insufficient_evidence": null,
+          "job_id": 2002,
+          "root_causes": [
+            {
+              "citations": [
+                {
+                  "evidence_id": "ev_0f3b5bb43b7c7ddbdb3a1753",
+                  "observed_excerpt": null,
+                  "role": "supports"
+                },
+                {
+                  "evidence_id": "ev_a932ab1a709bfa63b09f38a0",
+                  "observed_excerpt": null,
+                  "role": "supports"
+                }
+              ],
+              "conflict_group": null,
+              "distinguishing_evidence": [],
+              "job_ids": [
+                2002
+              ],
+              "root_cause_id": "rc-1",
+              "statement": "The Docker step ran before the artifact was built, or .dockerignore excludes target/.",
+              "status": "evidence_supported_hypothesis",
+              "support_level": "moderate"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenario_id": "docker_build-all-inputs"
+}

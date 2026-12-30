@@ -1,0 +1,43 @@
+{
+  "extracted": {
+    "docker_instruction": null,
+    "docker_stage": null,
+    "exception_type": "java.lang.NullPointerException",
+    "failing_test": "createOrder_ShouldReturnOrder",
+    "message": "Cannot invoke \"Customer.getId()\" because \"customer\" is null",
+    "missing_artifact": null,
+    "missing_version": null,
+    "stack_frames": [
+      {
+        "file": "OrderService.java",
+        "line": 42,
+        "symbol": "OrderService.createOrder"
+      },
+      {
+        "file": "OrderServiceTest.java",
+        "line": 27,
+        "symbol": "createOrder_ShouldReturnOrder"
+      }
+    ],
+    "variable_name": null
+  },
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+          "observed_excerpt": "Cannot invoke \"Customer.getId()\" because \"customer\" is null",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-log-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "log_analysis",
+      "source": "log",
+      "statement": "The test failed with a NullPointerException because customer was null.",
+      "status": "confirmed_observation"
+    }
+  ],
+  "missing_information": []
+}

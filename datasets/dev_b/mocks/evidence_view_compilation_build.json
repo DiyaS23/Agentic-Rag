@@ -1,0 +1,64 @@
+[
+  {
+    "content": "[ERROR] /src/main/java/com/acme/order/OrderMapper.java:[31,24] cannot find symbol\n  symbol:   method getCustomerName()\n  location: variable order of type com.acme.order.Order",
+    "content_hash": "dfb4a3f7c50957e8c9f1d0f21614fdac8fe4066d064ed11162a5e4b92fc930b0",
+    "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+    "reference": {
+      "end_line": 122,
+      "job_id": 2002,
+      "kind": "log",
+      "log_sha256": "abababababababababababababababababababababababababababababababab",
+      "run_id": 1001,
+      "start_line": 120,
+      "step_name": "Run build"
+    },
+    "registered_by": "log_preprocessing",
+    "relevance": null,
+    "source_type": "log"
+  },
+  {
+    "content": "OrderDto toDto(Order order) {\n    return new OrderDto(order.getCustomerName());\n}",
+    "content_hash": "8f0646baba7a25f0e9f4d419f18c3a53294fdd8d9a83f58aa0562912934a8d52",
+    "evidence_id": "ev_4e4f738d14c742a84c28dd35",
+    "reference": {
+      "commit_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "end_line": 33,
+      "kind": "code",
+      "path": "src/main/java/com/acme/order/OrderMapper.java",
+      "repository": "acme/order-service",
+      "start_line": 29,
+      "symbol": "OrderMapper.toDto"
+    },
+    "registered_by": "code_retrieval",
+    "relevance": 0.88,
+    "source_type": "code"
+  },
+  {
+    "content": "Update the caller to the new name, add the import, or add the missing module dependency.",
+    "content_hash": "2d93db7d107a15cdb2331654eb38e7a41795c5880a73d8f6904daf8066a23f85",
+    "evidence_id": "ev_b6b817a56e1b501c577d658c",
+    "reference": {
+      "doc_id": "KB-CB-001",
+      "kind": "knowledge",
+      "section": "Fixes",
+      "version": "1"
+    },
+    "registered_by": "knowledge_retrieval",
+    "relevance": 0.9,
+    "source_type": "knowledge"
+  },
+  {
+    "content": "Updated `OrderMapper` to call `getBuyerName()`.",
+    "content_hash": "d4a9c2af10c9a3e34f0a847b6e5b839925bb8788185e8070c44e53784be738e4",
+    "evidence_id": "ev_1a949b37655b89ca7f261f04",
+    "reference": {
+      "doc_id": "INC-2025-001",
+      "kind": "knowledge",
+      "section": "Fix",
+      "version": "1"
+    },
+    "registered_by": "knowledge_retrieval",
+    "relevance": 0.9,
+    "source_type": "knowledge"
+  }
+]

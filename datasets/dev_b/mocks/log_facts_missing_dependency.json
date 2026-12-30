@@ -1,0 +1,11 @@
+{
+  "docker_instruction": null,
+  "docker_stage": null,
+  "exception_type": null,
+  "failing_test": null,
+  "message": "Could not find artifact com.acme:pricing-lib:jar:2.3.1",
+  "missing_artifact": "com.acme:pricing-lib",
+  "missing_version": "2.3.1",
+  "stack_frames": [],
+  "variable_name": null
+}

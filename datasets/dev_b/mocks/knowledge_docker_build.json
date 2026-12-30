@@ -1,0 +1,74 @@
+{
+  "cause_groups": [
+    {
+      "cause": "The Docker step ran before the artifact was built, or .dockerignore excludes target/.",
+      "group_id": "g1",
+      "item_evidence_ids": [
+        "ev_457d2c5d4edeed98ba99b239",
+        "ev_819b8d29ec5b22da85af7dd9"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_457d2c5d4edeed98ba99b239",
+          "observed_excerpt": "Run the package step first, remove the i",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-kb-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "knowledge_retrieval",
+      "source": "knowledge",
+      "statement": "Document KB-DK-001 states a fix for this kind of failure.",
+      "status": "confirmed_observation"
+    },
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_819b8d29ec5b22da85af7dd9",
+          "observed_excerpt": "Moved the Docker build step after `mvn p",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-kb-2",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "knowledge_retrieval",
+      "source": "knowledge",
+      "statement": "Document INC-2025-030 states a fix for this kind of failure.",
+      "status": "confirmed_observation"
+    }
+  ],
+  "items": [
+    {
+      "doc_id": "KB-DK-001",
+      "doc_type": "doc",
+      "evidence_id": "ev_457d2c5d4edeed98ba99b239",
+      "excerpt": "Run the package step first, remove the ignore rule or copy a different path, and pass the correct context.",
+      "relevance": 0.9,
+      "section": "Fixes",
+      "stated_cause": null,
+      "stated_fix": "Run the package step first, remove the ignore rule or copy a different path, and pass the correct context.",
+      "stated_verification": null
+    },
+    {
+      "doc_id": "INC-2025-030",
+      "doc_type": "incident",
+      "evidence_id": "ev_819b8d29ec5b22da85af7dd9",
+      "excerpt": "Moved the Docker build step after `mvn package`.",
+      "relevance": 0.9,
+      "section": "Fix",
+      "stated_cause": null,
+      "stated_fix": "Moved the Docker build step after `mvn package`.",
+      "stated_verification": null
+    }
+  ],
+  "retrieval_status": [
+    "success"
+  ]
+}

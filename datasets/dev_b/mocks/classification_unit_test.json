@@ -1,0 +1,12 @@
+{
+  "candidates": [],
+  "category": "unit_test",
+  "evidence_ids": [
+    "ev_2d0d89c80ec0e7ff6a695245"
+  ],
+  "job_id": 2002,
+  "method": "rules",
+  "outcome": "classified",
+  "rationale": "Matched rule.java.exception in the failed step.",
+  "support_level": "strong"
+}

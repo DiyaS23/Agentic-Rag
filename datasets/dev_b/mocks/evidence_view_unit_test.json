@@ -1,0 +1,64 @@
+[
+  {
+    "content": "java.lang.NullPointerException: Cannot invoke \"Customer.getId()\" because \"customer\" is null\n\tat com.acme.order.OrderService.createOrder(OrderService.java:42)\n\tat com.acme.order.OrderServiceTest.createOrder_ShouldReturnOrder(OrderServiceTest.java:27)",
+    "content_hash": "54b42821a9799f949e02a9ecbcead18e9d1e92ee3977f771a223d840f623a189",
+    "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+    "reference": {
+      "end_line": 122,
+      "job_id": 2002,
+      "kind": "log",
+      "log_sha256": "abababababababababababababababababababababababababababababababab",
+      "run_id": 1001,
+      "start_line": 120,
+      "step_name": "Run build"
+    },
+    "registered_by": "log_preprocessing",
+    "relevance": null,
+    "source_type": "log"
+  },
+  {
+    "content": "public Order createOrder(Customer customer) {\n    return repository.save(new Order(customer.getId()));\n}",
+    "content_hash": "d72a4536e140ffa4d5fc5b4ac4fe4415965c050fd8681b68eab8bf731f8f6adc",
+    "evidence_id": "ev_d3c28dea36462d2f8162f9ac",
+    "reference": {
+      "commit_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "end_line": 44,
+      "kind": "code",
+      "path": "src/main/java/com/acme/order/OrderService.java",
+      "repository": "acme/order-service",
+      "start_line": 40,
+      "symbol": "OrderService.createOrder"
+    },
+    "registered_by": "code_retrieval",
+    "relevance": 0.88,
+    "source_type": "code"
+  },
+  {
+    "content": "Initialize the object in the test setup (`@BeforeEach`) or build it with a test data builder. If the value comes from a mock, declare the stubbing and make sure the mock is injected (for example with `@InjectMocks`). Fix the test first. Production code should only change if the null is a legitimate input that the method must handle.",
+    "content_hash": "5bdb4c073919a47b5946b4f99100e71cbd664b77eef506d8d1997bc3f2609b47",
+    "evidence_id": "ev_18e31b7a1cad5735d53083b5",
+    "reference": {
+      "doc_id": "KB-UT-001",
+      "kind": "knowledge",
+      "section": "Fixes",
+      "version": "2"
+    },
+    "registered_by": "knowledge_retrieval",
+    "relevance": 0.9,
+    "source_type": "knowledge"
+  },
+  {
+    "content": "Created a `Customer` in `@BeforeEach` with a test data builder and passed it to `createOrder`.",
+    "content_hash": "e9f57324389164aea57aff5050734c92f6a5c052b362cd0d7f2c232b3ccf147d",
+    "evidence_id": "ev_b0bfbbcf599ff1c1d36d0d39",
+    "reference": {
+      "doc_id": "INC-2025-010",
+      "kind": "knowledge",
+      "section": "Fix",
+      "version": "1"
+    },
+    "registered_by": "knowledge_retrieval",
+    "relevance": 0.9,
+    "source_type": "knowledge"
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_78de531a838a9cbffaccd8fe",
+          "observed_excerpt": "String url = System.getenv(\"DB_URL\");",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-code-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "code_investigation",
+      "source": "code",
+      "statement": "Config.load reads the variable DB_URL and fails when it is missing.",
+      "status": "evidence_supported_hypothesis"
+    }
+  ],
+  "mismatches": [],
+  "relationships": [],
+  "relevant_locations": [
+    {
+      "class_name": "Config",
+      "end_line": 21,
+      "evidence_id": "ev_78de531a838a9cbffaccd8fe",
+      "is_test": false,
+      "method_name": "load",
+      "path": "src/main/java/com/acme/inventory/Config.java",
+      "reason": "Named by the failure evidence.",
+      "start_line": 15
+    }
+  ],
+  "retrieval_status": "success"
+}

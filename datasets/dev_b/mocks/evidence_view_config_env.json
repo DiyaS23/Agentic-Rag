@@ -1,0 +1,64 @@
+[
+  {
+    "content": "java.lang.IllegalStateException: Environment variable DB_URL is not set\n\tat com.acme.inventory.Config.load(Config.java:19)",
+    "content_hash": "e5f25e08347d7b2ab149935153c505663437b9a60e94fb263594469213d625e8",
+    "evidence_id": "ev_0f3b5bb43b7c7ddbdb3a1753",
+    "reference": {
+      "end_line": 121,
+      "job_id": 2002,
+      "kind": "log",
+      "log_sha256": "abababababababababababababababababababababababababababababababab",
+      "run_id": 1001,
+      "start_line": 120,
+      "step_name": "Run build"
+    },
+    "registered_by": "log_preprocessing",
+    "relevance": null,
+    "source_type": "log"
+  },
+  {
+    "content": "String url = System.getenv(\"DB_URL\");\nif (url == null) {\n    throw new IllegalStateException(\"Environment variable DB_URL is not set\");\n}",
+    "content_hash": "9ea108e729213774f4bc7e118169fea6edf7021440b87e43d21db005c0a6c81f",
+    "evidence_id": "ev_78de531a838a9cbffaccd8fe",
+    "reference": {
+      "commit_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "end_line": 21,
+      "kind": "code",
+      "path": "src/main/java/com/acme/inventory/Config.java",
+      "repository": "acme/order-service",
+      "start_line": 15,
+      "symbol": "Config.load"
+    },
+    "registered_by": "code_retrieval",
+    "relevance": 0.88,
+    "source_type": "code"
+  },
+  {
+    "content": "Define the variable in the workflow with the name the code expects, or create the secret. Keep the application failing fast when a required value is missing.",
+    "content_hash": "277184614dccd16f0fde404b5b1e2287674ec0486c7dc0892bb539f78f1abb22",
+    "evidence_id": "ev_0dd3f23467ecec8150ee05d3",
+    "reference": {
+      "doc_id": "KB-CE-001",
+      "kind": "knowledge",
+      "section": "Fixes",
+      "version": "1"
+    },
+    "registered_by": "knowledge_retrieval",
+    "relevance": 0.9,
+    "source_type": "knowledge"
+  },
+  {
+    "content": "Renamed the variable in the workflow to `DB_URL`.",
+    "content_hash": "0145ccd9278c777f4fa521307540d0ebc51cc5225e2400d754f02e9943ad5cfe",
+    "evidence_id": "ev_2945130aea1eed3f21b54fa6",
+    "reference": {
+      "doc_id": "INC-2025-040",
+      "kind": "knowledge",
+      "section": "Fix",
+      "version": "1"
+    },
+    "registered_by": "knowledge_retrieval",
+    "relevance": 0.9,
+    "source_type": "knowledge"
+  }
+]
