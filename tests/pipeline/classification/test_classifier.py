@@ -169,7 +169,7 @@ def test_segmenter_selection_counts_as_failure_indicator() -> None:
 
 
 def test_exit_code_only_and_empty_are_unclassified() -> None:
-    for segs in ([], [_seg(EXIT, rules=("generic.actions_error", "generic.exit_code"))]):
+    for segs in ([], [_seg(EXIT, rules=("generic.exit_code",))]):
         result = classify_job(JOB_ID, segs)
         assert result.outcome is O.UNCLASSIFIED
         assert result.support_level is SupportLevel.NONE
@@ -250,3 +250,50 @@ def test_config_rejects_invalid_values() -> None:
         ClassifierConfig(dominance_margin=-1)
     with pytest.raises(ValueError, match="moderate_min_score"):
         ClassifierConfig(moderate_min_score=5, strong_min_score=3)
+
+
+# ------------------------------------------------------------------ ##[error] as evidence (D2)
+def _process(log: str) -> FailureClassification:
+    result = LogProcessor().process(log.encode(), run_id=RUN_ID, job_id=JOB_ID)
+    return classify_job(JOB_ID, result.processed.segments)
+
+
+@pytest.mark.parametrize(
+    "log",
+    [
+        "##[error]Cannot find module 'foo'\n" + EXIT + "\n",
+        "##[error]The process '/usr/bin/git' failed with exit code 128\n" + EXIT + "\n",
+        "##[error]Cannot find module 'foo'\n",
+    ],
+)
+def test_real_actions_error_message_is_unsupported(log: str) -> None:
+    result = _process(log)
+    assert result.outcome is O.UNSUPPORTED
+    assert result.support_level is SupportLevel.WEAK
+    assert result.category is None
+    assert result.evidence_ids
+
+
+def test_actions_error_followed_by_a_traceback_is_unsupported() -> None:
+    log = (
+        "##[error]Script failed\n"
+        "Traceback (most recent call last):\n"
+        '  File "app.py", line 3, in <module>\n'
+        "    main()\n"
+        "ValueError: bad input\n" + EXIT + "\n"
+    )
+    assert _process(log).outcome is O.UNSUPPORTED
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "##[error]Process completed with exit code 1.",
+        "##[error]Process completed with exit code 1",
+        "Process completed with exit code 1.",
+    ],
+)
+def test_exit_code_line_alone_is_unclassified(line: str) -> None:
+    result = _process(line + "\n")
+    assert result.outcome is O.UNCLASSIFIED
+    assert result.support_level is SupportLevel.NONE

@@ -58,6 +58,7 @@ from buildsage.pipeline.github.errors import (
     TRANSIENT_STATUSES,
     Resource,
     map_error_response,
+    map_unfollowed_redirect,
 )
 
 logger = logging.getLogger(__name__)
@@ -252,6 +253,10 @@ class HttpGitHubClient:
                 url = target
                 redirected = True
                 continue
+            if 300 <= reply.status < 400:
+                raise map_unfollowed_redirect(
+                    reply.status, reply.headers.get("location"), self._redactor
+                )
             if reply.status < 400:
                 return reply
             if reply.status == 404 and resource != "repository" and probe and not redirected:
@@ -306,26 +311,33 @@ class HttpGitHubClient:
         max_attempts = self._settings.github_max_retries + 1
         for attempt in range(max_attempts):
             last = attempt == max_attempts - 1
+            # The handlers only record the failure. Raising happens outside them so that no
+            # httpx exception (whose message may embed request details) is chained to what the
+            # caller sees, through either ``__cause__`` or ``__context__``.
+            failure: tuple[str, str] | None = None
+            reply: _Reply | None = None
             try:
                 reply = self._send_once(url, params, headers, max_bytes, redirected)
             except httpx.TimeoutException as exc:
-                if last:
-                    msg = f"GitHub request timed out after {max_attempts} attempt(s)"
-                    raise GitHubTimeoutError(msg) from exc
-                self._backoff(attempt, "timeout")
-                continue
+                failure = ("timeout", type(exc).__name__)
             except httpx.TransportError as exc:
-                if last:
-                    msg = (
-                        f"Could not reach GitHub after {max_attempts} attempt(s) "
-                        f"({type(exc).__name__})"
-                    )
-                    raise GitHubUpstreamError(msg) from exc
-                self._backoff(attempt, type(exc).__name__)
-                continue
+                failure = ("transport", type(exc).__name__)
             except httpx.HTTPError as exc:
-                msg = f"GitHub request failed ({type(exc).__name__})"
-                raise GitHubUpstreamError(msg) from exc
+                failure = ("http", type(exc).__name__)
+            if failure is not None:
+                kind, name = failure
+                if kind == "http":
+                    msg = f"GitHub request failed ({name})"
+                    raise GitHubUpstreamError(msg) from None
+                if last:
+                    if kind == "timeout":
+                        msg = f"GitHub request timed out after {max_attempts} attempt(s)"
+                        raise GitHubTimeoutError(msg) from None
+                    msg = f"Could not reach GitHub after {max_attempts} attempt(s) ({name})"
+                    raise GitHubUpstreamError(msg) from None
+                self._backoff(attempt, "timeout" if kind == "timeout" else name)
+                continue
+            assert reply is not None  # noqa: S101 - set whenever no failure was recorded
             if reply.status in TRANSIENT_STATUSES and not last:
                 self._backoff(attempt, f"http {reply.status}")
                 continue

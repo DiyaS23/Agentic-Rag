@@ -490,3 +490,105 @@ def test_expired_signed_url_maps_to_not_found_expired_or_unavailable() -> None:
         h.client.download_job_log(REPO, 7)
     assert info.value.details["reason"] == "unavailable"
     assert len(h.requests) == 2
+
+
+# ---------------------------------------------------------------------- unfollowed 3xx (R4)
+
+
+def _calls(h: Harness) -> list[Callable[[], object]]:
+    return [
+        lambda: h.client.get_workflow_run(REPO, 42),
+        lambda: h.client.list_workflow_runs(REPO),
+        lambda: h.client.list_jobs(REPO, 42),
+    ]
+
+
+@pytest.mark.parametrize("status", [301, 302, 307, 308])
+def test_moved_repository_redirect_is_repository_error(status: int) -> None:
+    location = f"https://api.github.com/repositories/123/actions/runs/42?access_token={TOKEN}"
+    h = Harness(lambda r: httpx.Response(status, headers={"Location": location}))
+    for call in _calls(h):
+        with pytest.raises(RepositoryNotAccessibleError) as info:
+            call()
+        text = str(info.value) + repr(info.value.details)
+        assert "moved or renamed" in text
+        assert "owner/name" in text
+        assert TOKEN not in text
+        assert "access_token" not in text
+        assert len(text) < 500
+    assert len(h.requests) == 3  # no retry, no repository probe, no redirect following
+
+
+@pytest.mark.parametrize("status", [303, 304])
+def test_other_3xx_is_upstream_error(status: int) -> None:
+    h = Harness(lambda r: httpx.Response(status, headers={"Location": "/x"}))
+    for call in _calls(h):
+        with pytest.raises(GitHubUpstreamError) as info:
+            call()
+        assert "unexpected format" not in str(info.value)
+        assert str(status) in str(info.value)
+
+
+def test_redirect_without_location_is_still_repository_error() -> None:
+    h = Harness(lambda r: httpx.Response(301))
+    with pytest.raises(RepositoryNotAccessibleError):
+        h.client.get_workflow_run(REPO, 42)
+
+
+# ---------------------------------------------------------------------- 401 (R5)
+
+
+@pytest.mark.parametrize("path_kind", ["run", "runs", "jobs", "log"])
+def test_401_is_config_error_not_retried_no_probe(path_kind: str) -> None:
+    h = Harness(lambda r: respond(401, {"message": f"Bad credentials {TOKEN}"}))
+    calls: dict[str, Callable[[], object]] = {
+        "run": lambda: h.client.get_workflow_run(REPO, 42),
+        "runs": lambda: h.client.list_workflow_runs(REPO),
+        "jobs": lambda: h.client.list_jobs(REPO, 42),
+        "log": lambda: h.client.download_job_log(REPO, 7),
+    }
+    with pytest.raises(GitHubConfigError) as info:
+        calls[path_kind]()
+    text = str(info.value) + repr(info.value.details)
+    assert "GITHUB_TOKEN" in text
+    assert "rejected" in text
+    assert TOKEN not in text
+    assert len(h.requests) == 1
+    assert h.sleeps == []
+
+
+# ---------------------------------------------------------------------- exception chain (T1)
+
+
+def _chain_texts(exc: BaseException | None) -> list[str]:
+    seen: set[int] = set()
+    texts: list[str] = []
+    stack = [exc]
+    while stack:
+        current = stack.pop()
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        texts.extend([str(current), repr(current), repr(current.args)])
+        stack.extend([current.__cause__, current.__context__])
+    return texts
+
+
+@pytest.mark.parametrize(
+    "make_exc",
+    [
+        lambda m, r: httpx.ConnectError(m, request=r),
+        lambda m, r: httpx.ReadTimeout(m, request=r),
+        lambda m, r: httpx.DecodingError(m, request=r),
+    ],
+)
+def test_token_not_in_exception_chain_of_transport_errors(
+    make_exc: Callable[[str, httpx.Request], httpx.HTTPError],
+) -> None:
+    def boom(request: httpx.Request) -> httpx.Response:
+        raise make_exc(f"failure with {TOKEN}", request)
+
+    with pytest.raises(BuildSageError) as info:
+        Harness(boom).client.get_workflow_run(REPO, 42)
+    for text in _chain_texts(info.value):
+        assert TOKEN not in text

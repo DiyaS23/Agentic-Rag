@@ -12,9 +12,11 @@ import json
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Final, Literal
+from urllib.parse import urlsplit
 
 from buildsage.common.errors import (
     BuildSageError,
+    GitHubConfigError,
     GitHubUpstreamError,
     NotFoundError,
     RateLimitedError,
@@ -26,6 +28,8 @@ Resource = Literal["repository", "run", "job", "log"]
 
 TRANSIENT_STATUSES: Final[frozenset[int]] = frozenset({502, 503, 504})
 _SNIPPET_CHARS: Final = 200
+_MOVED_STATUSES: Final[frozenset[int]] = frozenset({301, 302, 307, 308})
+_LOCATION_PATH_CHARS: Final = 100
 
 
 def response_snippet(body: bytes, redactor: Redactor, limit: int = _SNIPPET_CHARS) -> str:
@@ -44,6 +48,37 @@ def response_snippet(body: bytes, redactor: Redactor, limit: int = _SNIPPET_CHAR
     text = " ".join(text.split())
     text = redactor.redact_text(text)
     return text if len(text) <= limit else text[: limit - 3] + "..."
+
+
+def map_unfollowed_redirect(
+    status: int, location: str | None, redactor: Redactor
+) -> BuildSageError:
+    """Map a 3xx response on an endpoint where redirects are not followed.
+
+    301, 302, 307 and 308 mean the repository moved or was renamed (GitHub sends 301 for that).
+    Any other 3xx is an unexpected upstream answer. Only the redacted, capped *path* of the
+    ``Location`` header is ever echoed. Its host, query and fragment are dropped.
+    """
+    if status not in _MOVED_STATUSES:
+        return GitHubUpstreamError(
+            f"GitHub returned an unexpected redirect (HTTP {status})",
+            details={"status": str(status)},
+        )
+    hint = ""
+    if location:
+        try:
+            path = urlsplit(location).path
+        except ValueError:
+            path = ""
+        path = " ".join(redactor.redact_text(path).split())
+        if path:
+            if len(path) > _LOCATION_PATH_CHARS:
+                path = path[: _LOCATION_PATH_CHARS - 3] + "..."
+            hint = f" (redirected to path {path})"
+    return RepositoryNotAccessibleError(
+        "The repository was moved or renamed. Use the new owner/name for the repository" + hint,
+        details={"status": str(status), "reason": "moved"},
+    )
 
 
 def parse_reset_at(headers: Mapping[str, str]) -> datetime | None:
@@ -117,6 +152,11 @@ def map_error_response(
         return NotFoundError(
             f"The log for {subject} is {reason}",
             details={"reason": reason, "status": str(status)},
+        )
+    if status == 401:
+        return GitHubConfigError(
+            "The configured GitHub token was rejected; check GITHUB_TOKEN",
+            details={"status": "401"},
         )
     if status == 410:
         return NotFoundError(

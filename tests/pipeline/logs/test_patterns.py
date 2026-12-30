@@ -101,3 +101,33 @@ def test_pathological_long_lines_are_fast_and_bounded() -> None:
     line = "environment variable " + "x " * 5000
     assert match_line(line) == ()
     assert MAX_SCAN_CHARS == 4096
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "##[error]Process completed with exit code 1.",
+        "##[error]Process completed with exit code 1",
+        "##[error]Process completed with exit code 128. ",
+    ],
+)
+def test_actions_error_does_not_match_the_exit_code_restatement(line: str) -> None:
+    names = {p.name for p in match_line(line)}
+    assert "generic.actions_error" not in names
+    assert "generic.exit_code" in names
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "##[error]Cannot find module 'foo'",
+        "##[error]The process '/usr/bin/git' failed with exit code 128",
+        "##[error]Process completed with exit code 1. See logs",
+    ],
+)
+def test_actions_error_matches_any_other_error_text(line: str) -> None:
+    assert "generic.actions_error" in {p.name for p in match_line(line)}
+
+
+def test_actions_error_needs_non_empty_text() -> None:
+    assert "generic.actions_error" not in {p.name for p in match_line("##[error]")}

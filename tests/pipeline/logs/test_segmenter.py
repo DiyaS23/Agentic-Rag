@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 from pathlib import Path
 
@@ -49,7 +50,7 @@ def test_insufficient_evidence_log_yields_only_the_exit_code_segment() -> None:
     (log,) = _fixture_logs("insufficient_evidence_silent_failure")
     (segment,) = _segment_log(log)
     assert segment.kind == "failure_message"
-    assert set(segment.matched_rules) == {"generic.actions_error", "generic.exit_code"}
+    assert set(segment.matched_rules) == {"generic.exit_code"}
     assert any("Process completed with exit code 1" in line.text for line in segment.lines)
 
 
@@ -181,3 +182,53 @@ def test_kind_priority_and_end_of_stream_segment() -> None:
     assert segment.kind == "failure_message"
     (segment,) = segment_lines(_lines("[ERROR] plain")).segments
     assert segment.kind == "error"
+
+
+def test_cap_keeps_the_end_of_the_log() -> None:
+    # 250 windows of noise, then the tool summary and the exit-code line.
+    texts = [f"[ERROR] noise {i}" if j == 0 else "n" for i in range(250) for j in range(10)]
+    texts += ["[INFO] BUILD FAILURE", *["n"] * 6, "##[error]Process completed with exit code 1."]
+    result = segment_lines(_lines(*texts), SegmenterConfig(max_segments=200))
+    segs = result.segments
+    assert result.truncated is True
+    assert len(segs) == 200
+    assert any("BUILD FAILURE" in line.text for s in segs for line in s.lines)
+    assert any("exit code 1" in line.text for s in segs for line in s.lines)
+    assert segs[0].start_line == 1
+    assert all(a.end_line < b.start_line for a, b in itertools.pairwise(segs))
+
+
+def test_cap_tail_is_bounded_by_tail_keep() -> None:
+    texts = [t for i in range(30) for t in (f"[ERROR] e{i}", "n", "n", "n", "n", "n")]
+    cfg = SegmenterConfig(max_segments=8, tail_keep=3)
+    result = segment_lines(_lines(*texts), cfg)
+    assert result.truncated is True
+    assert len(result.segments) == 8
+    starts = [s.start_line for s in result.segments]
+    assert starts == sorted(starts)
+    kept = [
+        next(ln.text for ln in s.lines if ln.text.startswith("[ERROR]")) for s in result.segments
+    ]
+    assert kept == [f"[ERROR] e{i}" for i in (0, 1, 2, 3, 4, 27, 28, 29)]
+
+
+def test_under_the_cap_is_unaffected_by_tail_keep() -> None:
+    lines = _lines(*(["[ERROR] e", "n", "n", "n", "n", "n"] * 5))
+    base = segment_lines(lines, SegmenterConfig(max_segments=5))
+    assert base.truncated is False
+    assert len(base.segments) == 5
+    assert segment_lines(lines, SegmenterConfig(max_segments=50, tail_keep=7)) == base
+
+
+def test_tail_keep_default_and_validation() -> None:
+    assert SegmenterConfig().tail_keep == 10
+    assert SegmenterConfig(max_segments=3).tail_keep == 1
+    assert SegmenterConfig(max_segments=1).tail_keep == 0
+    assert SegmenterConfig(max_segments=8).tail_keep == 2
+    for bad in (
+        {"max_segments": 5, "tail_keep": 5},
+        {"max_segments": 5, "tail_keep": -1},
+        {"max_segments": 1, "tail_keep": 1},
+    ):
+        with pytest.raises(ValueError, match="tail_keep"):
+            SegmenterConfig(**bad)  # type: ignore[arg-type]

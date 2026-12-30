@@ -22,6 +22,13 @@ Step attribution: ``##[group]<name>`` opens a step and ``##[endgroup]`` closes i
 step is the step that contains its first line (the ``##[group]`` line belongs to the step it opens,
 the ``##[endgroup]`` line to the step it closes), or ``None``.
 
+Segment cap: when the log has more than ``max_segments`` segments, the first
+``max_segments - tail_keep`` segments (head) and the last ``tail_keep`` segments (tail) are kept,
+in log order, and ``truncated`` is set. The end of a log usually holds the tool's final summary and
+the exit-code line, so the cap must not drop it. The scan therefore continues to the end of the
+stream. Memory stays bounded: the head is yielded at once, and only the tail (a deque of
+``tail_keep`` segments) is held back.
+
 Line numbers are original line numbers from ``NormalizedLine.original_line``.
 """
 
@@ -66,11 +73,17 @@ def _default_max_segments() -> int:
 
 @dataclass(frozen=True, slots=True)
 class SegmenterConfig:
-    """Segmenter limits. ``max_segments`` defaults to ``Settings.max_segments_per_job``."""
+    """Segmenter limits. ``max_segments`` defaults to ``Settings.max_segments_per_job``.
+
+    ``tail_keep`` is the number of segments from the end of the log that survive the cap. ``0``
+    selects the default ``min(10, max_segments // 4)``, at least 1 when ``max_segments >= 2``
+    (so 0 when ``max_segments`` is 1). An explicit value must be below ``max_segments``.
+    """
 
     context_before: int = DEFAULT_CONTEXT_BEFORE
     context_after: int = DEFAULT_CONTEXT_AFTER
     max_segments: int = 0
+    tail_keep: int = 0
 
     def __post_init__(self) -> None:
         if self.context_before < 0 or self.context_after < 0:
@@ -81,6 +94,14 @@ class SegmenterConfig:
             raise ValueError(msg)
         if self.max_segments == 0:
             object.__setattr__(self, "max_segments", _default_max_segments())
+        if self.tail_keep < 0 or self.tail_keep >= self.max_segments:
+            msg = "tail_keep must be >= 0 and less than max_segments"
+            raise ValueError(msg)
+        if self.tail_keep == 0:
+            default = min(10, self.max_segments // 4)
+            if self.max_segments >= 2:
+                default = max(default, 1)
+            object.__setattr__(self, "tail_keep", default)
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,8 +157,9 @@ class _Open:
 class SegmentStream:
     """Iterator over segments. After exhaustion, :attr:`truncated` tells whether the cap was hit.
 
-    ``truncated`` is true when at least one further segment existed beyond ``max_segments``. The
-    scan stops at that point, so the rest of the log is not read.
+    ``truncated`` is true when the log had more than ``max_segments`` segments, in which case the
+    stream yields the head and the last ``tail_keep`` segments (see the module docstring). The
+    whole input is read. The flag is final once the stream is exhausted.
     """
 
     def __init__(self, lines: Iterable[NormalizedLine], config: SegmenterConfig | None = None):
@@ -150,10 +172,26 @@ class SegmentStream:
 
     def _run(self, lines: Iterator[NormalizedLine]) -> Iterator[RawSegment]:
         cfg = self._config
+        head_size = cfg.max_segments - cfg.tail_keep
+        tail: deque[RawSegment] = deque(maxlen=cfg.tail_keep)
+        head_count = 0
+        beyond_head = 0
+        for segment in self._scan(lines):
+            if head_count < head_size:
+                head_count += 1
+                yield segment
+            else:
+                beyond_head += 1
+                tail.append(segment)
+        self.truncated = beyond_head > cfg.tail_keep
+        yield from tail
+
+    def _scan(self, lines: Iterator[NormalizedLine]) -> Iterator[RawSegment]:
+        """Yield every segment of the stream, without a cap."""
+        cfg = self._config
         before: deque[tuple[NormalizedLine, str | None]] = deque(maxlen=cfg.context_before)
         gap: list[tuple[NormalizedLine, str | None]] = []
         current: _Open | None = None
-        emitted = 0
         step: str | None = None
 
         for line in lines:
@@ -167,9 +205,6 @@ class SegmentStream:
             hits = match_line(text)
             if hits:
                 if current is None:
-                    if emitted >= cfg.max_segments:
-                        self.truncated = True
-                        return
                     context = list(before)
                     before.clear()
                     first_step = context[0][1] if context else line_step
@@ -187,7 +222,6 @@ class SegmentStream:
                 gap.append((line, line_step))
                 if len(gap) > cfg.context_before + cfg.context_after:
                     yield current.finish([g[0] for g in gap[: cfg.context_after]])
-                    emitted += 1
                     before.extend(gap[cfg.context_after :])  # maxlen keeps the last lines
                     gap.clear()
                     current = None

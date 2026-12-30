@@ -119,7 +119,14 @@ ERROR_PATTERNS: tuple[ErrorPattern, ...] = (
     ),
     _p("config.required_property", r"\brequired property\b", "error", "config", re.IGNORECASE),
     # --- Generic ------------------------------------------------------------------------------
-    _p("generic.actions_error", r"##\[error\]", "failure_message", "github-actions"),
+    # Any ``##[error]`` message, except the bare exit-code restatement, which only repeats the job
+    # conclusion and is matched by ``generic.exit_code`` instead.
+    _p(
+        "generic.actions_error",
+        r"##\[error\](?!Process completed with exit code \d+\.?\s*$)\s*\S",
+        "failure_message",
+        "github-actions",
+    ),
     _p(
         "generic.exit_code",
         r"Process completed with exit code [1-9]\d{0,3}\b",
