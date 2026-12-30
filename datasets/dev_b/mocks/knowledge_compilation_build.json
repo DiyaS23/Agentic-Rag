@@ -1,0 +1,74 @@
+{
+  "cause_groups": [
+    {
+      "cause": "Order.getCustomerName() was renamed and the mapper was not updated.",
+      "group_id": "g1",
+      "item_evidence_ids": [
+        "ev_b6b817a56e1b501c577d658c",
+        "ev_1a949b37655b89ca7f261f04"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_b6b817a56e1b501c577d658c",
+          "observed_excerpt": "Update the caller to the new name, add t",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-kb-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "knowledge_retrieval",
+      "source": "knowledge",
+      "statement": "Document KB-CB-001 states a fix for this kind of failure.",
+      "status": "confirmed_observation"
+    },
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_1a949b37655b89ca7f261f04",
+          "observed_excerpt": "Updated `OrderMapper` to call `getBuyerN",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-kb-2",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "knowledge_retrieval",
+      "source": "knowledge",
+      "statement": "Document INC-2025-001 states a fix for this kind of failure.",
+      "status": "confirmed_observation"
+    }
+  ],
+  "items": [
+    {
+      "doc_id": "KB-CB-001",
+      "doc_type": "doc",
+      "evidence_id": "ev_b6b817a56e1b501c577d658c",
+      "excerpt": "Update the caller to the new name, add the import, or add the missing module dependency.",
+      "relevance": 0.9,
+      "section": "Fixes",
+      "stated_cause": null,
+      "stated_fix": "Update the caller to the new name, add the import, or add the missing module dependency.",
+      "stated_verification": null
+    },
+    {
+      "doc_id": "INC-2025-001",
+      "doc_type": "incident",
+      "evidence_id": "ev_1a949b37655b89ca7f261f04",
+      "excerpt": "Updated `OrderMapper` to call `getBuyerName()`.",
+      "relevance": 0.9,
+      "section": "Fix",
+      "stated_cause": null,
+      "stated_fix": "Updated `OrderMapper` to call `getBuyerName()`.",
+      "stated_verification": null
+    }
+  ],
+  "retrieval_status": [
+    "success"
+  ]
+}

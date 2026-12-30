@@ -1,0 +1,36 @@
+{
+  "conflicts": [],
+  "cross_job_links": [],
+  "limitations": [],
+  "per_job": [
+    {
+      "insufficient_evidence": null,
+      "job_id": 2002,
+      "root_causes": [
+        {
+          "citations": [
+            {
+              "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+              "observed_excerpt": null,
+              "role": "supports"
+            },
+            {
+              "evidence_id": "ev_d3c28dea36462d2f8162f9ac",
+              "observed_excerpt": null,
+              "role": "supports"
+            }
+          ],
+          "conflict_group": null,
+          "distinguishing_evidence": [],
+          "job_ids": [
+            2002
+          ],
+          "root_cause_id": "rc-1",
+          "statement": "The customer passed to createOrder is never created in the test setup.",
+          "status": "evidence_supported_hypothesis",
+          "support_level": "moderate"
+        }
+      ]
+    }
+  ]
+}

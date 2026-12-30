@@ -1,0 +1,35 @@
+{
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_4e4f738d14c742a84c28dd35",
+          "observed_excerpt": "OrderDto toDto(Order order) {",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-code-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "code_investigation",
+      "source": "code",
+      "statement": "The mapper calls a method that may have been renamed in Order.",
+      "status": "evidence_supported_hypothesis"
+    }
+  ],
+  "mismatches": [],
+  "relationships": [],
+  "relevant_locations": [
+    {
+      "class_name": "OrderMapper",
+      "end_line": 33,
+      "evidence_id": "ev_4e4f738d14c742a84c28dd35",
+      "is_test": false,
+      "method_name": "toDto",
+      "path": "src/main/java/com/acme/order/OrderMapper.java",
+      "reason": "Named by the failure evidence.",
+      "start_line": 29
+    }
+  ],
+  "retrieval_status": "success"
+}

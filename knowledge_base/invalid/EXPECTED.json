@@ -1,0 +1,12 @@
+{
+  "missing_front_matter.md": "missing_front_matter",
+  "bad_json.md": "invalid_front_matter_json",
+  "missing_title.md": "missing_field:title",
+  "bad_category.md": "invalid_value:categories",
+  "bad_doc_type.md": "invalid_value:doc_type",
+  "bad_version.md": "invalid_value:version",
+  "incident_without_signatures.md": "missing_field:error_signatures",
+  "empty_body.md": "empty_body",
+  "unknown_field.md": "unknown_field:author",
+  "duplicate_id.md": "duplicate_doc_id"
+}

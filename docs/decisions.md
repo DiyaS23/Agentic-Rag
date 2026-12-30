@@ -56,6 +56,18 @@ by evaluation), **Pending** (not decided).
 | Retriever registration, tests | `tests/code_rag/contract_registration.py` (A) and `tests/knowledge_rag/contract_registration.py` (B) are **test-only**. They feed the shared contract suites through `tests/contracts/retriever_registry.py`, which discovers them. The application never imports them, and production code never imports `tests`. Test and production registration are separate. |
 | CODEOWNERS | Placeholders `@DEV_A_GITHUB_HANDLE` and `@DEV_B_GITHUB_HANDLE` until real handles are known. Ownership rules cannot be relied on before they are replaced. |
 
+## Phase 2, Developer B (Knowledge RAG): proposals that need joint approval
+
+| Topic | Proposal | Status |
+|---|---|---|
+| Dependencies (OD-2) | `chromadb==1.5.9` as a runtime dependency. `sentence-transformers==6.3.0` as the optional extra `knowledge-embeddings` (CPU, loaded lazily), so CI and offline tests stay light. Both are in the approved stack. `pyproject.toml` and `uv.lock` are shared files. | **Needs Developer A's review** |
+| Document format (Q-8) | JSON front matter between `---` lines, parsed with the standard library, so no YAML library is needed. See `knowledge_base/FORMAT.md`. | **Needs approval** (task 11.1) |
+| Embedding model (OD-7) | Still **provisional**. A first evaluation on the synthetic dataset gives bge-small recall@5 0.969 and all-MiniLM-L6-v2 0.984 at their own best thresholds, with bge-small ahead on precision (0.786 against 0.610) and on the width of the usable threshold range. The dataset is small and synthetic, so this is not a final choice. | Provisional, evaluation in `evaluation/knowledge_rag/README.md` |
+| Thresholds (OD-11) | Proposed `KNOWLEDGE_TAU_REL=0.76` and `KNOWLEDGE_TAU_CONF=0.87` for bge-small. Not applied. Unset means the production retriever refuses to start. | **Needs approval** |
+| Collection strategy | One ChromaDB collection (`buildsage_knowledge`) with a `doc_type` filter, as the design recommends. | Proposed |
+| Deprecated documents | Excluded by default through a retriever option, because the shared `KnowledgeFilters` has no `deprecated` field. | Proposed |
+| `doc_type` and categories | Front matter `guide`, `failure_pattern` and `incident` map to the contract's `doc` and `incident`. A document with several categories reports one category per result (the one matching the filter, else its first). | See the integration issues in the Phase 2 report |
+
 ## Still pending
 
 OD-8 to OD-10, OD-14, OD-15, OD-18 to OD-20, Q-1, Q-4 to Q-9 and Q-11 to Q-14 stay open. The

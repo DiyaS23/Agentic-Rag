@@ -1,0 +1,64 @@
+[
+  {
+    "content": "[ERROR] Could not resolve dependencies for project com.acme:pricing-service:jar:1.0:\nCould not find artifact com.acme:pricing-lib:jar:2.3.1 in internal",
+    "content_hash": "bd385fbb458ac8e0ebd9a3bc0020259b4a2094f63b1b391ccea8fc0e59f4cacd",
+    "evidence_id": "ev_0f3b5bb43b7c7ddbdb3a1753",
+    "reference": {
+      "end_line": 121,
+      "job_id": 2002,
+      "kind": "log",
+      "log_sha256": "abababababababababababababababababababababababababababababababab",
+      "run_id": 1001,
+      "start_line": 120,
+      "step_name": "Run build"
+    },
+    "registered_by": "log_preprocessing",
+    "relevance": null,
+    "source_type": "log"
+  },
+  {
+    "content": "<dependency>\n  <artifactId>pricing-lib</artifactId>\n  <version>2.3.1</version>\n</dependency>",
+    "content_hash": "bc4f334eacaae788b752a084072efe769dfdf9267e18af787b6341535411ac3c",
+    "evidence_id": "ev_8420ae0f1aebd81fc54c724a",
+    "reference": {
+      "commit_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "end_line": 56,
+      "kind": "code",
+      "path": "pom.xml",
+      "repository": "acme/order-service",
+      "start_line": 52,
+      "symbol": "dependency pricing-lib"
+    },
+    "registered_by": "code_retrieval",
+    "relevance": 0.88,
+    "source_type": "code"
+  },
+  {
+    "content": "Correct the version or publish the artifact. Add the repository and its credentials through the CI secret store. Use `mvn -U` once to refresh stale metadata. Do not delete the whole local repository as a first step.",
+    "content_hash": "c23010b279dcc604d1955ceb958674e113d0dbfc6e653283542e23d9d5f78cbc",
+    "evidence_id": "ev_bd84242452b1bc8612981497",
+    "reference": {
+      "doc_id": "KB-MD-001",
+      "kind": "knowledge",
+      "section": "Fixes",
+      "version": "1"
+    },
+    "registered_by": "knowledge_retrieval",
+    "relevance": 0.9,
+    "source_type": "knowledge"
+  },
+  {
+    "content": "Created a new read-only token, stored it as a CI secret and re-ran the pipeline.",
+    "content_hash": "3c2a1deef96e5b47fa9dfc51f7562dffb7f45da98245a940ed11376abad3de7b",
+    "evidence_id": "ev_8828230596f0b18a5768c3f6",
+    "reference": {
+      "doc_id": "INC-2025-020",
+      "kind": "knowledge",
+      "section": "Fix",
+      "version": "1"
+    },
+    "registered_by": "knowledge_retrieval",
+    "relevance": 0.9,
+    "source_type": "knowledge"
+  }
+]

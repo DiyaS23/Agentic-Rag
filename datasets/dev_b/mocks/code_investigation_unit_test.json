@@ -1,0 +1,35 @@
+{
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_d3c28dea36462d2f8162f9ac",
+          "observed_excerpt": "public Order createOrder(Customer customer) {",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-code-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "code_investigation",
+      "source": "code",
+      "statement": "createOrder dereferences the customer argument without a null check.",
+      "status": "evidence_supported_hypothesis"
+    }
+  ],
+  "mismatches": [],
+  "relationships": [],
+  "relevant_locations": [
+    {
+      "class_name": "OrderService",
+      "end_line": 44,
+      "evidence_id": "ev_d3c28dea36462d2f8162f9ac",
+      "is_test": false,
+      "method_name": "createOrder",
+      "path": "src/main/java/com/acme/order/OrderService.java",
+      "reason": "Named by the failure evidence.",
+      "start_line": 40
+    }
+  ],
+  "retrieval_status": "success"
+}

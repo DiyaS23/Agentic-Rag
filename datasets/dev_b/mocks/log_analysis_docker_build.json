@@ -1,0 +1,32 @@
+{
+  "extracted": {
+    "docker_instruction": "COPY target/app.jar /app/app.jar",
+    "docker_stage": "Step 6/9",
+    "exception_type": null,
+    "failing_test": null,
+    "message": "COPY failed: file not found in build context",
+    "missing_artifact": null,
+    "missing_version": null,
+    "stack_frames": [],
+    "variable_name": null
+  },
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_0f3b5bb43b7c7ddbdb3a1753",
+          "observed_excerpt": "COPY failed: file not found in build context",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-log-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "log_analysis",
+      "source": "log",
+      "statement": "The Docker COPY instruction cannot find target/app.jar.",
+      "status": "confirmed_observation"
+    }
+  ],
+  "missing_information": []
+}

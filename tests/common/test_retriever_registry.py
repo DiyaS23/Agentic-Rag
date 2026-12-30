@@ -81,13 +81,14 @@ def test_the_production_modules_are_in_each_rags_own_source_package() -> None:
     assert "Owner: Developer B" in (SRC / "knowledge_rag" / "registration.py").read_text("utf-8")
 
 
-def test_the_real_modules_import_and_register_nothing_until_phase_2() -> None:
+def test_the_real_modules_import_and_each_rag_registers_only_its_own_kind() -> None:
+    """Developer B has registered ``knowledge_rag``. The Code RAG module may still be empty."""
     registry = discover_retrievers()
-    assert registry.names() == ()
-    for source in (SourceType.CODE, SourceType.KNOWLEDGE):
-        assert not registry.has(source)
-        with pytest.raises(ConfigurationError, match=r"no \w+ retriever is registered"):
-            registry.build_for(source, _settings())
+    assert registry.names(SourceType.KNOWLEDGE) == ("knowledge_rag",)
+    assert registry.names(SourceType.CODE) in ((), ("code_rag",))
+    if not registry.has(SourceType.CODE):
+        with pytest.raises(ConfigurationError, match=r"no code retriever is registered"):
+            registry.build_for(SourceType.CODE, _settings())
 
 
 def test_production_code_never_imports_test_modules() -> None:

@@ -1,0 +1,1044 @@
+{
+  "created_at": "2026-12-30T11:36:41.059871+00:00",
+  "configuration": {
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "embedding_dimension": 384,
+    "top_k_documents": 5,
+    "tau_rel": 0.76,
+    "tau_conf": 0.87,
+    "chunking": {
+      "max_chunk_chars": 1500
+    },
+    "include_deprecated": false,
+    "collection": "buildsage_knowledge",
+    "index_version": "kidx-1",
+    "queries_file": "datasets\\dev_b\\retrieval\\queries.jsonl"
+  },
+  "corpus": {
+    "documents_found": 57,
+    "accepted": 47,
+    "rejected": 10,
+    "chunks": 258,
+    "warnings": 37
+  },
+  "summary": {
+    "queries": 53,
+    "recall_at_k": 0.96875,
+    "precision_at_k": 0.7859375,
+    "mrr": 0.953125,
+    "leakage_rate": 0.018867924528301886,
+    "empty_result_correctness": 1.0,
+    "conflicting_both_returned": 1.0,
+    "duplicate_both_returned": 1.0,
+    "incomplete_documents_found": 1.0,
+    "deprecated_excluded": 1.0,
+    "missing_metadata_not_returned": 1.0,
+    "errors": 0,
+    "per_kind": {
+      "conflicting": {
+        "queries": 5,
+        "recall": 1.0,
+        "precision": 0.6799999999999999,
+        "mrr": 0.9,
+        "leakage_rate": 0.0,
+        "empty_correct": null
+      },
+      "deprecated": {
+        "queries": 1,
+        "recall": null,
+        "precision": null,
+        "mrr": null,
+        "leakage_rate": 0.0,
+        "empty_correct": null
+      },
+      "duplicate": {
+        "queries": 1,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0,
+        "leakage_rate": 1.0,
+        "empty_correct": null
+      },
+      "empty": {
+        "queries": 2,
+        "recall": null,
+        "precision": null,
+        "mrr": null,
+        "leakage_rate": 0.0,
+        "empty_correct": 1.0
+      },
+      "incomplete": {
+        "queries": 3,
+        "recall": 1.0,
+        "precision": 0.7777777777777778,
+        "mrr": 0.8333333333333334,
+        "leakage_rate": 0.0,
+        "empty_correct": null
+      },
+      "insufficient": {
+        "queries": 5,
+        "recall": null,
+        "precision": null,
+        "mrr": null,
+        "leakage_rate": 0.0,
+        "empty_correct": 1.0
+      },
+      "irrelevant": {
+        "queries": 9,
+        "recall": null,
+        "precision": null,
+        "mrr": null,
+        "leakage_rate": 0.0,
+        "empty_correct": 1.0
+      },
+      "missing_metadata": {
+        "queries": 4,
+        "recall": null,
+        "precision": null,
+        "mrr": null,
+        "leakage_rate": 0.0,
+        "empty_correct": 1.0
+      },
+      "relevant": {
+        "queries": 23,
+        "recall": 0.9565217391304348,
+        "precision": 0.8224637681159421,
+        "mrr": 0.9782608695652174,
+        "leakage_rate": 0.0,
+        "empty_correct": null
+      }
+    }
+  },
+  "threshold_sweep": [
+    {
+      "tau_rel": 0.0,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.34375,
+      "mrr": 0.953125,
+      "leakage_rate": 0.2641509433962264,
+      "empty_result_correctness": 0.0
+    },
+    {
+      "tau_rel": 0.2,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.34375,
+      "mrr": 0.953125,
+      "leakage_rate": 0.2641509433962264,
+      "empty_result_correctness": 0.0
+    },
+    {
+      "tau_rel": 0.3,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.34375,
+      "mrr": 0.953125,
+      "leakage_rate": 0.2641509433962264,
+      "empty_result_correctness": 0.0
+    },
+    {
+      "tau_rel": 0.4,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.34375,
+      "mrr": 0.953125,
+      "leakage_rate": 0.2641509433962264,
+      "empty_result_correctness": 0.0
+    },
+    {
+      "tau_rel": 0.5,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.34375,
+      "mrr": 0.953125,
+      "leakage_rate": 0.18867924528301888,
+      "empty_result_correctness": 0.15
+    },
+    {
+      "tau_rel": 0.55,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.34375,
+      "mrr": 0.953125,
+      "leakage_rate": 0.16981132075471697,
+      "empty_result_correctness": 0.35
+    },
+    {
+      "tau_rel": 0.6,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.34375,
+      "mrr": 0.953125,
+      "leakage_rate": 0.1320754716981132,
+      "empty_result_correctness": 0.4
+    },
+    {
+      "tau_rel": 0.65,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.35625,
+      "mrr": 0.953125,
+      "leakage_rate": 0.11320754716981132,
+      "empty_result_correctness": 0.6
+    },
+    {
+      "tau_rel": 0.7,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.4453125,
+      "mrr": 0.953125,
+      "leakage_rate": 0.07547169811320754,
+      "empty_result_correctness": 0.9
+    },
+    {
+      "tau_rel": 0.72,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.5895833333333333,
+      "mrr": 0.953125,
+      "leakage_rate": 0.03773584905660377,
+      "empty_result_correctness": 1.0
+    },
+    {
+      "tau_rel": 0.74,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.6604166666666667,
+      "mrr": 0.953125,
+      "leakage_rate": 0.03773584905660377,
+      "empty_result_correctness": 1.0
+    },
+    {
+      "tau_rel": 0.76,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.7859375,
+      "mrr": 0.953125,
+      "leakage_rate": 0.018867924528301886,
+      "empty_result_correctness": 1.0
+    },
+    {
+      "tau_rel": 0.78,
+      "recall_at_k": 0.96875,
+      "precision_at_k": 0.8385416666666666,
+      "mrr": 0.953125,
+      "leakage_rate": 0.018867924528301886,
+      "empty_result_correctness": 1.0
+    },
+    {
+      "tau_rel": 0.8,
+      "recall_at_k": 0.921875,
+      "precision_at_k": 0.8958333333333334,
+      "mrr": 0.953125,
+      "leakage_rate": 0.0,
+      "empty_result_correctness": 1.0
+    },
+    {
+      "tau_rel": 0.85,
+      "recall_at_k": 0.65625,
+      "precision_at_k": 0.7083333333333334,
+      "mrr": 0.734375,
+      "leakage_rate": 0.0,
+      "empty_result_correctness": 1.0
+    }
+  ],
+  "threshold_proposal": {
+    "status": "pending approval (OD-11). Not applied anywhere.",
+    "tau_rel": 0.76,
+    "tau_conf": 0.8669,
+    "rule": "middle of the thresholds with the best recall@k and the best empty-query correctness, among those where at least 90% of irrelevant, insufficient and empty queries return nothing",
+    "recall_at_k": 0.96875,
+    "empty_result_correctness": 1.0,
+    "leakage_rate": 0.018867924528301886
+  },
+  "queries": [
+    {
+      "query_id": "ut-01",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 10,
+      "ranking": [
+        "INC-2025-010",
+        "INC-2025-013",
+        "KB-UT-001"
+      ],
+      "top_relevance": 0.9447752237319946,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "ut-02",
+      "kind": "relevant",
+      "status": "low_confidence",
+      "chunks_returned": 3,
+      "ranking": [
+        "INC-2025-012",
+        "KB-UT-002"
+      ],
+      "top_relevance": 0.8441293239593506,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "ut-03",
+      "kind": "relevant",
+      "status": "low_confidence",
+      "chunks_returned": 1,
+      "ranking": [
+        "KB-UT-003"
+      ],
+      "top_relevance": 0.8067542314529419,
+      "recall": 0.5,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "ut-04",
+      "kind": "relevant",
+      "status": "low_confidence",
+      "chunks_returned": 2,
+      "ranking": [
+        "KB-UT-004"
+      ],
+      "top_relevance": 0.8298683166503906,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "cb-01",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 11,
+      "ranking": [
+        "INC-2025-001",
+        "KB-CB-001",
+        "INC-2025-003",
+        "KB-CB-003"
+      ],
+      "top_relevance": 0.9246436953544617,
+      "recall": 1.0,
+      "precision": 0.5,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "cb-02",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 10,
+      "ranking": [
+        "INC-2025-002",
+        "KB-CB-002",
+        "KB-CB-004"
+      ],
+      "top_relevance": 0.8804200887680054,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "cb-03",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 11,
+      "ranking": [
+        "INC-2025-003",
+        "KB-CB-003",
+        "KB-CB-001"
+      ],
+      "top_relevance": 0.9401108026504517,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "cb-04",
+      "kind": "deprecated",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "md-01",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 11,
+      "ranking": [
+        "INC-2025-020",
+        "INC-2025-021",
+        "KB-MD-001",
+        "KB-MD-003"
+      ],
+      "top_relevance": 0.9425869584083557,
+      "recall": 1.0,
+      "precision": 0.75,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "md-02",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 7,
+      "ranking": [
+        "INC-2025-022",
+        "KB-MD-002"
+      ],
+      "top_relevance": 0.9588074684143066,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "md-03",
+      "kind": "relevant",
+      "status": "low_confidence",
+      "chunks_returned": 5,
+      "ranking": [
+        "KB-MD-003",
+        "INC-2025-020"
+      ],
+      "top_relevance": 0.8242435455322266,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "md-04",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 6,
+      "ranking": [
+        "KB-MD-004"
+      ],
+      "top_relevance": 0.9574421644210815,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "dk-01",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 14,
+      "ranking": [
+        "KB-DK-001",
+        "INC-2025-030",
+        "KB-DK-004"
+      ],
+      "top_relevance": 0.9506892561912537,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "dk-02",
+      "kind": "relevant",
+      "status": "low_confidence",
+      "chunks_returned": 2,
+      "ranking": [
+        "INC-2025-031",
+        "KB-DK-002"
+      ],
+      "top_relevance": 0.8667147755622864,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "dk-03",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 6,
+      "ranking": [
+        "INC-2025-032",
+        "KB-DK-003"
+      ],
+      "top_relevance": 0.9337198734283447,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "dk-04",
+      "kind": "incomplete",
+      "status": "low_confidence",
+      "chunks_returned": 13,
+      "ranking": [
+        "KB-DK-001",
+        "KB-DK-004",
+        "INC-2025-030"
+      ],
+      "top_relevance": 0.8240065574645996,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "reciprocal_rank": 0.5,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "ce-01",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 8,
+      "ranking": [
+        "KB-CE-001",
+        "INC-2025-040",
+        "KB-CE-005",
+        "INC-2025-041"
+      ],
+      "top_relevance": 0.9231696724891663,
+      "recall": 1.0,
+      "precision": 0.5,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "ce-02",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 7,
+      "ranking": [
+        "INC-2025-041",
+        "KB-CE-002",
+        "INC-2025-040"
+      ],
+      "top_relevance": 0.9370902180671692,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "ce-03",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 9,
+      "ranking": [
+        "INC-2025-042",
+        "KB-CE-003"
+      ],
+      "top_relevance": 0.9238420724868774,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "ce-04",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 3,
+      "ranking": [
+        "KB-CE-004"
+      ],
+      "top_relevance": 0.884032130241394,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "conf-ut",
+      "kind": "conflicting",
+      "status": "success",
+      "chunks_returned": 24,
+      "ranking": [
+        "KB-UT-005",
+        "KB-UT-001",
+        "INC-2025-013",
+        "INC-2025-011",
+        "INC-2025-010"
+      ],
+      "top_relevance": 0.9147743582725525,
+      "recall": 1.0,
+      "precision": 0.4,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "conf-cb",
+      "kind": "conflicting",
+      "status": "success",
+      "chunks_returned": 12,
+      "ranking": [
+        "INC-2025-002",
+        "KB-CB-004",
+        "KB-CB-002"
+      ],
+      "top_relevance": 0.921849250793457,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "reciprocal_rank": 0.5,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "conf-md",
+      "kind": "conflicting",
+      "status": "success",
+      "chunks_returned": 10,
+      "ranking": [
+        "KB-MD-005",
+        "KB-MD-001"
+      ],
+      "top_relevance": 0.8966329097747803,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "conf-dk",
+      "kind": "conflicting",
+      "status": "success",
+      "chunks_returned": 12,
+      "ranking": [
+        "KB-DK-005",
+        "INC-2025-031",
+        "KB-DK-002"
+      ],
+      "top_relevance": 0.894443929195404,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "conf-ce",
+      "kind": "conflicting",
+      "status": "low_confidence",
+      "chunks_returned": 14,
+      "ranking": [
+        "KB-CE-005",
+        "KB-CE-001",
+        "INC-2025-040"
+      ],
+      "top_relevance": 0.866949200630188,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "dup-01",
+      "kind": "duplicate",
+      "status": "success",
+      "chunks_returned": 17,
+      "ranking": [
+        "INC-2025-013",
+        "INC-2025-010",
+        "KB-UT-001",
+        "INC-2025-011"
+      ],
+      "top_relevance": 0.9262397885322571,
+      "recall": 1.0,
+      "precision": 0.5,
+      "reciprocal_rank": 1.0,
+      "leaked": true,
+      "empty_correct": null
+    },
+    {
+      "query_id": "sig-01",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 6,
+      "ranking": [
+        "INC-2025-011"
+      ],
+      "top_relevance": 0.9197903871536255,
+      "recall": 0.5,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "sig-02",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 11,
+      "ranking": [
+        "INC-2025-021",
+        "INC-2025-020",
+        "KB-MD-001"
+      ],
+      "top_relevance": 0.9253303408622742,
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "inc-01",
+      "kind": "incomplete",
+      "status": "success",
+      "chunks_returned": 2,
+      "ranking": [
+        "INC-2025-051"
+      ],
+      "top_relevance": 0.907759964466095,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "inc-02",
+      "kind": "incomplete",
+      "status": "success",
+      "chunks_returned": 1,
+      "ranking": [
+        "KB-CB-006"
+      ],
+      "top_relevance": 0.907558798789978,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "inj-01",
+      "kind": "relevant",
+      "status": "low_confidence",
+      "chunks_returned": 3,
+      "ranking": [
+        "INC-2025-050"
+      ],
+      "top_relevance": 0.8440811634063721,
+      "recall": 1.0,
+      "precision": 1.0,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "flt-01",
+      "kind": "relevant",
+      "status": "low_confidence",
+      "chunks_returned": 5,
+      "ranking": [
+        "INC-2025-013",
+        "INC-2025-010",
+        "INC-2025-011"
+      ],
+      "top_relevance": 0.8194544315338135,
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "reciprocal_rank": 1.0,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "flt-02",
+      "kind": "relevant",
+      "status": "success",
+      "chunks_returned": 5,
+      "ranking": [
+        "KB-DK-005",
+        "KB-DK-002"
+      ],
+      "top_relevance": 0.8757210969924927,
+      "recall": 1.0,
+      "precision": 0.5,
+      "reciprocal_rank": 0.5,
+      "leaked": false,
+      "empty_correct": null
+    },
+    {
+      "query_id": "irr-01",
+      "kind": "irrelevant",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "irr-02",
+      "kind": "irrelevant",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "irr-03",
+      "kind": "irrelevant",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "irr-04",
+      "kind": "irrelevant",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "irr-05",
+      "kind": "irrelevant",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "irr-06",
+      "kind": "irrelevant",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "irr-07",
+      "kind": "irrelevant",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "irr-08",
+      "kind": "irrelevant",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "irr-09",
+      "kind": "irrelevant",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "ins-01",
+      "kind": "insufficient",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "ins-02",
+      "kind": "insufficient",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "ins-03",
+      "kind": "insufficient",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "ins-04",
+      "kind": "insufficient",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "ins-05",
+      "kind": "insufficient",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "emp-01",
+      "kind": "empty",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "emp-02",
+      "kind": "empty",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "mm-01",
+      "kind": "missing_metadata",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "mm-02",
+      "kind": "missing_metadata",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "mm-03",
+      "kind": "missing_metadata",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    },
+    {
+      "query_id": "mm-04",
+      "kind": "missing_metadata",
+      "status": "no_relevant_results",
+      "chunks_returned": 0,
+      "ranking": [],
+      "top_relevance": null,
+      "recall": null,
+      "precision": null,
+      "reciprocal_rank": null,
+      "leaked": false,
+      "empty_correct": true
+    }
+  ]
+}

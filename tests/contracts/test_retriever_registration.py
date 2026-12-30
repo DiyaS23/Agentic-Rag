@@ -47,19 +47,29 @@ def test_the_registry_discovers_both_modules_without_a_hardcoded_list() -> None:
     assert not hasattr(registry, "OPTIONAL_REGISTRATION_MODULES")
 
 
-def test_the_placeholders_register_nothing_yet() -> None:
+def test_only_the_stubs_and_the_owners_real_retrievers_are_registered() -> None:
     names = {r.name for r in registry.registered()}
-    assert names == {"stub_code", "stub_knowledge"}
+    assert {"stub_code", "stub_knowledge"} <= names
+    assert names <= {"stub_code", "stub_knowledge", "code_rag.real", "knowledge_rag.real"}
 
 
 def test_a_new_factory_is_picked_up_and_duplicates_are_rejected(clean_registry: None) -> None:
-    registry.register_retriever_factory("code_rag.real", SourceType.CODE, _factory)
-    assert "code_rag.real" in {r.name for r in registry.registered()}
+    registry.register_retriever_factory("probe.code", SourceType.CODE, _factory)
+    assert "probe.code" in {r.name for r in registry.registered()}
     with pytest.raises(ValueError, match="already registered"):
-        registry.register_retriever_factory("code_rag.real", SourceType.CODE, _factory)
-    registry.register_retriever_factory("knowledge_rag.real", SourceType.KNOWLEDGE, _factory)
+        registry.register_retriever_factory("probe.code", SourceType.CODE, _factory)
+    registry.register_retriever_factory("probe.knowledge", SourceType.KNOWLEDGE, _factory)
     names = [r.name for r in registry.registered()]
-    assert names.count("code_rag.real") == names.count("knowledge_rag.real") == 1
+    assert names.count("probe.code") == names.count("probe.knowledge") == 1
+
+
+def test_a_real_registration_cannot_be_registered_twice() -> None:
+    names = {r.name for r in registry.registered()}
+    if "knowledge_rag.real" in names:
+        with pytest.raises(ValueError, match="already registered"):
+            registry.register_retriever_factory(
+                "knowledge_rag.real", SourceType.KNOWLEDGE, _factory
+            )
 
 
 def test_log_is_not_a_retriever_source(clean_registry: None) -> None:

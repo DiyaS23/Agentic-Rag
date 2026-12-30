@@ -1,0 +1,74 @@
+{
+  "cause_groups": [
+    {
+      "cause": "The workflow defines a differently named variable, so DB_URL is never set.",
+      "group_id": "g1",
+      "item_evidence_ids": [
+        "ev_0dd3f23467ecec8150ee05d3",
+        "ev_2945130aea1eed3f21b54fa6"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_0dd3f23467ecec8150ee05d3",
+          "observed_excerpt": "Define the variable in the workflow with",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-kb-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "knowledge_retrieval",
+      "source": "knowledge",
+      "statement": "Document KB-CE-001 states a fix for this kind of failure.",
+      "status": "confirmed_observation"
+    },
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_2945130aea1eed3f21b54fa6",
+          "observed_excerpt": "Renamed the variable in the workflow to ",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-kb-2",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "knowledge_retrieval",
+      "source": "knowledge",
+      "statement": "Document INC-2025-040 states a fix for this kind of failure.",
+      "status": "confirmed_observation"
+    }
+  ],
+  "items": [
+    {
+      "doc_id": "KB-CE-001",
+      "doc_type": "doc",
+      "evidence_id": "ev_0dd3f23467ecec8150ee05d3",
+      "excerpt": "Define the variable in the workflow with the name the code expects, or create the secret. Keep the application failing fast when a required value is missing.",
+      "relevance": 0.9,
+      "section": "Fixes",
+      "stated_cause": null,
+      "stated_fix": "Define the variable in the workflow with the name the code expects, or create the secret. Keep the application failing f",
+      "stated_verification": null
+    },
+    {
+      "doc_id": "INC-2025-040",
+      "doc_type": "incident",
+      "evidence_id": "ev_2945130aea1eed3f21b54fa6",
+      "excerpt": "Renamed the variable in the workflow to `DB_URL`.",
+      "relevance": 0.9,
+      "section": "Fix",
+      "stated_cause": null,
+      "stated_fix": "Renamed the variable in the workflow to `DB_URL`.",
+      "stated_verification": null
+    }
+  ],
+  "retrieval_status": [
+    "success"
+  ]
+}

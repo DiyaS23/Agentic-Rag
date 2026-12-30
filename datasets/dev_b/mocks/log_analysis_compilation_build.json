@@ -1,0 +1,38 @@
+{
+  "extracted": {
+    "docker_instruction": null,
+    "docker_stage": null,
+    "exception_type": null,
+    "failing_test": null,
+    "message": "cannot find symbol: method getCustomerName()",
+    "missing_artifact": null,
+    "missing_version": null,
+    "stack_frames": [
+      {
+        "file": "OrderMapper.java",
+        "line": 31,
+        "symbol": "OrderMapper"
+      }
+    ],
+    "variable_name": null
+  },
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+          "observed_excerpt": "cannot find symbol",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-log-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "log_analysis",
+      "source": "log",
+      "statement": "Compilation stopped because getCustomerName() cannot be resolved.",
+      "status": "confirmed_observation"
+    }
+  ],
+  "missing_information": []
+}

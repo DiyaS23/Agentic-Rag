@@ -1,0 +1,17 @@
+{
+  "docker_instruction": null,
+  "docker_stage": null,
+  "exception_type": null,
+  "failing_test": null,
+  "message": "cannot find symbol: method getCustomerName()",
+  "missing_artifact": null,
+  "missing_version": null,
+  "stack_frames": [
+    {
+      "file": "OrderMapper.java",
+      "line": 31,
+      "symbol": "OrderMapper"
+    }
+  ],
+  "variable_name": null
+}

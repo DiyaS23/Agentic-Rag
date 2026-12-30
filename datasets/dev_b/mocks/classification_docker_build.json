@@ -1,0 +1,12 @@
+{
+  "candidates": [],
+  "category": "docker_build",
+  "evidence_ids": [
+    "ev_0f3b5bb43b7c7ddbdb3a1753"
+  ],
+  "job_id": 2002,
+  "method": "rules",
+  "outcome": "classified",
+  "rationale": "Matched rule.docker.copy in the failed step.",
+  "support_level": "strong"
+}

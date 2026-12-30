@@ -1,0 +1,74 @@
+{
+  "cause_groups": [
+    {
+      "cause": "Either the version does not exist or the repository credentials are not valid.",
+      "group_id": "g1",
+      "item_evidence_ids": [
+        "ev_bd84242452b1bc8612981497",
+        "ev_8828230596f0b18a5768c3f6"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "findings": [
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_bd84242452b1bc8612981497",
+          "observed_excerpt": "Correct the version or publish the artif",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-kb-1",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "knowledge_retrieval",
+      "source": "knowledge",
+      "statement": "Document KB-MD-001 states a fix for this kind of failure.",
+      "status": "confirmed_observation"
+    },
+    {
+      "citations": [
+        {
+          "evidence_id": "ev_8828230596f0b18a5768c3f6",
+          "observed_excerpt": "Created a new read-only token, stored it",
+          "role": "supports"
+        }
+      ],
+      "finding_id": "f-kb-2",
+      "job_id": 2002,
+      "limitations": [],
+      "produced_by": "knowledge_retrieval",
+      "source": "knowledge",
+      "statement": "Document INC-2025-020 states a fix for this kind of failure.",
+      "status": "confirmed_observation"
+    }
+  ],
+  "items": [
+    {
+      "doc_id": "KB-MD-001",
+      "doc_type": "doc",
+      "evidence_id": "ev_bd84242452b1bc8612981497",
+      "excerpt": "Correct the version or publish the artifact. Add the repository and its credentials through the CI secret store. Use `mvn -U` once to refresh stale metadata. Do not delete the whole local repository as a first step.",
+      "relevance": 0.9,
+      "section": "Fixes",
+      "stated_cause": null,
+      "stated_fix": "Correct the version or publish the artifact. Add the repository and its credentials through the CI secret store. Use `mv",
+      "stated_verification": null
+    },
+    {
+      "doc_id": "INC-2025-020",
+      "doc_type": "incident",
+      "evidence_id": "ev_8828230596f0b18a5768c3f6",
+      "excerpt": "Created a new read-only token, stored it as a CI secret and re-ran the pipeline.",
+      "relevance": 0.9,
+      "section": "Fix",
+      "stated_cause": null,
+      "stated_fix": "Created a new read-only token, stored it as a CI secret and re-ran the pipeline.",
+      "stated_verification": null
+    }
+  ],
+  "retrieval_status": [
+    "success"
+  ]
+}
