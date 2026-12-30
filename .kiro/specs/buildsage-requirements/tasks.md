@@ -10,13 +10,18 @@ This plan breaks the BuildSage MVP into small coding, data-preparation, and test
 - **Optional tasks:** Marked `- [ ]*`. These are Could-priority or demo-only items.
 - **Execution order:** Waves in the dependency graph show the *earliest* each task can start. Shared leads may schedule shared tasks later in their phase. Dependencies are mandatory; anything within one wave can run in parallel.
 
-### Repository State at Planning Time
+### Repository State (re-checked during the readiness review)
 
-| Item | Observation | Planned task |
-|---|---|---|
-| Files | Only `README.md` and `.kiro/` exist. No source code. | 1.1 |
-| `.venv` | Untracked, and there is no `.gitignore` | 1.1 adds `.gitignore` |
-| Branches | `main` and `develop` exist locally. The current branch is `develop`. The two feature branches do not exist yet. | Git workflow, step G-1. The developers create them; Kiro does not. |
+This is a snapshot, not a guarantee. **Re-check it before starting task 1.1.**
+
+| Item | Observation at review time | Needs confirmation | Planned task |
+|---|---|---|---|
+| Files | Only `README.md`, `.kiro/` (steering and specs, committed on `develop` in `0e8b1ca` and `c6ec0d7`), and `.venv/` | That no source folders were added since | 1.1 |
+| `.gitignore` | Does not exist | | 1.1 adds it |
+| `.venv` | Untracked, Python 3.12.5 | Whether it is kept as the environment (OD-1, OD-2) | 1.1 |
+| Local branches | `main`, `develop` (current) | | |
+| Remote branches | `origin/main`, `origin/develop`, `origin/feature/dev-a-pipeline-intelligence`, and `origin/feature/dev-b-knowledge-rag` all exist. Both feature branches point at `bbf4532` (same as `main`), which is **behind `develop`**: they lack the steering and spec commits. | That neither developer has unpushed work on them | G-1 |
+| Earlier setup work | History contains `SETUP: project skeleton, shared contracts, stubs, sample data, CI, compose, README`, later reverted (`bbf4532`). | Whether any of it should be reused. This plan does not depend on it. "Compose" (Docker Compose) is not in the approved stack, so it would need approval. | 1.1 (decide before starting) |
 
 ### Task Field Convention
 
@@ -134,7 +139,7 @@ Kiro does not run any Git commands. The developers run these steps.
 
 | Step | Action |
 |---|---|
-| G-1 | Create `feature/dev-a-pipeline-intelligence` and `feature/dev-b-knowledge-rag` from `develop` after the foundation PR (tasks 1 to 4) is merged. |
+| G-1 | The two feature branches already exist on `origin` but are behind `develop`. After the foundation work (tasks 1 to 4) is merged into `develop`, each developer brings their feature branch up to date with `develop` (merge, no force-push), then starts Phase 2 on it. If a developer prefers, they can recreate their branch from `develop` instead, but only if it has no work to keep. |
 | G-2 | Shared foundation work (tasks 1 to 4) goes through short-lived branches `feature/shared-<topic>` into `develop`, each approved by both developers. |
 | G-3 | Each developer commits small, focused changes to their feature branch. Proposed commit style: `<area>: <imperative summary>`, for example `code_rag: add structural Java chunker`. |
 | G-4 | Each developer opens frequent small PRs from their feature branch into `develop`, at least one per completed subtask group. The other developer reviews every PR. CI must pass. |
@@ -155,9 +160,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** none | **Prereqs:** OD-1, OD-2, OD-3, OD-4
     - **Files:** `pyproject.toml`, `src/buildsage/__init__.py`, empty package folders per the layout with `__init__.py`, `tests/`, `.gitignore` (including `.venv/`, `.env`, `data/`), `.env.example`, `README.md` stub section
     - **Output:** An installable package with pinned dependencies, the ruff and type-checker configuration, and pytest markers (`ollama`, `eval`, `slow`). Hypothesis configured with a profile of at least 100 examples.
-    - **Done when:** `pip install -e .` (or the chosen tool) succeeds. `pytest` runs with zero tests. `.env` and `data/` are ignored. Only approved dependencies are listed.
+    - **Done when:** `pip install -e .` (or the chosen tool) succeeds. `pytest` runs with zero tests. `.env` and `data/` are ignored. Only approved dependencies are listed. `tests/` mirrors the package layout so each module's unit tests have a fixed location.
     - **Tests:** A smoke test that imports `buildsage`.
-    - _Requirements: 26.2, 27.6, 27.7, 28.2, 30.1_
+    - _Requirements: 26.2, 27.6, 27.7, 28.2, 30.1, 30.2_
 
   - [ ] 1.2 Implement typed settings from environment variables
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 1.1 | **Prereqs:** OD-2 (`pydantic-settings`)
@@ -213,12 +218,12 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 1.1 | **Prereqs:** Q-2, Q-16
     - **Files:** `src/buildsage/contracts/enums.py`, `src/buildsage/contracts/version.py`
     - **Output:** `FailureCategory`, `ClassificationOutcome`, `EpistemicStatus` (three values), `ValidationOutcome`, `CitationRole`, `SourceType`, `RetrievalStatus`, `SupportLevel`, `AgentStatus`, `InvestigationStatus`, `SectionAvailability`, and `SCHEMA_VERSION`.
-    - **Done when:** The values match the design's enumeration table exactly.
+    - **Done when:** The values match the design's enumeration table exactly. `FailureCategory` contains exactly the five MVP categories.
     - **Tests:** Unit tests checking that the values are stable.
-    - _Requirements: 10.3, 17.3, 28.7_
+    - _Requirements: 10.3, 17.3, 28.7, 28.10_
 
   - [ ] 2.2 Define the evidence contracts and evidence ID derivation
-    - **Owner:** Shared (A drafts `LogRef` and `CodeRef`, B drafts `KnowledgeRef`, both approve) | **Depends on:** 2.1
+    - **Owner:** Shared (lead A, reviewer B. A drafts `LogRef` and `CodeRef`, B drafts `KnowledgeRef`. Both approve.) | **Depends on:** 2.1
     - **Files:** `src/buildsage/contracts/evidence.py`
     - **Output:** The `EvidenceReference` tagged union, `EvidenceItem`, `Citation` (with `role` and `observed_excerpt`), and a deterministic `evidence_id` function computed from the canonical reference. All models are frozen and forbid extra fields.
     - **Done when:** The same reference always gives the same ID, and different references give different IDs on the fixtures.
@@ -226,7 +231,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - _Requirements: 10.2, 10.4, 17.6_
 
   - [ ] 2.3 Define the retrieval contract and the `Retriever` protocol
-    - **Owner:** Shared (A and B jointly) | **Depends on:** 2.2 | **Prereqs:** OD-5, OD-11
+    - **Owner:** Shared (lead A, reviewer B. A drafts `CodeFilters`, B drafts `KnowledgeFilters`. Both approve.) | **Depends on:** 2.2 | **Prereqs:** OD-5, OD-11 (threshold *fields* only, values come later)
     - **Files:** `src/buildsage/contracts/retrieval.py`
     - **Output:** `RetrievalQuery`, `CodeFilters`, `KnowledgeFilters`, `RetrievalResult` (reference required, relevance from 0 to 1, rank), `RetrievalResponse` (status, results, embedding model, index version, thresholds applied, omitted-without-reference count, error), and the `Retriever` protocol.
     - **Done when:** A result cannot be constructed without a reference. All four status values are present.
@@ -236,8 +241,8 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
   - [ ] 2.4 Define the infrastructure protocols
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 2.1, 1.3
     - **Files:** `src/buildsage/contracts/protocols.py`
-    - **Output:** The `GitHubClient`, `SourceProvider`, `Embedder` (model name, dimension, batch embedding), and `LLMClient` (structured generation with schema, timeout, and maximum tokens) protocols, with the error types they may raise.
-    - **Done when:** Every external dependency in the design is behind one of these protocols.
+    - **Output:** The `GitHubClient`, `SourceProvider`, `Embedder` (model name, dimension, batch embedding), and `LLMClient` (structured generation with schema, timeout, and maximum tokens) protocols, with the error types they may raise. Also `CodeLookup` (exact symbol and path lookup that returns a `RetrievalResponse`) and `CodeIndexer` (`ensure_index(repository, commit_sha, source)`), which the Code Investigation Agent (15.x) and the graph adapter (23.7) use.
+    - **Done when:** Every external dependency in the design, and every operation one module calls on another, is behind one of these protocols.
     - **Tests:** Type-check only.
     - _Requirements: 1.10, 28.3_
 
@@ -250,12 +255,12 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - _Requirements: 2.2, 3.3, 4.3, 5.6_
 
   - [ ] 2.6 Define the agent envelopes and agent input/output contracts
-    - **Owner:** Shared (A drafts the Log Analysis and Code Investigation I/O, B drafts the Knowledge Retrieval and Fix Recommendation I/O) | **Depends on:** 2.3, 2.5 | **Prereqs:** Q-3
+    - **Owner:** Shared (lead B, reviewer A. A drafts the Log Analysis and Code Investigation I/O, B drafts the Knowledge Retrieval and Fix Recommendation I/O.) | **Depends on:** 2.3, 2.5 | **Prereqs:** Q-3
     - **Files:** `src/buildsage/contracts/agents.py`, `src/buildsage/contracts/findings.py`
     - **Output:** `AgentInput[T]`, `AgentOutput[U]`, and `InvestigationFinding`. The I/O models `LogAnalysisInput/Output`, `CodeInvestigationInput/Output`, `CodeLocation`, `KnowledgeRetrievalInput/Output`, `KnowledgeItem`, `FixRecommendationInput/Output`, and `FixRecommendation`. Every optional input of `FixRecommendationInput` may be absent.
-    - **Done when:** Developer B can build a complete `FixRecommendationInput` without any Developer A code.
+    - **Done when:** Developer B can build a complete `FixRecommendationInput` without any Developer A code. Every type that crosses a module, agent, API, or storage boundary is a Pydantic model in `contracts`.
     - **Tests:** Unit tests for optional fields and status constraints.
-    - _Requirements: 11.1, 14.1, 14.8, 14.12, 14.14_
+    - _Requirements: 11.1, 14.1, 14.8, 14.12, 14.14, 28.1_
 
   - [ ] 2.7 Define the synthesis, validation, report, and state contracts
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 2.6 | **Prereqs:** OD-13, Q-10
@@ -268,10 +273,10 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
   - [ ] 2.8 Provide shared fakes, stubs, and fixture factories
     - **Owner:** Shared (lead A for `FakeGitHubClient` and `StubCodeRetriever`, lead B for `StubKnowledgeRetriever` and the fixture factories) | **Depends on:** 2.3, 2.4, 2.6, 2.7
     - **Files:** `src/buildsage/contracts/testing/` (`fake_llm.py`, `fake_embedder.py`, `fake_github.py`, `stub_retrievers.py`, `factories.py`), `tests/contracts/strategies.py` (Hypothesis strategies for every contract)
-    - **Output:** Scriptable fakes (`FakeLLMClient` modes: valid, invalid JSON, schema-violating, malicious, timeout, unavailable). A deterministic `FakeEmbedder`. Stub retrievers implementing the `Retriever` protocol. Factories for every agent input.
+    - **Output:** Scriptable fakes (`FakeLLMClient` modes: valid, invalid JSON, schema-violating, malicious, timeout, unavailable). A deterministic `FakeEmbedder`. Stub retrievers implementing the `Retriever` protocol; `StubCodeRetriever` also implements `CodeLookup` and `CodeIndexer`. Factories for every agent input.
     - **Done when:** Every protocol has a fake, and every contract has a strategy.
     - **Tests:** Self-tests for the fakes.
-    - _Requirements: 10.8, 12.12, 13.9, 14.12_
+    - _Requirements: 10.8, 12.12, 13.9, 14.12, 30.3_
 
   - [ ] 2.9 Write the property test for contract serialization round trip
     - **Property 16: Contract serialization round trip**
@@ -286,7 +291,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Files:** `tests/contracts/test_retrieval_contract_property.py`, plus a `retriever_factory` fixture registry
     - **Output:** A parameterized property suite that runs against any registered retriever factory. Initially it runs against both stubs. 10.3 and 13.3 add the real retrievers.
     - **Done when:** It passes on both stubs, with at least 100 examples.
-    - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.6, 9.2, 9.3, 9.4, 9.5, 9.6, 10.4, 10.5, 13.2, 13.3_
+    - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.6, 9.2, 9.3, 9.4, 9.5, 9.6, 10.4, 10.5, 13.2, 13.3, 30.5_
 
   - [ ] 2.11 Write the shared retrieval determinism property suite
     - **Property 12: Retrieval determinism**
@@ -388,11 +393,11 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests with a mocked transport for 200, 404, 403, 429, 5xx, and timeout. A test that the token is absent from exceptions.
     - _Requirements: 1.1, 1.2, 1.5, 1.6, 1.7, 1.8, 1.9, 26.7_
 
-  - [ ] 6.2 Implement repository identifier validation
+  - [ ] 6.2 Implement the pre-request repository and run identifier guard
     - **Owner:** A | **Depends on:** 4
-    - **Files:** `src/buildsage/contracts/pipeline.py` (`RepositoryRef` validator, through a contract PR) or `src/buildsage/pipeline/github/identifiers.py`
-    - **Output:** An `owner/name` grammar check that runs before any request.
-    - **Done when:** Malformed input raises a validation error, and no request is attempted.
+    - **Files:** `src/buildsage/pipeline/github/identifiers.py`
+    - **Output:** A guard used by every collector entry point. It parses user input into the `RepositoryRef` defined in 2.5 (the grammar itself lives in the contract and is not duplicated here) and validates run and job IDs as positive integers, before any request is built.
+    - **Done when:** Malformed input raises a validation error, and no request is attempted. This task does not edit `contracts/`. A grammar change goes through a contract PR (G-6).
     - **Tests:** Unit tests. Property in 6.3.
     - _Requirements: 1.3, 1.4, 26.8_
 
@@ -493,9 +498,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Owner:** A | **Depends on:** 4, 5.3
     - **Files:** `src/buildsage/pipeline/classification/rules.py`
     - **Output:** Data-driven rules (category, pattern, weight, role) for the five categories, plus generic failure indicators.
-    - **Done when:** Each category has rules covering the 5.2 scenarios.
+    - **Done when:** Each category has rules covering the 5.2 scenarios. A future category could be added by registering new rules, without changing the existing ones.
     - **Tests:** Unit tests per rule.
-    - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
+    - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 28.9_
 
   - [ ] 8.2 Implement the classifier outcome logic
     - **Owner:** A | **Depends on:** 8.1, 7.3 | **Prereqs:** Q-2, OD-18
@@ -629,9 +634,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Owner:** A | **Depends on:** 10.1, 5.4 | **Prereqs:** OD-11
     - **Files:** `evaluation/code_rag/run_eval.py`, `evaluation/code_rag/metrics.py`
     - **Output:** A runnable harness (marked `eval`) that indexes `datasets/dev_a`, runs the queries, matches by line overlap, and reports Recall@k, Precision@k, MRR, and the irrelevant-query false-positive rate (the final set comes from OD-11). It writes JSON with the configuration.
-    - **Done when:** It runs offline with no Knowledge RAG code.
+    - **Done when:** It runs offline with no Knowledge RAG code, separately from the unit suite.
     - **Tests:** Unit tests for the metric functions.
-    - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6_
+    - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 30.12_
 
   - [ ] 10.5 Run the code retrieval baseline and model comparison
     - **Owner:** A | **Depends on:** 10.4 | **Prereqs:** OD-7
@@ -667,7 +672,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Output:** Incidents for all five categories, including the null-customer `createOrder` incident, incidents with the same error signature but different causes, duplicate-information incidents, and incidents with prompt-injection text.
     - **Done when:** Each category has at least three incidents.
     - **Tests:** 11.7.
-    - _Requirements: 22.5, 30.9_
+    - _Requirements: 22.5, 30.9, 8.9_
 
   - [ ] 11.4 Prepare the knowledge retrieval queries and expected results
     - **Owner:** B | **Depends on:** 11.2, 11.3
@@ -703,7 +708,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
 - [ ] 12. Knowledge ingestion and indexing (Developer B)
 
   - [ ] 12.1 Implement the corpus loader
-    - **Owner:** B | **Depends on:** 4, 11.2
+    - **Owner:** B | **Depends on:** 4, 11.2, 11.3
     - **Files:** `src/buildsage/knowledge_rag/loader.py`
     - **Output:** Reads the configured local directory and parses front matter and body (parser per Q-8). No network access.
     - **Done when:** It loads every file in `knowledge_base/`.
@@ -766,8 +771,8 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
 
   - [ ] 12.9 Add the knowledge ingestion command
     - **Owner:** B | **Depends on:** 12.7 | **Prereqs:** Q-13
-    - **Files:** `src/buildsage/knowledge_rag/cli.py`, plus a `pyproject.toml` script entry (through a shared PR)
-    - **Output:** A manual, idempotent command (`buildsage-ingest-knowledge`) that prints the `IngestionReport`.
+    - **Files:** `src/buildsage/knowledge_rag/cli.py` only. Run as `python -m buildsage.knowledge_rag.cli`, so B does not edit the shared `pyproject.toml`. A console-script entry can be added later in a shared PR.
+    - **Output:** A manual, idempotent ingestion command that prints the `IngestionReport`.
     - **Done when:** It runs offline on `knowledge_base/`.
     - **Tests:** CLI test with a temporary store.
     - _Requirements: 8.1, 8.3_
@@ -799,10 +804,10 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
   - [ ] 13.4 Implement the knowledge retrieval evaluation harness
     - **Owner:** B | **Depends on:** 13.1, 11.4 | **Prereqs:** OD-11
     - **Files:** `evaluation/knowledge_rag/run_eval.py`, `evaluation/knowledge_rag/metrics.py`
-    - **Output:** A harness (marked `eval`) that ingests into a temporary store and reports document-level Recall@k, Precision@k, MRR, the expected-irrelevant leakage rate, empty-result correctness, and results for conflicting, duplicate, and incomplete documents. It writes JSON with the configuration.
-    - **Done when:** It runs offline with no Code-Aware RAG code.
+    - **Output:** A harness (marked `eval`) that ingests into a temporary store and reports document-level Recall@k, Precision@k, MRR, the expected-irrelevant leakage rate, empty-result correctness, and results for conflicting, duplicate, incomplete, and missing-metadata documents. It writes JSON with the configuration.
+    - **Done when:** It runs offline with no Code-Aware RAG code, separately from the unit suite.
     - **Tests:** Unit tests for the metrics.
-    - _Requirements: 22.1, 22.2, 22.3, 22.5, 22.6, 22.7, 22.8_
+    - _Requirements: 22.1, 22.2, 22.3, 22.5, 22.6, 22.7, 22.8, 30.12_
 
   - [ ] 13.5 Run the knowledge retrieval baseline and model comparison
     - **Owner:** B | **Depends on:** 13.4 | **Prereqs:** OD-7
@@ -844,7 +849,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
   - [ ] 15.1 Implement the Code Retrieval Component
     - **Owner:** A (pending Q-9) | **Depends on:** 4
     - **Files:** `src/buildsage/agents/code_investigation/retrieval.py`
-    - **Output:** Query building from `LogFacts`: symbol and path lookups first, then semantic queries split by `is_test`, then category-specific queries for build, dependency, container, and configuration files. Deduplication by chunk and evidence items for the results. It works against any `Retriever` plus the lookup protocol.
+    - **Output:** Query building from `LogFacts`: symbol and path lookups first, then semantic queries split by `is_test`, then category-specific queries for build, dependency, container, and configuration files. Deduplication by chunk and evidence items for the results. It works against any `Retriever` plus `CodeLookup` (both from 2.3 and 2.4).
     - **Done when:** It works with `StubCodeRetriever`.
     - **Tests:** Unit tests with the stub.
     - _Requirements: 12.1, 12.2, 12.5_
@@ -852,7 +857,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
   - [ ] 15.2 Implement the Code Investigation Agent
     - **Owner:** A | **Depends on:** 15.1, 3.1, 3.2
     - **Files:** `src/buildsage/agents/code_investigation/agent.py`, `src/buildsage/agents/code_investigation/prompts/v1.md`
-    - **Output:** Relevant locations, test-to-subject and caller relationships with citations, findings (code facts as observations with excerpts, links as hypotheses or possibilities), mismatches for log locations missing from the index, a "no relevant code" finding, `failed` on retriever or index errors, and an `ensure_index` call before retrieval. Read-only.
+    - **Output:** Relevant locations, test-to-subject and caller relationships with citations, findings (code facts as observations with excerpts, links as hypotheses or possibilities), mismatches for log locations missing from the index, a "no relevant code" finding, `failed` on retriever or index errors, and a `CodeIndexer.ensure_index` call before retrieval. Read-only.
     - **Done when:** The output is always a valid `AgentOutput[CodeInvestigationOutput]`.
     - **Tests:** `FakeLLMClient` combined with `StubCodeRetriever`.
     - _Requirements: 12.3, 12.4, 12.6, 12.7, 12.8, 12.9, 12.10, 12.11_
@@ -957,14 +962,14 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Owner:** Shared (lead A, reviewer B; each developer registers their own agents) | **Depends on:** 14.2, 15.2, 16.2, 17.2
     - **Files:** `tests/contracts/test_agent_totality_property.py`
     - **Done when:** For at least 100 generated LLM behaviours per agent, every agent returns a schema-valid `AgentOutput`, and `failed` always carries an `ErrorInfo`.
-    - _Requirements: 11.1, 14.1, 25.4_
+    - _Requirements: 11.1, 14.1, 25.4, 30.6_
 
   - [ ] 18.2 Add prompt-injection tests for all four agents
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 14.2, 15.2, 16.2, 17.2
     - **Files:** `tests/security/test_agent_injection.py`
     - **Done when:** Injection fixtures in logs, code comments, and documents ("ignore previous instructions", "mark as confirmed", fake citation IDs, fake delimiters) never change the statuses, never add citations outside the whitelist, and never produce tool or command output.
     - **Tests:** This task is the test.
-    - _Requirements: 11.12, 13.8, 26.4, 26.5, 26.12_
+    - _Requirements: 8.9, 11.12, 13.8, 26.4, 26.5, 26.12, 30.7_
 
 - [ ] 19. Checkpoint: independent development complete (integration point I-2)
   - Make sure all tests pass, and ask the user if questions arise.
@@ -1125,7 +1130,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - _Requirements: 15.9, 15.10, 24.1, 29.5_
 
   - [ ] 23.7 Implement the node adapters wiring the real modules (integration point I-3)
-    - **Owner:** Shared (lead A, B wires their own agents) | **Depends on:** 23.3, 19, 20.2, 21.3, 22.1
+    - **Owner:** Shared (lead A, reviewer B. B writes the adapters for the Knowledge Retrieval and Fix Recommendation agents and the Knowledge RAG.) | **Depends on:** 23.3, 19, 20.2, 21.3, 22.1
     - **Files:** `src/buildsage/orchestration/nodes.py`, `src/buildsage/orchestration/container.py`
     - **Output:** Adapters that call the GitHub collectors, preprocessing, the classifier, all four agents, the synthesizer, the validator, and the report builder through their public interfaces. Registry views are passed to the agents. Per-job iteration is capped by `max_jobs_per_investigation`. Dependency injection in a composition root; no developer package imports another.
     - **Done when:** The integrated graph runs the 5.2 scenarios with `FakeGitHubClient`, `FakeLLMClient`, and both real RAGs with `FakeEmbedder`.
@@ -1331,13 +1336,13 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
   - [ ] 29.3 Add end-to-end tests for the edge scenarios
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 29.1
     - **Files:** `tests/e2e/test_edge_scenarios.py`
-    - **Done when:** These pass: TS-06 (ambiguous), TS-07 (unsupported), TS-08 (insufficient evidence), TS-09 (irrelevant and low-confidence retrieval), TS-10 (conflicting evidence), TS-11 (missing, expired, empty, and oversized logs), TS-12 (GitHub errors), TS-39 (unverified possibility handling), and multiple failed jobs.
+    - **Done when:** These pass: TS-06 (ambiguous), TS-07 (unsupported), TS-08 (insufficient evidence), TS-09 (irrelevant and low-confidence retrieval), TS-10 (conflicting evidence), TS-11 (missing, expired, empty, and oversized logs), TS-12 (GitHub errors), TS-39 (unverified possibility handling: kept without a reference, marked as having no direct evidence, never a root cause, shown in the separate Unverified Suggestions group), and multiple failed jobs.
     - **Tests:** This task is the test.
-    - _Requirements: 30.9, 5.7, 5.8, 16.10, 17.9, 17.14_
+    - _Requirements: 30.9, 5.7, 5.8, 16.10, 16.14, 16.16, 17.9, 17.14, 17.15_
 
   - [ ] 29.4 Write the property test for secret non-disclosure across all sinks
     - **Property 2: Secret non-disclosure**
-    - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 1.5, 22.2, 25.2, 26.7
+    - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 1.5, 3.2, 7.3, 22.2, 25.2, 26.7
     - **Files:** `tests/security/test_secret_property.py`
     - **Done when:** For at least 100 generated tokens and token-bearing inputs, nothing leaks into processed logs, evidence excerpts, prompts (through `FakeLLMClient` capture), reports, persisted rows, API error bodies, or log records.
     - _Requirements: 1.9, 4.7, 17.12, 20.6, 26.3, 29.3_
@@ -1352,7 +1357,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
       - `.env` is ignored, `.env.example` exists, and no secret patterns appear in tracked files.
       - No hosted LLM or embedding endpoint is configured.
     - **Tests:** This task is the test.
-    - _Requirements: 26.1, 26.2, 26.6, 26.7, 26.10, 26.11, 26.12, 27.1, 27.2, 27.3, 27.5, 27.7, 3.7, 6.11, 12.11, 14.5, 14.6_
+    - _Requirements: 30.7, 26.1, 26.2, 26.6, 26.7, 26.10, 26.11, 26.12, 27.1, 27.2, 27.3, 27.5, 27.7, 3.7, 6.11, 12.11, 14.5, 14.6_
 
   - [ ] 29.6 Add the reliability tests
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 29.1
@@ -1394,7 +1399,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
 - [ ] 31. Finalization (Shared)
 
   - [ ] 31.1 Fix the defects found and add regression tests
-    - **Owner:** Shared (each owner fixes defects in their own modules) | **Depends on:** 30
+    - **Owner:** Shared. Each developer fixes defects in their own modules. Defects in shared modules are fixed by that module's lead and reviewed by the other developer. | **Depends on:** 30
     - **Files:** As needed, within the ownership map
     - **Done when:** Every defect found in Phases 6 and 7 has a regression test referencing it.
     - **Tests:** One regression test per defect.
@@ -1546,7 +1551,7 @@ Neither developer's path contains a task from the other developer's path before 
 | FR-05 | Failure Classification | 8.1, 8.2, 8.3* | A | 8.4 (P8), 6.7 (P4), 29.2, 29.3 (TS-01 to TS-07) |
 | FR-06 | Code-Aware RAG: ingestion and index | 9.1 to 9.5, 9.7 to 9.9 | A | 9.6 (P9), 9.10 (P10), 29.6 (TS-20, TS-14, TS-18) |
 | FR-07 | Code-Aware RAG: retrieval | 10.1, 10.2 | A | 2.10 (P11), 2.11 (P12), 10.3 (TS-20, TS-09, TS-22) |
-| FR-08 | Knowledge RAG: ingestion and index | 12.1, 12.2, 12.4 to 12.7, 12.9 | B | 12.3 (P13), 12.8 (P14), 13.2 (P15) (TS-21, TS-14) |
+| FR-08 | Knowledge RAG: ingestion and index | 12.1, 12.2, 12.4 to 12.7, 12.9 | B | 12.3 (P13), 12.8 (P14), 13.2 (P15), 18.2 (TS-21, TS-14, TS-16) |
 | FR-09 | Knowledge RAG: retrieval | 13.1 | B | 2.10 (P11), 2.11 (P12), 13.2 (P15), 13.3 (TS-21, TS-09, TS-10) |
 | FR-10 | Shared contracts | 2.2, 2.3, 2.8 | Shared | 2.9 (P16), 2.10, 2.11, 10.3, 13.3, 2.12 (TS-22, TS-36) |
 | FR-11 | Log Analysis Agent | 14.1, 14.2 | A | 14.3, 18.1 (P17), 20.3 (P18), 18.2 (TS-01 to TS-05, TS-13, TS-15, TS-16) |
@@ -1566,7 +1571,7 @@ Neither developer's path contains a task from the other developer's path before 
 | NFR-25 | Reliability and error handling | 1.3, 23.2, 9.9, 12.7 | Shared | 18.1 (P17), 23.4 (P25), 23.5 (P26), 29.6 (TS-13 to TS-15, TS-23) |
 | NFR-26 | Security and privacy | 1.4, 3.2, 6.1, 9.2, 22.2, 27.4 | Shared | 29.4 (P2), 3.3 (P29), 6.3 (P1), 18.2, 29.5 (TS-16 to TS-18) |
 | NFR-27 | Local, CPU, zero budget | 1.1, 1.2, 3.1, 9.8, 12.6 | Shared | 29.5, 1.6, 29.8 (TS-32, TS-38) |
-| NFR-28 | Modularity and maintainability | 1.1, 1.7, 2.1 to 2.8 | Shared | 2.12, 31.2 (TS-36, TS-32) |
+| NFR-28 | Modularity and maintainability | 1.1, 1.7, 2.1 to 2.8, 8.1 | Shared | 2.12, 31.2 (TS-36, TS-32) |
 | NFR-29 | Logging and observability | 1.5, 23.2 | Shared | 29.4 (P2), 23.6 (P27) (TS-33) |
 | NFR-30 | Testing requirements | 1.1, 1.6, all test tasks | Shared | 29.1 to 29.6, 31.1 (TS-01 to TS-39) |
 | NFR-31 | Documentation | 31.2, 31.3, 31.4 | Shared | 31.2 presence check (TS-37) |
@@ -1633,6 +1638,88 @@ Nothing below is resolved by this plan. Tasks that list a prereq may start using
 | Q-14 | Code index timing | 9.9, 15.2 |
 | Q-15 | Performance targets | 29.8 |
 | Q-16 | Three-status terminology | 2.1, 17.2, 20.2, 22.1 |
+
+## Decision Gates
+
+These gates make the "may start, must not merge" rule concrete. A gate is passed only when both developers approve the decisions listed. Passing a gate does not resolve any other decision.
+
+| Gate | Must be approved before | Decisions |
+|---|---|---|
+| **Gate 0** | Merging 1.1 (everything else builds on it) | OD-1 Python version, OD-2 tooling and the initial dependency list, OD-3 lint and type tools, OD-4 layout and ownership, OD-15 shared leads and reviewers. Also decide whether to reuse the reverted earlier setup commit. |
+| **Gate 1** | Merging 1.4 and 1.6 | OD-16 redaction approach, OD-17 CI scope |
+| **Gate 2** | Checkpoint 4 (contracts frozen) | OD-5 contracts, Q-2 confidence representation, Q-3 fix agent order (shape of `FixRecommendationInput`), Q-16 status terminology, Q-8 document metadata format (affects `KnowledgeFilters`). OD-13 and Q-10 may be frozen as a provisional v1 of `InvestigationReport` in 2.7, but they must be final before 22.1 merges. |
+| **Gate 3** | Merging the tasks that depend on each decision, during Phases 2 to 5 | OD-6 (3.1, 14.2), OD-7 (9.8, 12.6), OD-8 (9.3), OD-9 (9.4), OD-10 (23.1, 23.3), OD-11 (threshold *values* in 10.5, 13.5, 29.7), OD-12 (6.6), OD-14 (25.1), OD-18 (8.2, 17.1, 23.3), OD-19 (9.2), Q-1 (8.3), Q-4 (21.x), Q-5 (26.2), Q-6 (26.1), Q-7 (25.5), Q-9 (15.1), Q-11 (6.1), Q-12 (6.6, 25.3), Q-13 (12.9), Q-14 (9.9) |
+| **Gate 4** | Adopting targets or a demo | Q-15 (29.8), OD-20 (28.2, 31.5) |
+
+Tasks that may begin with the design's recommended option but **must not merge** before their gate: 1.1, 1.4, 1.6, 2.1, 2.3, 2.6, 2.7, 3.1, 6.1, 6.6, 8.2, 8.3, 9.2, 9.3, 9.4, 9.8, 9.9, 10.1, 10.5, 11.1, 12.1, 12.6, 12.7, 12.9, 13.1, 13.5, 14.2, 15.1, 17.1, 20.2, 21.1, 21.2, 22.1, 23.1, 23.3, 25.1, 25.3, 25.5, 26.1, 26.2, 28.2, 29.8, 31.5.
+
+## Readiness Review
+
+### Issues Found and Corrections Made
+
+| # | Issue | Tasks and references | Correction |
+|---|---|---|---|
+| R-1 | Ten SRS acceptance criteria were not referenced by any task: 8.9, 28.1, 28.9, 28.10, 30.2, 30.3, 30.5, 30.6, 30.7, 30.12 | All Must requirements | References added: 8.9 → 11.3, 18.2. 28.1 → 2.6. 28.9 → 8.1. 28.10 → 2.1. 30.2 → 1.1. 30.3 → 2.8. 30.5 → 2.10. 30.6 → 18.1. 30.7 → 18.2, 29.5. 30.12 → 10.4, 13.4. |
+| R-2 | Task 29.3 covers TS-39 but referenced only 17.14. TS-39 also exercises 16.14, 16.16, and 17.15. | 29.3 | Added 16.14, 16.16, and 17.15, and spelled out the TS-39 checks. 17.14 and 17.15 both exist (FR-17 has 15 criteria). |
+| R-3 | The code symbol lookup and `ensure_index` operations used by 15.1, 15.2, and 23.7 had no shared protocol, so `StubCodeRetriever` could not stand in for them | 2.4, 2.8, 15.1, 15.2 | Added the `CodeLookup` and `CodeIndexer` protocols to 2.4 and stub support to 2.8 |
+| R-4 | 6.2 (Developer A) offered to edit `contracts/pipeline.py`, which duplicates 2.5 and overlaps shared ownership | 2.5, 6.2 | 6.2 is now a guard in A's own package that uses the 2.5 contract |
+| R-5 | 12.9 (Developer B) planned to edit the shared `pyproject.toml` | 12.9 | It now runs as a module. A console-script entry can be added later in a shared PR. |
+| R-6 | Shared tasks without an explicit lead and reviewer | 2.2, 2.3, 2.6, 23.7, 31.1 | Leads and reviewers added, following the design's proposed matrix (OD-15 still pending) |
+| R-7 | 29.4 (P2) checks prompts and processed logs, but did not depend on the tasks that produce them | 29.4 | Added dependencies on 3.2 and 7.3. Waves are unchanged; both are in earlier waves. |
+| R-8 | 12.1 loads incidents but depended only on the guides | 12.1 | Added a dependency on 11.3 |
+| R-9 | The repository-state section was outdated: the feature branches already exist on `origin` and are behind `develop`, and there is an earlier reverted setup commit | Repository State, G-1 | Snapshot updated with items to confirm, and G-1 rewritten. No Git commands were run. |
+| R-10 | "May start, must not merge" was stated but not mapped to concrete decisions | Open Decisions | Added Decision Gates 0 to 4 |
+| R-11 | 8.9 (documents as untrusted data) was missing from the FR-08 traceability row, and 8.1 was missing from the NFR-28 row | Traceability matrix | Rows updated |
+
+### Checks That Passed
+
+- Every requirement reference in the tasks points to an existing SRS criterion, and no task repeats a reference.
+- After R-1, every acceptance criterion of every requirement is referenced by at least one task. Every Must requirement has implementation and validation tasks.
+- All 160 tasks appear exactly once in the dependency graph, and no dependency is in the same or a later wave.
+- Every subtask has an owner and requirement references.
+- Every OD and Q ID used here exists in the SRS and design tables, and none is marked as resolved.
+- Developer A's path (5 to 10, 14, 15) and Developer B's path (11 to 13, 16, 17) have no dependency on each other before checkpoint 19.
+- 17.x depends only on 4, 11.5, 11.6, 3.1, and 3.2. The Fix Recommendation Agent needs no Developer A code and no synthesizer code. The import-boundary test 2.12 enforces this.
+- Checkpoint 4, with R-3 applied, freezes every interface the independent tasks use: the enums, evidence, retrieval, and `CodeLookup`/`CodeIndexer` contracts, the pipeline contracts and `LogFacts`, the agent I/O, the provisional report and state, and the fakes and stubs.
+
+### Execution Readiness Classification
+
+| Class | Tasks |
+|---|---|
+| a. Shared foundation that both developers complete or approve | 1.1 to 1.7, 2.1 to 2.12, 3.1 to 3.3, checkpoint 4 |
+| b. Developer A work that can start before contracts are frozen | 5.1, 5.2 (after 1.1). 5.3 and 5.4 once the draft contracts 2.5 and 2.3 exist. 5.5. |
+| b. Developer A work that waits for checkpoint 4, then runs independently | 6.x, 7.x, 8.x, 9.x, 10.x, 14.x, 15.1 to 15.4 |
+| c. Developer B work that can start before contracts are frozen | 11.1 to 11.4 (after 1.1). 11.5 and 11.6 once draft 2.7 exists. 11.7. |
+| c. Developer B work that waits for checkpoint 4, then runs independently | 12.x, 13.x, 16.x, 17.x |
+| d. Shared work that waits for the contracts (can use fakes) | 18.x, 20.x, 21.x, 22.x, 23.1 to 23.6, 25.x, 26.1 to 26.7, 27.x |
+| d. Shared work that waits for both developers (checkpoint 19 or later) | 23.7, 23.8, 24, 28.x, 29.x, 30, 31.x, 32 |
+
+### Start Sequence
+
+1. **Both developers:** confirm the repository state (above) and pass Gate 0.
+2. **Shared, lead A:** 1.1. Then in parallel: 1.2 (B), 1.3 (A), 1.6 (A), 1.7 (A), 2.1 (A), 2.12 (A).
+3. **In parallel with step 2:**
+   - Developer A: 5.1 and 5.2.
+   - Developer B: 11.1, then 11.2, 11.3, and 11.4.
+4. **Shared:** 1.4 and 1.5 (B). 2.2 to 2.8 (alternating leads per task). 3.1 to 3.3 (A). 2.9 to 2.11. Pass Gates 1 and 2.
+5. **In parallel with step 4:**
+   - Developer A: 5.3 to 5.5 once draft 2.5 and 2.3 exist.
+   - Developer B: 11.5 to 11.7 once draft 2.7 exists.
+6. **Checkpoint 4:** both developers approve contracts v1, then bring their feature branches up to date with `develop` (G-1).
+7. **Developer A, on `feature/dev-a-pipeline-intelligence`:**
+   1. 6.1, 6.2, 7.1, 8.1, 9.1, 9.8, 14.1, 15.1.
+   2. Then the 6.x, 7.x, 8.x, and 9.x chains, then 10.x.
+   3. Then 14.2, 14.3, 15.2, 15.3, and finally 15.4 with the real RAG.
+8. **Developer B, on `feature/dev-b-knowledge-rag`:**
+   1. 12.1, 12.6, 16.1, 17.1.
+   2. Then the 12.x chain, then 13.x.
+   3. Then 16.2, 16.3, 17.2 to 17.6, and finally 16.4 with the real RAG.
+9. **Shared leads, whenever capacity allows:** 20.x (A), 21.x (B), 22.x (B), 23.1 to 23.6 (A), 25.x (A), 26.x (A), 27.x (B), all with fakes.
+10. **Checkpoint 19.** Then 23.7 and 23.8, checkpoint 24, 28.1, 29.x, checkpoint 30, 31.x, and checkpoint 32.
+
+### Readiness Verdict
+
+The plan is **ready to begin Phase 1 once Gate 0 is approved** and the repository state is confirmed. It is **ready for parallel Developer A and Developer B implementation once checkpoint 4 is passed** (Gate 2 approved, contracts v1 merged). No other blocking issues remain. All remaining open decisions are attached to specific gates and tasks.
 
 ## Notes
 
