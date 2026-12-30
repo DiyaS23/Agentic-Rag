@@ -1,0 +1,32 @@
+{
+  "scenario_id": "unit_test_wrong_cancel_status",
+  "title": "cancelOrder sets status NEW instead of CANCELLED, so an assertion fails",
+  "expected_outcome": "classified",
+  "expected_category": "unit_test",
+  "candidate_categories": [],
+  "failed_jobs": [
+    "test"
+  ],
+  "expected_locations": [
+    {
+      "path": "src/main/java/com/example/orders/service/OrderService.java",
+      "start_line": 40,
+      "end_line": 47,
+      "symbol": "OrderService.cancelOrder",
+      "is_test": false
+    },
+    {
+      "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+      "start_line": 52,
+      "end_line": 61,
+      "symbol": "OrderServiceTest.cancelOrder_ShouldSetCancelledStatus",
+      "is_test": true
+    }
+  ],
+  "log_indicators": [
+    "org.opentest4j.AssertionFailedError",
+    "expected: <CANCELLED> but was: <NEW>",
+    "OrderServiceTest.cancelOrder_ShouldSetCancelledStatus"
+  ],
+  "notes": "Assertion failure caused by a logic error in production code."
+}

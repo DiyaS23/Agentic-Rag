@@ -1,0 +1,25 @@
+{
+  "scenario_id": "unsupported_license_check_failure",
+  "title": "A license-header check job fails, which is outside the five categories",
+  "expected_outcome": "unsupported",
+  "expected_category": null,
+  "candidate_categories": [],
+  "failed_jobs": [
+    "license-check"
+  ],
+  "expected_locations": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "start_line": 43,
+      "end_line": 48,
+      "symbol": "ci.yml license-check job",
+      "is_test": false
+    }
+  ],
+  "log_indicators": [
+    "Missing license header",
+    "license-check",
+    "Process completed with exit code 1"
+  ],
+  "notes": "The patch appends a license-check job to ci.yml. Its log reports missing license headers. The expected result is unsupported: the failure matches none of the five MVP categories. The only relevant location is the job definition in ci.yml."
+}

@@ -1,0 +1,15 @@
+{
+  "scenario_id": "insufficient_evidence_silent_failure",
+  "title": "The job fails but its log contains no failure indicators",
+  "expected_outcome": "unclassified",
+  "expected_category": null,
+  "candidate_categories": [],
+  "failed_jobs": [
+    "test"
+  ],
+  "expected_locations": [],
+  "log_indicators": [
+    "Process completed with exit code 1"
+  ],
+  "notes": "The source is the unchanged base app (empty patch.diff). The failure is environmental. The 5.3 log must end with only a generic exit-code line and contain no stack trace, no compiler/Maven/Docker error, and no test failure text. The expected result is unclassified with insufficient evidence, and no code locations."
+}

@@ -1,0 +1,11 @@
+--- a/src/main/java/com/example/orders/controller/OrderController.java
++++ b/src/main/java/com/example/orders/controller/OrderController.java
+@@ -28,7 +28,7 @@
+ 
+     @GetMapping("/{id}")
+     public Order get(@PathVariable Long id) {
+-        return orderService.getOrder(id);
++        return orderService.getOrder(id).getCustomerName();
+     }
+ 
+     @GetMapping

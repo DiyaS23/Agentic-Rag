@@ -1,0 +1,42 @@
+{
+  "scenario_id": "ambiguous_commons_lang3_removed",
+  "title": "commons-lang3 removed from pom.xml but still used by CustomerService (ambiguous from the log)",
+  "expected_outcome": "ambiguous",
+  "expected_category": null,
+  "candidate_categories": [
+    "compilation_build",
+    "missing_dependency"
+  ],
+  "failed_jobs": [
+    "build"
+  ],
+  "expected_locations": [
+    {
+      "path": "src/main/java/com/example/orders/service/CustomerService.java",
+      "start_line": 5,
+      "end_line": 5,
+      "symbol": "CustomerService (import StringUtils)",
+      "is_test": false
+    },
+    {
+      "path": "src/main/java/com/example/orders/service/CustomerService.java",
+      "start_line": 17,
+      "end_line": 24,
+      "symbol": "CustomerService.register",
+      "is_test": false
+    },
+    {
+      "path": "pom.xml",
+      "start_line": 23,
+      "end_line": 43,
+      "symbol": "pom.xml dependencies",
+      "is_test": false
+    }
+  ],
+  "log_indicators": [
+    "COMPILATION ERROR",
+    "package org.apache.commons.lang3 does not exist",
+    "CustomerService.java"
+  ],
+  "notes": "The dependency is removed from pom.xml, but Maven only reports the javac error 'package org.apache.commons.lang3 does not exist'. That evidence cannot distinguish a removed dependency from a wrong import, so the correct outcome is ambiguous with both candidates and no single category (FR-05.7). The pom.xml location is where the evidence needed to resolve the ambiguity would be found (whether commons-lang3 is declared)."
+}

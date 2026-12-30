@@ -1,0 +1,32 @@
+{
+  "scenario_id": "config_env_undefined_property",
+  "title": "AppConfig reads a property that application.properties does not define",
+  "expected_outcome": "classified",
+  "expected_category": "config_env",
+  "candidate_categories": [],
+  "failed_jobs": [
+    "test"
+  ],
+  "expected_locations": [
+    {
+      "path": "src/main/java/com/example/orders/config/AppConfig.java",
+      "start_line": 9,
+      "end_line": 10,
+      "symbol": "AppConfig.dbUrl",
+      "is_test": false
+    },
+    {
+      "path": "src/main/resources/application.properties",
+      "start_line": 3,
+      "end_line": 3,
+      "symbol": "application.properties app.db.url",
+      "is_test": false
+    }
+  ],
+  "log_indicators": [
+    "Could not resolve placeholder 'app.db.hostname' in value \"${app.db.hostname}\"",
+    "Application run failed",
+    "OrderStartupTest.context_ShouldStart"
+  ],
+  "notes": "The patch adds OrderStartupTest, which starts the Spring context. DB_URL is set in the CI workflow, but AppConfig refers to a property name that does not exist."
+}

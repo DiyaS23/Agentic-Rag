@@ -1,0 +1,33 @@
+{
+  "scenario_id": "unit_test_npe_null_customer",
+  "title": "NullPointerException: null-customer guard removed and the test mock returns null",
+  "expected_outcome": "classified",
+  "expected_category": "unit_test",
+  "candidate_categories": [],
+  "failed_jobs": [
+    "test"
+  ],
+  "expected_locations": [
+    {
+      "path": "src/main/java/com/example/orders/service/OrderService.java",
+      "start_line": 23,
+      "end_line": 27,
+      "symbol": "OrderService.createOrder",
+      "is_test": false
+    },
+    {
+      "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+      "start_line": 32,
+      "end_line": 42,
+      "symbol": "OrderServiceTest.createOrder_ShouldReturnOrder",
+      "is_test": true
+    }
+  ],
+  "log_indicators": [
+    "java.lang.NullPointerException",
+    "OrderService.createOrder",
+    "OrderServiceTest.createOrder_ShouldReturnOrder",
+    "Tests run:"
+  ],
+  "notes": "Reference case. The 5.1 guard (`if (customer == null) throw ...`) is removed from createOrder, so `customer.getId()` throws when the mock returns null. createOrder_UnknownCustomer_ShouldThrow also fails (NPE instead of IllegalArgumentException). The NPE stack trace points at createOrder, and the failing test is createOrder_ShouldReturnOrder."
+}

@@ -1,0 +1,23 @@
+--- a/src/main/java/com/example/orders/service/OrderService.java
++++ b/src/main/java/com/example/orders/service/OrderService.java
+@@ -22,9 +22,6 @@
+ 
+     public Order createOrder(Long customerId, BigDecimal total) {
+         Customer customer = customerRepository.findById(customerId);
+-        if (customer == null) {
+-            throw new IllegalArgumentException("unknown customer: " + customerId);
+-        }
+         Order order = new Order(customer.getId(), customer.getName(), total);
+         return orderRepository.save(order);
+     }
+--- a/src/test/java/com/example/orders/service/OrderServiceTest.java
++++ b/src/test/java/com/example/orders/service/OrderServiceTest.java
+@@ -32,7 +32,7 @@
+     @Test
+     void createOrder_ShouldReturnOrder() {
+         Customer customer = new Customer(1L, "Alice Example", "alice@example.com");
+-        when(customerRepository.findById(1L)).thenReturn(customer);
++        when(customerRepository.findById(1L)).thenReturn(null);
+         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+ 
+         Order order = orderService.createOrder(1L, new BigDecimal("25.00"));

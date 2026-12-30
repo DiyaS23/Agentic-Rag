@@ -1,0 +1,95 @@
+2026-01-18T10:21:05.0018000Z ##[group]Set up job
+2026-01-18T10:21:05.0115193Z Current runner version: '2.321.0'
+2026-01-18T10:21:05.0291579Z Operating System
+2026-01-18T10:21:05.0547148Z   Ubuntu
+2026-01-18T10:21:05.0881900Z   24.04.1
+2026-01-18T10:21:05.1295855Z   LTS
+2026-01-18T10:21:05.1788993Z Runner Image
+2026-01-18T10:21:05.2361324Z   Image: ubuntu-24.04
+2026-01-18T10:21:05.3012848Z GITHUB_TOKEN Permissions
+2026-01-18T10:21:05.3743555Z   Contents: read
+2026-01-18T10:21:05.4553455Z   Metadata: read
+2026-01-18T10:21:05.5442548Z ##[endgroup]
+2026-01-18T10:21:05.5510824Z ##[group]Run actions/checkout@v4
+2026-01-18T10:21:05.5658293Z with:
+2026-01-18T10:21:05.5884955Z   repository: example-org/orders-service
+2026-01-18T10:21:05.6190800Z   fetch-depth: 1
+2026-01-18T10:21:05.6575848Z ##[endgroup]
+2026-01-18T10:21:05.7040079Z Syncing repository: example-org/orders-service
+2026-01-18T10:21:05.7583493Z ##[group]Getting Git version info
+2026-01-18T10:21:05.8206100Z Working directory is '/home/runner/work/orders-service/orders-service'
+2026-01-18T10:21:05.8907900Z [command]/usr/bin/git version
+2026-01-18T10:21:05.9688893Z git version 2.43.0
+2026-01-18T10:21:06.0549079Z ##[endgroup]
+2026-01-18T10:21:06.0588448Z [command]/usr/bin/git fetch --no-tags --prune --depth=1 origin +HEAD
+2026-01-18T10:21:06.0707000Z [command]/usr/bin/git log -1 --format='%H'
+2026-01-18T10:21:06.0904755Z ##[group]Run actions/setup-java@v4
+2026-01-18T10:21:06.1181693Z with:
+2026-01-18T10:21:06.1537824Z   java-version: 17
+2026-01-18T10:21:06.1973148Z   distribution: temurin
+2026-01-18T10:21:06.2487655Z   cache: maven
+2026-01-18T10:21:06.3081355Z ##[endgroup]
+2026-01-18T10:21:06.3754248Z Resolved Java 17.0.10+7 from tool-cache
+2026-01-18T10:21:06.4506324Z Setting Java 17.0.10+7 as the default
+2026-01-18T10:21:06.5337593Z Java configuration:
+2026-01-18T10:21:06.6248055Z   Distribution: temurin
+2026-01-18T10:21:06.6337700Z   Version: 17.0.10+7
+2026-01-18T10:21:06.6506548Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.10-7/x64
+2026-01-18T10:21:06.6754579Z Maven cache is not found
+2026-01-18T10:21:06.7081793Z ##[group]Run mvn -B test
+2026-01-18T10:21:06.7488200Z mvn -B test
+2026-01-18T10:21:06.7973800Z env:
+2026-01-18T10:21:06.8538593Z   GITHUB_TOKEN: ghp_FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE
+2026-01-18T10:21:06.9182579Z   AWS_ACCESS_KEY_ID: AKIAFAKEFAKEFAKEFAKE
+2026-01-18T10:21:06.9905748Z   DB_URL: jdbc:h2:mem:orders
+2026-01-18T10:21:07.0708100Z ##[endgroup]
+2026-01-18T10:21:07.1589655Z [[1;34mINFO[m] Scanning for projects...
+2026-01-18T10:21:07.1650393Z [[1;34mINFO[m] ----------------------< com.example:order-management >-----------------------
+2026-01-18T10:21:07.1790324Z [[1;34mINFO[m] Building order-management 1.0.0
+2026-01-18T10:21:07.2009448Z [[1;34mINFO[m] --------------------------------[ jar ]---------------------------------
+2026-01-18T10:21:07.2307755Z [[1;34mINFO[m] --- maven-resources-plugin:3.3.1:resources (default-resources) @ order-management ---
+2026-01-18T10:21:07.2685255Z [[1;34mINFO[m] Copying 1 resource from src/main/resources to target/classes
+2026-01-18T10:21:07.3141948Z [[1;34mINFO[m] --- maven-compiler-plugin:3.11.0:compile (default-compile) @ order-management ---
+2026-01-18T10:21:07.3677824Z [[1;34mINFO[m] Nothing to compile - all classes are up to date
+2026-01-18T10:21:07.4292893Z [[1;34mINFO[m] --- maven-compiler-plugin:3.11.0:testCompile (default-testCompile) @ order-management ---
+2026-01-18T10:21:07.4987155Z [[1;34mINFO[m] Changes detected - recompiling the module! :dependency
+2026-01-18T10:21:07.5760600Z [[1;34mINFO[m] Compiling 4 source files with javac [debug release 17] to target/test-classes
+2026-01-18T10:21:07.6613248Z [[1;34mINFO[m] --- maven-surefire-plugin:3.1.2:test (default-test) @ order-management ---
+2026-01-18T10:21:07.6645079Z [[1;34mINFO[m] -------------------------------------------------------
+2026-01-18T10:21:07.6756093Z [[1;34mINFO[m]  T E S T S
+2026-01-18T10:21:07.6946300Z [[1;34mINFO[m] -------------------------------------------------------
+2026-01-18T10:21:07.7215700Z [[1;34mINFO[m] Running com.example.orders.service.OrderServiceTest
+2026-01-18T10:21:07.7564293Z [[1;31mERROR[m] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.388 s <<< FAILURE! - in com.example.orders.service.OrderServiceTest
+2026-01-18T10:21:07.7992079Z [[1;31mERROR[m] com.example.orders.service.OrderServiceTest.cancelOrder_ShouldSetCancelledStatus  Time elapsed: 0.019 s  <<< FAILURE!
+2026-01-18T10:21:07.8499048Z org.opentest4j.AssertionFailedError: expected: <CANCELLED> but was: <NEW>
+2026-01-18T10:21:07.9085200Z 	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+2026-01-18T10:21:07.9750555Z 	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+2026-01-18T10:21:08.0495093Z 	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+2026-01-18T10:21:08.1318824Z 	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+2026-01-18T10:21:08.2221748Z 	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+2026-01-18T10:21:08.2303855Z 	at com.example.orders.service.OrderServiceTest.cancelOrder_ShouldSetCancelledStatus(OrderServiceTest.java:60)
+2026-01-18T10:21:08.2465155Z 	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+2026-01-18T10:21:08.2705648Z 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+2026-01-18T10:21:08.3025324Z 
+2026-01-18T10:21:08.3424193Z [[1;34mINFO[m] 
+2026-01-18T10:21:08.3902255Z [[1;34mINFO[m] Results:
+2026-01-18T10:21:08.4459500Z [[1;31mERROR[m] Failures: 
+2026-01-18T10:21:08.5095948Z [[1;31mERROR[m]   OrderServiceTest.cancelOrder_ShouldSetCancelledStatus:60 expected: <CANCELLED> but was: <NEW>
+2026-01-18T10:21:08.5811579Z [[1;34mINFO[m] 
+2026-01-18T10:21:08.6606393Z [[1;31mERROR[m] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0
+2026-01-18T10:21:08.7480400Z [[1;34mINFO[m] ------------------------------------------------------------------------
+2026-01-18T10:21:08.7533600Z [[1;34mINFO[m] [1;31mBUILD FAILURE[m
+2026-01-18T10:21:08.7665993Z [[1;34mINFO[m] ------------------------------------------------------------------------
+2026-01-18T10:21:08.7877579Z [[1;34mINFO[m] Total time:  9.874 s
+2026-01-18T10:21:08.8168348Z [[1;34mINFO[m] Finished at: 2026-01-15T10:24:02Z
+2026-01-18T10:21:08.8538300Z [[1;34mINFO[m] ------------------------------------------------------------------------
+2026-01-18T10:21:08.8987455Z [[1;31mERROR[m] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.1.2:test (default-test) on project order-management: There are test failures.
+2026-01-18T10:21:08.9515793Z [[1;31mERROR[m] 
+2026-01-18T10:21:09.0123324Z [[1;31mERROR[m] Please refer to /home/runner/work/orders-service/orders-service/target/surefire-reports for the individual test results.
+2026-01-18T10:21:09.0810048Z [[1;31mERROR[m] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+2026-01-18T10:21:09.1575955Z [[1;31mERROR[m] -> [Help 1]
+2026-01-18T10:21:09.2421055Z ##[error]Process completed with exit code 1.
+2026-01-18T10:21:09.2445348Z Post job cleanup.
+2026-01-18T10:21:09.2548824Z [command]/usr/bin/git version
+2026-01-18T10:21:09.2731493Z git version 2.43.0
+2026-01-18T10:21:09.2993355Z Cleaning up orphan processes

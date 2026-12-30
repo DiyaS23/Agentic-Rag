@@ -1,0 +1,26 @@
+{
+  "scenario_id": "docker_build_wrong_jar_name",
+  "title": "Dockerfile copies a jar name that the Maven build does not produce",
+  "expected_outcome": "classified",
+  "expected_category": "docker_build",
+  "candidate_categories": [],
+  "failed_jobs": [
+    "docker"
+  ],
+  "expected_locations": [
+    {
+      "path": "Dockerfile",
+      "start_line": 9,
+      "end_line": 14,
+      "symbol": "Dockerfile runtime stage",
+      "is_test": false
+    }
+  ],
+  "log_indicators": [
+    "failed to compute cache key",
+    "order-management-2.0.0.jar",
+    "not found",
+    "COPY --from=build"
+  ],
+  "notes": "The Maven build and the earlier stages succeed. Only the COPY --from=build step fails."
+}

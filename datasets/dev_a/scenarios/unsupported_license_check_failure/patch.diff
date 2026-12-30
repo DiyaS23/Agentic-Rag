@@ -1,0 +1,13 @@
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -39,3 +39,10 @@
+       - uses: actions/checkout@v4
+       - name: Build image
+         run: docker build -t order-management:ci .
++
++  license-check:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - name: Check license headers
++        run: ./scripts/check-license-headers.sh

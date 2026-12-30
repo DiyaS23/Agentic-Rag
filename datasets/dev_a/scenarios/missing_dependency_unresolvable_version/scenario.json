@@ -1,0 +1,25 @@
+{
+  "scenario_id": "missing_dependency_unresolvable_version",
+  "title": "commons-lang3 pinned to a version that does not exist",
+  "expected_outcome": "classified",
+  "expected_category": "missing_dependency",
+  "candidate_categories": [],
+  "failed_jobs": [
+    "build"
+  ],
+  "expected_locations": [
+    {
+      "path": "pom.xml",
+      "start_line": 28,
+      "end_line": 32,
+      "symbol": "pom.xml commons-lang3 dependency",
+      "is_test": false
+    }
+  ],
+  "log_indicators": [
+    "Could not resolve dependencies",
+    "org.apache.commons:commons-lang3:jar:99.0.0",
+    "Could not find artifact"
+  ],
+  "notes": "Maven cannot resolve the dependency, so the build job fails before compilation."
+}
