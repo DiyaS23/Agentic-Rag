@@ -44,7 +44,7 @@ They are independent modules, tested separately, and integrated only through sha
 
 - Every claim in a report is backed by evidence that exists: a log excerpt, a code reference, or a retrieved document reference.
 - Evidence items carry references to the original source (log job and line, file path and lines, document ID and section).
-- Every finding is labeled **confirmed observation** or **hypothesis**. A hypothesis is never presented as fact.
+- Every finding carries one of three epistemic statuses: `confirmed_observation`, `evidence_supported_hypothesis`, or `unverified_possibility`. A hypothesis or possibility is never presented as fact. `unsupported_conclusion` is a separate validation outcome assigned by the validator, not a fourth status.
 - A validation step checks that cited evidence exists in the collected or retrieved data. Unsupported claims are removed or flagged.
 - The system must never invent source-code findings, logs, document references, or evidence.
 - LLM output is a draft. Deterministic validation decides what is accepted.
