@@ -1,0 +1,62 @@
+# Ownership follows the approved map in .kiro/specs/buildsage-requirements/tasks.md
+# ("Ownership Map") and CONTRIBUTING.md.
+#
+# IMPORTANT: the two handles below are PLACEHOLDERS. They are not real GitHub accounts, and they
+# were deliberately not invented. Replace every occurrence of
+#   @DEV_A_GITHUB_HANDLE  with Developer A's real GitHub username (for example @alice), and
+#   @DEV_B_GITHUB_HANDLE  with Developer B's real GitHub username (for example @bob)
+# BEFORE the first pull request. Until then GitHub does not request reviews from these rules, so
+# ownership is NOT enforced and must not be relied on. Check the result on a test PR: GitHub shows
+# "Code owners" on the PR page, and flags unknown owners in the file view of this file.
+#   DEV_A = Developer A (Pipeline Intelligence and Code-Aware RAG)
+#   DEV_B = Developer B (Knowledge RAG and Recommendation Intelligence)
+#
+# Rule: the last matching pattern wins. Shared paths need BOTH developers, so each PR is reviewed by
+# the developer who did not write it. Pair this file with branch protection on `develop` and `main`:
+# "Require review from Code Owners" and "Require status checks to pass (CI)".
+
+# Default: shared. Both developers review.
+*                                   @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+
+# --- Developer A -------------------------------------------------------------------------------
+/src/buildsage/pipeline/            @DEV_A_GITHUB_HANDLE
+/src/buildsage/code_rag/            @DEV_A_GITHUB_HANDLE
+/src/buildsage/agents/log_analysis/         @DEV_A_GITHUB_HANDLE
+/src/buildsage/agents/code_investigation/   @DEV_A_GITHUB_HANDLE
+/datasets/dev_a/                    @DEV_A_GITHUB_HANDLE
+/evaluation/code_rag/               @DEV_A_GITHUB_HANDLE
+/tests/pipeline/                    @DEV_A_GITHUB_HANDLE
+/tests/code_rag/                    @DEV_A_GITHUB_HANDLE
+/tests/agents/log_analysis/         @DEV_A_GITHUB_HANDLE
+/tests/agents/code_investigation/   @DEV_A_GITHUB_HANDLE
+
+# --- Developer B -------------------------------------------------------------------------------
+/src/buildsage/knowledge_rag/       @DEV_B_GITHUB_HANDLE
+/src/buildsage/agents/knowledge_retrieval/  @DEV_B_GITHUB_HANDLE
+/src/buildsage/agents/fix_recommendation/   @DEV_B_GITHUB_HANDLE
+/knowledge_base/                    @DEV_B_GITHUB_HANDLE
+/datasets/dev_b/                    @DEV_B_GITHUB_HANDLE
+/evaluation/knowledge_rag/          @DEV_B_GITHUB_HANDLE
+/tests/knowledge_rag/               @DEV_B_GITHUB_HANDLE
+/tests/agents/knowledge_retrieval/  @DEV_B_GITHUB_HANDLE
+/tests/agents/fix_recommendation/   @DEV_B_GITHUB_HANDLE
+
+# --- Shared: both developers must approve ------------------------------------------------------
+/src/buildsage/contracts/           @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/src/buildsage/common/              @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/src/buildsage/synthesis/           @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/src/buildsage/validation/          @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/src/buildsage/reporting/           @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/src/buildsage/orchestration/       @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/src/buildsage/persistence/         @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/src/buildsage/api/                 @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/ui/                                @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/evaluation/end_to_end/             @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/tests/contracts/                   @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/tests/common/                      @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/tests/e2e/                         @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/.github/                           @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/.kiro/                             @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/pyproject.toml                     @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/uv.lock                            @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE
+/CONTRIBUTING.md                    @DEV_A_GITHUB_HANDLE @DEV_B_GITHUB_HANDLE

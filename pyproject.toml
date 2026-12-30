@@ -1,0 +1,96 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "buildsage"
+version = "0.1.0"
+description = "Agentic AI-powered CI/CD failure investigation system (local, zero-budget)."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# Phase 1 foundation only. The other technologies of the approved stack (LangGraph, FastAPI,
+# Streamlit, ChromaDB, Sentence Transformers, ...) are added in the phase that needs them, with
+# pinned versions and the approval of both developers. See docs/decisions.md (OD-2).
+dependencies = [
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "httpx==0.29.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "hypothesis==6.179.0",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/buildsage"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+# --------------------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "N", "SIM", "C4", "RUF",
+    "S",    # bandit: eval/exec/shell=True and friends
+    "T20",  # no print() in application code
+    "PT",   # pytest style
+]
+ignore = [
+    "RUF012",  # pydantic model_config / ClassVar patterns
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311"]
+"src/buildsage/contracts/testing/**" = ["S101", "S311"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# --------------------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+files = ["src"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+
+# Strict on the shared packages (OD-3). Other packages stay lenient until their owners fill them in.
+[[tool.mypy.overrides]]
+module = ["buildsage.contracts.*", "buildsage.common.*"]
+strict = true
+disallow_any_generics = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+disallow_untyped_decorators = true
+warn_return_any = true
+no_implicit_reexport = true
+strict_equality = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# --------------------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "ollama: needs a running local Ollama server (excluded from CI).",
+    "eval: retrieval or recommendation evaluation (excluded from CI).",
+    "slow: slow test.",
+]
+filterwarnings = ["error"]
