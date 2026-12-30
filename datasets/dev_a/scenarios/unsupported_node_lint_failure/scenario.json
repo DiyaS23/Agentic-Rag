@@ -1,0 +1,40 @@
+{
+  "scenario_id": "unsupported_node_lint_failure",
+  "title": "An npm lint job fails with ESLint and ELIFECYCLE output, which is outside the five categories",
+  "expected_outcome": "unsupported",
+  "expected_category": null,
+  "candidate_categories": [],
+  "failed_jobs": [
+    "lint"
+  ],
+  "expected_locations": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "start_line": 43,
+      "end_line": 51,
+      "symbol": "ci.yml lint job",
+      "is_test": false
+    },
+    {
+      "path": "package.json",
+      "start_line": 5,
+      "end_line": 7,
+      "symbol": "lint",
+      "is_test": false
+    },
+    {
+      "path": "package.json",
+      "start_line": 8,
+      "end_line": 10,
+      "symbol": "eslint",
+      "is_test": false
+    }
+  ],
+  "log_indicators": [
+    "npm ERR! code ELIFECYCLE",
+    "npm ERR! Exit status 2",
+    "lint",
+    "Process completed with exit code 2"
+  ],
+  "notes": "The patch adds a minimal package.json with a lint script and a lint job to ci.yml that runs npm run lint. The repository has no ESLint configuration, so ESLint aborts and npm reports ELIFECYCLE. Node.js tooling is outside the Java MVP scope (OD-8). The expected result is unsupported. The relevant locations are the lint job and the package.json lint script and eslint dependency."
+}

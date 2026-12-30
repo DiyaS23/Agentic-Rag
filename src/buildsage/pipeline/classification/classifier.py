@@ -40,7 +40,10 @@ both the rule table and the log segmenter) are therefore not failure indicators.
 indicator is a match of any other ``generic_failure`` rule of the table (for example
 ``BUILD FAILURE``), or a segment that the log segmenter selected through a pattern outside
 ``non_indicative_rules`` (``LogSegment.matched_rules``, for example a tool's own error line).
-A job whose log holds nothing but the exit-code line is ``unclassified``.
+A step's own ``##[error]<message>`` line (``generic.actions_error``, which does not match the
+exit-code restatement) is such a pattern, so ``##[error]Cannot find module 'foo'`` with no
+category rule is ``unsupported``. A job whose log holds nothing but the exit-code line is
+``unclassified``.
 
 Support level (ordinal, Q-2; never a probability)
 -------------------------------------------------
@@ -92,7 +95,7 @@ class ClassifierConfig:
         moderate_min_score: Minimum winning score for ``moderate`` support (default 2).
         non_indicative_rules: Rule names (rule table or log segmenter) whose match only restates
             that a step failed, so they are not failure indicators
-            (default: the GitHub Actions exit-code and ``##[error]`` rules).
+            (default: the two GitHub Actions exit-code rules).
     """
 
     dominance_ratio: float = 1.5
@@ -101,7 +104,7 @@ class ClassifierConfig:
     strong_min_score: int = 3
     moderate_min_score: int = 2
     non_indicative_rules: frozenset[str] = frozenset(
-        {"generic.process_exit_code", "generic.actions_error", "generic.exit_code"}
+        {"generic.process_exit_code", "generic.exit_code"}
     )
 
     def __post_init__(self) -> None:

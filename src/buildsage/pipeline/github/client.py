@@ -11,9 +11,29 @@ Safety properties:
   injected client carries no credential), never logged, and never put in an error message.
 * Redirects are followed by hand (log downloads only). The ``Authorization`` header is sent only
   to the same origin as the request that was redirected, and redirect targets must be HTTPS.
-* Every request has a timeout. Only transient failures (connection errors, timeouts, 502, 503,
-  504) are retried, with exponential backoff and jitter, up to ``github_max_retries`` times.
+* Every request has a timeout (see "Timeouts" below). Only transient failures (connection errors,
+  timeouts, 502, 503, 504) are retried, with exponential backoff and jitter, up to
+  ``github_max_retries`` times.
 * URL paths are built from fields that were validated again here, and from positive integer IDs.
+
+Timeouts (review risk R7): ``httpx.Timeout(github_timeout_s)`` limits each connect, read and write
+operation separately, not the whole response. A server that sends one byte just before each read
+timeout could keep a response open for far longer than ``github_timeout_s``, and retries multiply
+that. So every JSON API call also has a per-attempt wall-clock deadline of ``github_timeout_s``,
+measured from the start of the attempt with an injectable monotonic clock. It is checked as each
+body chunk arrives. When it has passed, the attempt is aborted and handled as any other timeout:
+``GitHubTimeoutError`` after the retries (``github_max_retries``) are used up, with backoff between.
+
+Decision (a): the deadline is NOT applied to log downloads. A log can be up to ``max_log_bytes``
+(10 MB by default), and 30 s for 10 MB needs about 2.7 Mbit/s sustained. On a slower link a
+legitimate download would fail on every retry, and the log is the main evidence for an
+investigation. The existing settings cannot give both small JSON calls and large logs a suitable
+single value, and this module may not add a setting. Log downloads keep the per-operation timeout
+and the ``max_log_bytes + 1`` size cap. Residual risk: a slow-drip log server can hold one
+attempt open for up to roughly ``max_log_bytes`` times ``github_timeout_s`` (bounded by the byte
+cap, not by time), per attempt. Recommendations for joint review, both needing new settings in
+``common/settings.py``: a separate log-download deadline (for example scaled to ``max_log_bytes``)
+and a total deadline across all attempts of one request. Neither is implemented here.
 
 Log size behaviour (decision for task 6.6): ``download_job_log`` streams the body and stops after
 ``Settings.max_log_bytes + 1`` bytes. It never raises for an oversized log and never truncates
@@ -58,6 +78,7 @@ from buildsage.pipeline.github.errors import (
     TRANSIENT_STATUSES,
     Resource,
     map_error_response,
+    map_unfollowed_redirect,
 )
 
 logger = logging.getLogger(__name__)
@@ -73,6 +94,11 @@ _API_VERSION: Final = "2022-11-28"
 
 SleepFn = Callable[[float], None]
 JitterFn = Callable[[], float]
+ClockFn = Callable[[], float]
+
+
+class _DeadlineExceededError(httpx.TimeoutException):
+    """The per-attempt wall-clock deadline passed while the body was being read."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,6 +129,7 @@ class HttpGitHubClient:
             credentials.
         sleep: Function used to wait between retries. Tests inject a recorder.
         jitter: Function returning a float in ``[0, 1)`` used for backoff jitter.
+        clock: Monotonic clock (seconds) used for the per-attempt deadline. Tests inject a fake.
     """
 
     def __init__(
@@ -112,6 +139,7 @@ class HttpGitHubClient:
         http_client: httpx.Client | None = None,
         sleep: SleepFn = time.sleep,
         jitter: JitterFn = random.random,
+        clock: ClockFn = time.monotonic,
     ) -> None:
         self._settings = settings
         self._base_url = settings.github_api_base_url.rstrip("/")
@@ -120,6 +148,7 @@ class HttpGitHubClient:
         self._http = http_client if http_client is not None else httpx.Client()
         self._sleep = sleep
         self._jitter = jitter
+        self._clock = clock
 
     def __repr__(self) -> str:
         return f"HttpGitHubClient(base_url={self._base_url!r})"
@@ -206,6 +235,7 @@ class HttpGitHubClient:
             subject=f"job {jid}",
             max_bytes=self._settings.max_log_bytes + 1,
             follow_redirects=True,
+            enforce_deadline=False,
         )
         return reply.body
 
@@ -222,6 +252,7 @@ class HttpGitHubClient:
         max_bytes: int = _MAX_JSON_BYTES,
         follow_redirects: bool = False,
         probe: bool = True,
+        enforce_deadline: bool = True,
     ) -> _Reply:
         """Issue one logical GET (the only request path) and return a successful reply.
 
@@ -239,6 +270,7 @@ class HttpGitHubClient:
                 token=token if send_auth else None,
                 max_bytes=max_bytes,
                 redirected=redirected,
+                enforce_deadline=enforce_deadline,
             )
             if follow_redirects and reply.status in _REDIRECT_STATUSES:
                 location = reply.headers.get("location")
@@ -252,6 +284,10 @@ class HttpGitHubClient:
                 url = target
                 redirected = True
                 continue
+            if 300 <= reply.status < 400:
+                raise map_unfollowed_redirect(
+                    reply.status, reply.headers.get("location"), self._redactor
+                )
             if reply.status < 400:
                 return reply
             if reply.status == 404 and resource != "repository" and probe and not redirected:
@@ -295,6 +331,7 @@ class HttpGitHubClient:
         token: str | None,
         max_bytes: int,
         redirected: bool,
+        enforce_deadline: bool,
     ) -> _Reply:
         headers = {
             "Accept": "application/vnd.github+json",
@@ -306,26 +343,35 @@ class HttpGitHubClient:
         max_attempts = self._settings.github_max_retries + 1
         for attempt in range(max_attempts):
             last = attempt == max_attempts - 1
+            # The handlers only record the failure. Raising happens outside them so that no
+            # httpx exception (whose message may embed request details) is chained to what the
+            # caller sees, through either ``__cause__`` or ``__context__``.
+            failure: tuple[str, str] | None = None
+            reply: _Reply | None = None
             try:
-                reply = self._send_once(url, params, headers, max_bytes, redirected)
+                reply = self._send_once(
+                    url, params, headers, max_bytes, redirected, enforce_deadline
+                )
             except httpx.TimeoutException as exc:
-                if last:
-                    msg = f"GitHub request timed out after {max_attempts} attempt(s)"
-                    raise GitHubTimeoutError(msg) from exc
-                self._backoff(attempt, "timeout")
-                continue
+                failure = ("timeout", type(exc).__name__)
             except httpx.TransportError as exc:
-                if last:
-                    msg = (
-                        f"Could not reach GitHub after {max_attempts} attempt(s) "
-                        f"({type(exc).__name__})"
-                    )
-                    raise GitHubUpstreamError(msg) from exc
-                self._backoff(attempt, type(exc).__name__)
-                continue
+                failure = ("transport", type(exc).__name__)
             except httpx.HTTPError as exc:
-                msg = f"GitHub request failed ({type(exc).__name__})"
-                raise GitHubUpstreamError(msg) from exc
+                failure = ("http", type(exc).__name__)
+            if failure is not None:
+                kind, name = failure
+                if kind == "http":
+                    msg = f"GitHub request failed ({name})"
+                    raise GitHubUpstreamError(msg) from None
+                if last:
+                    if kind == "timeout":
+                        msg = f"GitHub request timed out after {max_attempts} attempt(s)"
+                        raise GitHubTimeoutError(msg) from None
+                    msg = f"Could not reach GitHub after {max_attempts} attempt(s) ({name})"
+                    raise GitHubUpstreamError(msg) from None
+                self._backoff(attempt, "timeout" if kind == "timeout" else name)
+                continue
+            assert reply is not None  # noqa: S101 - set whenever no failure was recorded
             if reply.status in TRANSIENT_STATUSES and not last:
                 self._backoff(attempt, f"http {reply.status}")
                 continue
@@ -340,7 +386,10 @@ class HttpGitHubClient:
         headers: dict[str, str],
         max_bytes: int,
         redirected: bool,
+        enforce_deadline: bool,
     ) -> _Reply:
+        started = self._clock()
+        deadline = self._settings.github_timeout_s
         timeout = httpx.Timeout(self._settings.github_timeout_s)
         logger.debug("GET %s", url.copy_with(query=None, fragment=None))
         with self._http.stream(
@@ -356,6 +405,9 @@ class HttpGitHubClient:
             for chunk in response.iter_bytes():
                 chunks.append(chunk)
                 size += len(chunk)
+                if enforce_deadline and self._clock() - started > deadline:
+                    msg = "GitHub response exceeded the per-attempt deadline"
+                    raise _DeadlineExceededError(msg)
                 if size > max_bytes:
                     break
             body = b"".join(chunks)

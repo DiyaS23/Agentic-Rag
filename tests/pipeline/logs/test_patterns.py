@@ -48,6 +48,15 @@ POSITIVE: dict[str, str] = {
     "config.placeholder": "Could not resolve placeholder 'DB_URL' in value \"${DB_URL}\"",
     "config.env_variable": "The environment variable DB_URL is not defined",
     "config.required_property": "Binding failed: required property 'app.name' is missing",
+    "python.traceback": "Traceback (most recent call last):",
+    "python.frame": '  File "scripts/release_notes.py", line 14, in main',
+    "python.exception": "KeyError: 'version'",
+    "node.npm_err": "npm ERR! code ELIFECYCLE",
+    "node.npm_error": "npm error code ELIFECYCLE",
+    "node.module_not_found": "Error: Cannot find module 'left-pad'",
+    "node.internal_frame": "    at Module._load (node:internal/modules/cjs/loader:1023:12)",
+    "node.js_frame": "    at Object.<anonymous> (/home/runner/work/app/index.js:3:9)",
+    "node.elifecycle": "npm ERR! errno ELIFECYCLE",
     "generic.actions_error": "##[error]Something broke",
     "generic.exit_code": "Process completed with exit code 1.",
     "generic.license_header": "Missing license header: src/main/java/A.java",
@@ -67,6 +76,13 @@ BENIGN: list[str] = [
     "  fetch-depth: 1",
     "Preparing test environment",
     "This is not an error at all",
+    "[INFO] Exception handling enabled",
+    "Exception handling enabled",
+    "Error handling is on",
+    "error-prone annotations: error-prone",
+    "Traceback is not shown",
+    "npm WARN deprecated left-pad@1.3.0",
+    "File not found in the cache",
     "a very long line " + "x" * 5000,
 ]
 
@@ -101,3 +117,63 @@ def test_pathological_long_lines_are_fast_and_bounded() -> None:
     line = "environment variable " + "x " * 5000
     assert match_line(line) == ()
     assert MAX_SCAN_CHARS == 4096
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "##[error]Process completed with exit code 1.",
+        "##[error]Process completed with exit code 1",
+        "##[error]Process completed with exit code 128. ",
+    ],
+)
+def test_actions_error_does_not_match_the_exit_code_restatement(line: str) -> None:
+    names = {p.name for p in match_line(line)}
+    assert "generic.actions_error" not in names
+    assert "generic.exit_code" in names
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "##[error]Cannot find module 'foo'",
+        "##[error]The process '/usr/bin/git' failed with exit code 128",
+        "##[error]Process completed with exit code 1. See logs",
+    ],
+)
+def test_actions_error_matches_any_other_error_text(line: str) -> None:
+    assert "generic.actions_error" in {p.name for p in match_line(line)}
+
+
+def test_actions_error_needs_non_empty_text() -> None:
+    assert "generic.actions_error" not in {p.name for p in match_line("##[error]")}
+
+
+def test_javascript_frame_does_not_match_java_frames() -> None:
+    java = "\tat com.x.Y.z(Y.java:1)"
+    assert "node.js_frame" not in {p.name for p in match_line(java)}
+    assert "java.stack_frame" in {p.name for p in match_line(java)}
+    js = "    at Object.<anonymous> (/work/app/index.js:3:9)"
+    assert "node.js_frame" in {p.name for p in match_line(js)}
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "    at /work/app/index.js:3:9",
+        "    at async /work/app/index.js:3:9",
+        "    at new Foo (/work/app/index.js:3:9)",
+    ],
+)
+def test_javascript_frame_variants(line: str) -> None:
+    assert "node.js_frame" in {p.name for p in match_line(line)}
+
+
+def test_python_and_node_rows_are_generic_kinds() -> None:
+    by_name = {p.name: p for p in ERROR_PATTERNS}
+    assert by_name["python.traceback"].kind == "stack_trace"
+    assert by_name["python.frame"].kind == "stack_trace"
+    assert by_name["node.js_frame"].kind == "stack_trace"
+    assert by_name["node.elifecycle"].kind == "failure_message"
+    assert {by_name[n].tool for n in by_name if n.startswith("python.")} == {"python"}
+    assert {by_name[n].tool for n in by_name if n.startswith("node.")} == {"node"}

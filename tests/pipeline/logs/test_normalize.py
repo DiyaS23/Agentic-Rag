@@ -127,3 +127,25 @@ def test_idempotent(raw: bytes) -> None:
     once = _texts(raw)
     again = _texts(("\n".join(once) + "\n").encode())
     assert again == once
+
+
+def test_bom_before_timestamp_is_stripped() -> None:
+    assert _texts("\ufeff2024-05-01T12:34:56Z hello\n".encode()) == ["hello"]
+    assert normalize_line("\ufeff\ufeff2024-05-01T12:34:56Z hello") == "hello"
+
+
+def test_bom_before_group_marker_is_recognised() -> None:
+    assert _texts("\ufeff##[group]Run x\n".encode()) == ["##[group]Run x"]
+    assert _texts("\ufeff2024-05-01T12:34:56Z ##[group]Run x\n".encode()) == ["##[group]Run x"]
+
+
+def test_bom_split_across_chunks() -> None:
+    chunks = [b"\xef", b"\xbb\xbf2024-05-01T12:34:56Z ##[group]Run x\n", b"b\n"]
+    lines = list(iter_normalized_lines(chunks))
+    assert [x.text for x in lines] == ["##[group]Run x", "b"]
+    assert [x.original_line for x in lines] == [1, 2]
+
+
+def test_bom_idempotent() -> None:
+    once = _texts("\ufeff2024-05-01T12:34:56Z \ufeff##[group]Run x\n".encode())
+    assert _texts(("\n".join(once) + "\n").encode()) == once

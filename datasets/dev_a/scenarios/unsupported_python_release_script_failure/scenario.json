@@ -1,0 +1,40 @@
+{
+  "scenario_id": "unsupported_python_release_script_failure",
+  "title": "A Python release-notes script raises a KeyError, which is outside the five categories",
+  "expected_outcome": "unsupported",
+  "expected_category": null,
+  "candidate_categories": [],
+  "failed_jobs": [
+    "release-notes"
+  ],
+  "expected_locations": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "start_line": 43,
+      "end_line": 48,
+      "symbol": "ci.yml release-notes job",
+      "is_test": false
+    },
+    {
+      "path": "scripts/release_notes.py",
+      "start_line": 11,
+      "end_line": 12,
+      "symbol": "render",
+      "is_test": false
+    },
+    {
+      "path": "scripts/release_notes.py",
+      "start_line": 15,
+      "end_line": 17,
+      "symbol": "main",
+      "is_test": false
+    }
+  ],
+  "log_indicators": [
+    "Traceback (most recent call last):",
+    "release_notes.py",
+    "KeyError: 'version'",
+    "Process completed with exit code 1"
+  ],
+  "notes": "The patch adds scripts/release_notes.py and a release-notes job to ci.yml that runs it. The script raises KeyError: 'version' because the changelog entry has no version key. This is an application error in a Python script, not a missing dependency or a test failure, and Python is outside the Java MVP scope (OD-8). The expected result is unsupported. The relevant locations are the job definition and the script lines in the traceback (render at line 12, main at line 17)."
+}

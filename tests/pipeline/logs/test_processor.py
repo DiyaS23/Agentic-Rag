@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import itertools
+import logging
 from pathlib import Path
 
 import pytest
@@ -171,3 +172,62 @@ def test_segment_cap_still_completes_line_index() -> None:
     assert result.segments_truncated
     assert len(result.processed.segments) == 2
     assert result.processed.line_count == 55
+
+
+def test_token_in_group_name_is_redacted_everywhere() -> None:
+    raw = f"##[group]Run curl -H 'Authorization: token {FAKE_GH}'\n[ERROR] x\n".encode()
+    result = process_log(raw, run_id=RUN_ID, job_id=5, redactor=Redactor())
+    assert result.processed.segments
+    seg = result.processed.segments[0]
+    assert seg.step_name is not None
+    assert FAKE_GH not in seg.step_name
+    assert seg.step_name.startswith("Run curl")
+    assert seg.log_ref.step_name is not None
+    assert FAKE_GH not in seg.log_ref.step_name
+    assert FAKE_GH not in result.evidence[0].model_dump_json()
+
+
+def test_exact_secret_in_group_name_is_redacted(redactor: Redactor) -> None:
+    raw = f"##[group]Run deploy --key {SECRET}\n[ERROR] x\n".encode()
+    seg = process_log(raw, run_id=RUN_ID, job_id=5, redactor=redactor).processed.segments[0]
+    assert seg.step_name is not None
+    assert SECRET not in seg.step_name
+
+
+def test_key_value_secret_in_group_name_is_redacted() -> None:
+    raw = b"##[group]Run deploy password=hunter22secret\n[ERROR] x\n"
+    seg = process_log(raw, run_id=RUN_ID, job_id=5, redactor=Redactor()).processed.segments[0]
+    assert seg.step_name is not None
+    assert "hunter22secret" not in seg.step_name
+
+
+def test_normal_group_name_is_unchanged() -> None:
+    raw = b"##[group]Run mvn -B test\n[ERROR] x\n"
+    seg = process_log(raw, run_id=RUN_ID, job_id=5, redactor=Redactor()).processed.segments[0]
+    assert seg.step_name == "Run mvn -B test"
+
+
+def test_bom_log_first_line_group_gives_step_name() -> None:
+    raw = "\ufeff2024-05-01T12:34:56Z ##[group]Run build\n[ERROR] x\n".encode()
+    seg = process_log(raw, run_id=RUN_ID, job_id=5, redactor=Redactor()).processed.segments[0]
+    assert seg.step_name == "Run build"
+
+
+def test_unexpected_exception_is_logged_by_type_only(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    marker = "marker-" + "content-" + "xyz"
+
+    def boom(*_args: object, **_kwargs: object) -> None:
+        raise KeyError(marker)
+
+    proc = LogProcessor(Redactor())
+    monkeypatch.setattr(proc, "_process_text", boom)
+    raw = f"[ERROR] {marker}\n".encode()
+    with caplog.at_level(logging.WARNING, logger="buildsage.pipeline.logs.processor"):
+        result = proc.process(raw, run_id=RUN_ID, job_id=5)
+    assert result.processed.status == "no_segments"
+    records = [r for r in caplog.records if r.levelno == logging.WARNING]
+    assert len(records) == 1
+    assert "KeyError" in records[0].getMessage()
+    assert marker not in caplog.text

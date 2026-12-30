@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 
 import httpx
@@ -70,7 +71,13 @@ def make_settings(**overrides: object) -> Settings:
 
 
 class Harness:
-    def __init__(self, handler: Handler, **overrides: object) -> None:
+    def __init__(
+        self,
+        handler: Handler,
+        *,
+        clock: Callable[[], float] | None = None,
+        **overrides: object,
+    ) -> None:
         self.requests: list[httpx.Request] = []
         self.sleeps: list[float] = []
 
@@ -84,6 +91,7 @@ class Harness:
             http_client=http,
             sleep=self.sleeps.append,
             jitter=lambda: 1.0,
+            **({"clock": clock} if clock is not None else {}),
         )
 
 
@@ -490,3 +498,186 @@ def test_expired_signed_url_maps_to_not_found_expired_or_unavailable() -> None:
         h.client.download_job_log(REPO, 7)
     assert info.value.details["reason"] == "unavailable"
     assert len(h.requests) == 2
+
+
+# ---------------------------------------------------------------------- unfollowed 3xx (R4)
+
+
+def _calls(h: Harness) -> list[Callable[[], object]]:
+    return [
+        lambda: h.client.get_workflow_run(REPO, 42),
+        lambda: h.client.list_workflow_runs(REPO),
+        lambda: h.client.list_jobs(REPO, 42),
+    ]
+
+
+@pytest.mark.parametrize("status", [301, 302, 307, 308])
+def test_moved_repository_redirect_is_repository_error(status: int) -> None:
+    location = f"https://api.github.com/repositories/123/actions/runs/42?access_token={TOKEN}"
+    h = Harness(lambda r: httpx.Response(status, headers={"Location": location}))
+    for call in _calls(h):
+        with pytest.raises(RepositoryNotAccessibleError) as info:
+            call()
+        text = str(info.value) + repr(info.value.details)
+        assert "moved or renamed" in text
+        assert "owner/name" in text
+        assert TOKEN not in text
+        assert "access_token" not in text
+        assert len(text) < 500
+    assert len(h.requests) == 3  # no retry, no repository probe, no redirect following
+
+
+@pytest.mark.parametrize("status", [303, 304])
+def test_other_3xx_is_upstream_error(status: int) -> None:
+    h = Harness(lambda r: httpx.Response(status, headers={"Location": "/x"}))
+    for call in _calls(h):
+        with pytest.raises(GitHubUpstreamError) as info:
+            call()
+        assert "unexpected format" not in str(info.value)
+        assert str(status) in str(info.value)
+
+
+def test_redirect_without_location_is_still_repository_error() -> None:
+    h = Harness(lambda r: httpx.Response(301))
+    with pytest.raises(RepositoryNotAccessibleError):
+        h.client.get_workflow_run(REPO, 42)
+
+
+# ---------------------------------------------------------------------- 401 (R5)
+
+
+@pytest.mark.parametrize("path_kind", ["run", "runs", "jobs", "log"])
+def test_401_is_config_error_not_retried_no_probe(path_kind: str) -> None:
+    h = Harness(lambda r: respond(401, {"message": f"Bad credentials {TOKEN}"}))
+    calls: dict[str, Callable[[], object]] = {
+        "run": lambda: h.client.get_workflow_run(REPO, 42),
+        "runs": lambda: h.client.list_workflow_runs(REPO),
+        "jobs": lambda: h.client.list_jobs(REPO, 42),
+        "log": lambda: h.client.download_job_log(REPO, 7),
+    }
+    with pytest.raises(GitHubConfigError) as info:
+        calls[path_kind]()
+    text = str(info.value) + repr(info.value.details)
+    assert "GITHUB_TOKEN" in text
+    assert "rejected" in text
+    assert TOKEN not in text
+    assert len(h.requests) == 1
+    assert h.sleeps == []
+
+
+# ---------------------------------------------------------------------- exception chain (T1)
+
+
+def _chain_texts(exc: BaseException | None) -> list[str]:
+    seen: set[int] = set()
+    texts: list[str] = []
+    stack = [exc]
+    while stack:
+        current = stack.pop()
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        texts.extend([str(current), repr(current), repr(current.args)])
+        stack.extend([current.__cause__, current.__context__])
+    return texts
+
+
+@pytest.mark.parametrize(
+    "make_exc",
+    [
+        lambda m, r: httpx.ConnectError(m, request=r),
+        lambda m, r: httpx.ReadTimeout(m, request=r),
+        lambda m, r: httpx.DecodingError(m, request=r),
+    ],
+)
+def test_token_not_in_exception_chain_of_transport_errors(
+    make_exc: Callable[[str, httpx.Request], httpx.HTTPError],
+) -> None:
+    def boom(request: httpx.Request) -> httpx.Response:
+        raise make_exc(f"failure with {TOKEN}", request)
+
+    with pytest.raises(BuildSageError) as info:
+        Harness(boom).client.get_workflow_run(REPO, 42)
+    for text in _chain_texts(info.value):
+        assert TOKEN not in text
+
+
+class _FakeClock:
+    """Monotonic clock that only moves when a test advances it."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+class _DripStream(httpx.SyncByteStream):
+    """Yields chunks and advances the fake clock before each one (no real waiting)."""
+
+    def __init__(self, clock: _FakeClock, chunks: list[bytes], step: float) -> None:
+        self._clock = clock
+        self._chunks = chunks
+        self._step = step
+
+    def __iter__(self) -> Iterator[bytes]:
+        for chunk in self._chunks:
+            self._clock.now += self._step
+            yield chunk
+
+
+def _drip_response(clock: _FakeClock, body: bytes, step: float) -> httpx.Response:
+    chunks = [body[i : i + 1] for i in range(len(body))]
+    return httpx.Response(200, stream=_DripStream(clock, chunks, step))
+
+
+def test_slow_drip_json_aborts_with_timeout_and_is_retried_within_limit() -> None:
+    clock = _FakeClock()
+    body = json.dumps(RUN_JSON).encode()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        clock.now = 0.0
+        return _drip_response(clock, body, step=1.0)  # deadline is 5s, body has many bytes
+
+    h = Harness(handler, clock=clock)
+    with pytest.raises(GitHubTimeoutError) as info:
+        h.client.get_workflow_run(REPO, 42)
+    assert len(h.requests) == 3  # 1 + github_max_retries (2), then gives up
+    assert len(h.sleeps) == 2
+    for text in _chain_texts(info.value):
+        assert TOKEN not in text
+
+
+def test_slow_drip_then_fast_response_succeeds_on_retry() -> None:
+    clock = _FakeClock()
+    body = json.dumps(RUN_JSON).encode()
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        clock.now = 0.0
+        if calls == 1:
+            return _drip_response(clock, body, step=1.0)
+        return _drip_response(clock, body, step=0.0)
+
+    h = Harness(handler, clock=clock)
+    assert h.client.get_workflow_run(REPO, 42).run_id == 42
+    assert len(h.requests) == 2
+
+
+def test_fast_response_within_deadline_is_unaffected() -> None:
+    clock = _FakeClock()
+    body = json.dumps(RUN_JSON).encode()
+    h = Harness(lambda r: _drip_response(clock, body, step=0.01), clock=clock)
+    assert h.client.get_workflow_run(REPO, 42).run_id == 42
+    assert len(h.requests) == 1
+
+
+def test_log_download_is_not_subject_to_the_json_deadline() -> None:
+    clock = _FakeClock()
+    body = b"line one\nline two\n"
+    h = Harness(lambda r: _drip_response(clock, body, step=1.0), clock=clock)
+    assert h.client.download_job_log(REPO, 7) == body
+    assert clock.now > 5.0  # far beyond github_timeout_s, and still accepted
+    assert len(h.requests) == 1

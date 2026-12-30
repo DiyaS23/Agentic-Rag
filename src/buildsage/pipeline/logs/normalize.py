@@ -9,6 +9,9 @@ Normalization turns raw GitHub Actions log bytes into clean text lines:
   removed on its own. Only the ESC is dropped; the text after it is kept, because those
   characters were not a valid escape sequence. The output therefore never contains ``\\x1b``.
   The single-character C1 CSI introducer (U+009B) is not treated as an escape and is kept.
+* Leading UTF-8 byte order marks (U+FEFF) are removed from the start of a line, before the
+  timestamp and group-marker rules apply (GitHub logs often start with one). This is done in
+  ``normalize_line`` so the per-line function, the stream and ``normalize_log`` agree.
 * The GitHub per-line timestamp prefix ``YYYY-MM-DDTHH:MM:SS(.fraction)?Z `` is removed, but only
   at the start of a line.
 * Bytes are decoded as UTF-8 with replacement characters.
@@ -72,9 +75,9 @@ class NormalizedLog:
 
 
 def normalize_line(text: str) -> str:
-    """Normalize one line (no line terminator): strip ANSI sequences and a timestamp prefix."""
+    """Normalize one line (no line terminator): strip BOMs, ANSI codes and a timestamp."""
     while True:
-        new = _TIMESTAMP_RE.sub("", _ANSI_RE.sub("", text), count=1)
+        new = _TIMESTAMP_RE.sub("", _ANSI_RE.sub("", text).lstrip("\ufeff"), count=1)
         if new == text:
             return text
         text = new

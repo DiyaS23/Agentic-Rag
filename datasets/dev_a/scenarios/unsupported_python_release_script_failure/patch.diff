@@ -1,0 +1,37 @@
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -39,3 +39,10 @@
+       - uses: actions/checkout@v4
+       - name: Build image
+         run: docker build -t order-management:ci .
++
++  release-notes:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - name: Generate release notes
++        run: python3 scripts/release_notes.py
+--- /dev/null
++++ b/scripts/release_notes.py
+@@ -0,0 +1,21 @@
++"""Build release notes from a changelog entry."""
++import json
++import sys
++
++
++def load_entry(path):
++    with open(path, encoding="utf-8") as handle:
++        return json.load(handle)
++
++
++def render(entry):
++    return "Release " + entry["version"] + ": " + entry["summary"]
++
++
++def main():
++    entry = load_entry("CHANGELOG.json")
++    print(render(entry))
++
++
++if __name__ == "__main__":
++    main()

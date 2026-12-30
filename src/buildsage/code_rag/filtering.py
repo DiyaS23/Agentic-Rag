@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from typing import Literal, get_args
 
+from buildsage.code_rag.secrets import DEFAULT_SECRET_EXCEPTIONS, DEFAULT_SECRET_GLOBS
 from buildsage.common.errors import SourceProviderError
 from buildsage.common.settings import load_settings
 from buildsage.contracts.protocols import SourceProvider
@@ -112,8 +113,8 @@ class FileFilterConfig:
             ),
             exclude_globs=(),
             max_file_bytes=limit,
-            secret_globs=(".env", ".env.*"),
-            secret_exceptions=(".env.example",),
+            secret_globs=DEFAULT_SECRET_GLOBS,
+            secret_exceptions=DEFAULT_SECRET_EXCEPTIONS,
         )
 
 

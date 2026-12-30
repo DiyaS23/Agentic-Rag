@@ -1,5 +1,16 @@
 """Read-only source provider over a local directory.
 
+``read_file`` enforces two rules itself, so callers that bypass ``FileFilter`` cannot read
+secrets: secret file names (default ``.env`` and ``.env.*``, except ``.env.example``) and any
+path with a component in the skip-dir set (``.git`` and others) are refused. ``list_files`` is
+unchanged and still lists secret files, so the filter can report them as ``secret_file``.
+
+Race note: the final file is opened with ``O_NOFOLLOW`` and ``O_NONBLOCK`` and checked through
+``fstat`` on the descriptor, so a swap of the last component for a symlink or FIFO is caught.
+An intermediate directory swapped for a symlink between the component checks and the open is
+mitigated by those checks and the root check, but not eliminated. That needs ``openat``-style
+traversal (``dir_fd``), which is not done here.
+
 The provider never executes, imports or compiles files and never applies patches. To serve a
 scenario variant, build it over the root of a patched copy, for example::
 
@@ -16,6 +27,11 @@ import stat
 from collections.abc import Collection
 from pathlib import Path
 
+from buildsage.code_rag.secrets import (
+    DEFAULT_SECRET_EXCEPTIONS,
+    DEFAULT_SECRET_GLOBS,
+    is_secret_name,
+)
 from buildsage.common.errors import SourceProviderError
 from buildsage.common.settings import load_settings
 from buildsage.contracts.pipeline import RepositoryRef
@@ -53,6 +69,8 @@ class LocalDirectorySource:
         root: str | Path,
         *,
         skip_dirs: Collection[str] = DEFAULT_SKIP_DIRS,
+        secret_globs: Collection[str] = DEFAULT_SECRET_GLOBS,
+        secret_exceptions: Collection[str] = DEFAULT_SECRET_EXCEPTIONS,
         max_file_bytes: int | None = None,
     ) -> None:
         """Create the provider.
@@ -79,6 +97,8 @@ class LocalDirectorySource:
         self._commit_sha = commit_sha
         self._root = resolved
         self._skip_dirs = frozenset(skip_dirs)
+        self._secret_globs = tuple(secret_globs)
+        self._secret_exceptions = tuple(secret_exceptions)
         self._max_file_bytes = limit
 
     @property
@@ -130,9 +150,20 @@ class LocalDirectorySource:
         """Return the unmodified bytes of one regular file inside the root.
 
         Raises:
-            SourceProviderError: The path is unsafe, a symlink, missing or over the size limit.
+            SourceProviderError: The path is unsafe, secret, in a skipped directory, a symlink,
+                missing, not a regular file or over the size limit.
         """
         _validate_relative(path)
+        if is_secret_name(path, self._secret_globs, self._secret_exceptions):
+            raise SourceProviderError(
+                f"Refusing to read a secret file: {path}", code="source.secret"
+            )
+        if any(part in self._skip_dirs for part in path.split("/")[:-1]) or (
+            path.split("/")[-1] in self._skip_dirs
+        ):
+            raise SourceProviderError(
+                f"Refusing to read from a skipped directory: {path}", code="source.skipped_dir"
+            )
         candidate = self._root
         for part in path.split("/"):
             candidate = candidate / part
@@ -146,23 +177,39 @@ class LocalDirectorySource:
             raise SourceProviderError(f"Cannot resolve path: {path}") from exc
         if not resolved.is_relative_to(self._root):
             raise SourceProviderError(f"Path escapes the source root: {path}", code="source.unsafe")
+        return self._read_checked(resolved, path)
+
+    def _read_checked(self, resolved: Path, path: str) -> bytes:
+        """Open without following a final symlink, check the descriptor, read within the limit."""
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
         try:
-            info = resolved.lstat()
+            fd = os.open(resolved, flags)
         except FileNotFoundError as exc:
             raise SourceProviderError(f"File not found: {path}", code="source.not_found") from exc
         except OSError as exc:
-            raise SourceProviderError(f"Cannot read file: {path}") from exc
-        if not stat.S_ISREG(info.st_mode):
-            raise SourceProviderError(f"Not a regular file: {path}", code="source.not_found")
-        if info.st_size > self._max_file_bytes:
-            raise SourceProviderError(
-                f"File is over the size limit: {path}", code="source.too_large"
-            )
+            # ELOOP from O_NOFOLLOW lands here, as does any permission error.
+            raise SourceProviderError(f"Cannot read file: {path}", code="source.symlink") from exc
         try:
-            with open(resolved, "rb") as handle:
-                data = handle.read(self._max_file_bytes + 1)
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode):
+                raise SourceProviderError(f"Not a regular file: {path}", code="source.not_found")
+            if info.st_size > self._max_file_bytes:
+                raise SourceProviderError(
+                    f"File is over the size limit: {path}", code="source.too_large"
+                )
+            chunks: list[bytes] = []
+            remaining = self._max_file_bytes + 1
+            while remaining > 0:
+                chunk = os.read(fd, min(remaining, 1 << 20))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
         except OSError as exc:
             raise SourceProviderError(f"Cannot read file: {path}") from exc
+        finally:
+            os.close(fd)
+        data = b"".join(chunks)
         if len(data) > self._max_file_bytes:
             raise SourceProviderError(
                 f"File is over the size limit: {path}", code="source.too_large"

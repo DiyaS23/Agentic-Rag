@@ -20,6 +20,9 @@ Guarantees:
   A longer window is split at line boundaries into several segments with disjoint line ranges.
   A single line longer than the limit is cut after redaction (so a secret is never half kept) and
   ``text_truncated`` is set; such a segment does not satisfy the exact round trip.
+* **Step names are redacted too.** ``step_name`` (from ``##[group]Run <command>`` lines) goes
+  through the same redactor before the 256-character cut; the evidence ID derives from the
+  redacted name.
 * **No empty text.** Windows whose redacted text is blank are skipped.
 * **Streaming.** Lines are produced lazily in 64 KiB chunks. The processor keeps ``line_index``
   (one int per line) and the open segment, not the whole normalized text. When the segment cap
@@ -29,6 +32,7 @@ Guarantees:
 from __future__ import annotations
 
 import hashlib
+import logging
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
@@ -42,6 +46,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
     from buildsage.contracts.evidence import EvidenceItem
+
+_LOG = logging.getLogger(__name__)
 
 __all__ = ["MAX_SEGMENT_CHARS", "LogProcessor", "ProcessingResult", "process_log"]
 
@@ -159,6 +165,8 @@ class LogProcessor:
         try:
             return self._process_text(raw, run_id, job_id, sha)
         except Exception as exc:  # FR-04.8: log content must never crash us
+            # Type only: the message and the log content are untrusted and may hold secrets.
+            _LOG.warning("log processing failed unexpectedly (%s)", type(exc).__name__)
             return self._empty(
                 run_id, job_id, sha, f"malformed log could not be processed ({type(exc).__name__})"
             )
@@ -225,7 +233,9 @@ class LogProcessor:
     def _build(
         self, window: RawSegment, run_id: int, job_id: int, sha: str
     ) -> Iterator[tuple[LogSegment, int, bool]]:
-        step = window.step_name[:_MAX_STEP_NAME_CHARS] if window.step_name else None
+        step: str | None = None
+        if window.step_name:
+            step = self._redactor.redact_text(window.step_name)[:_MAX_STEP_NAME_CHARS] or None
         for part in _split_window(window.lines):
             result = self._redactor.redact("\n".join(line.text for line in part))
             text = result.text

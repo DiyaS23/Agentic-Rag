@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
@@ -111,3 +112,65 @@ def test_patched_copy_variant(tmp_path: Path) -> None:
     assert provider.read_file(rel) == b"// patched\r\n"
     entry = next(f for f in provider.list_files() if f.path == rel)
     assert entry.size_bytes == len(b"// patched\r\n")
+
+
+@pytest.mark.parametrize("name", [".env", ".env.local", ".env.production", "sub/.env"])
+def test_read_file_refuses_secret_files(tmp_path: Path, name: str) -> None:
+    target = tmp_path / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("TOKEN=hunter2")
+    with pytest.raises(SourceProviderError) as info:
+        make(tmp_path).read_file(name)
+    assert "hunter2" not in str(info.value)
+    assert str(tmp_path) not in str(info.value)
+
+
+def test_read_file_allows_env_example(tmp_path: Path) -> None:
+    (tmp_path / ".env.example").write_text("TOKEN=")
+    assert make(tmp_path).read_file(".env.example") == b"TOKEN="
+
+
+def test_list_files_still_lists_secret_files(tmp_path: Path) -> None:
+    (tmp_path / ".env").write_text("TOKEN=x")
+    assert [f.path for f in make(tmp_path).list_files()] == [".env"]
+
+
+def test_read_file_refuses_skip_dirs(tmp_path: Path) -> None:
+    for rel in (".git/config", "node_modules/pkg/index.js"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("x")
+        with pytest.raises(SourceProviderError):
+            make(tmp_path).read_file(rel)
+    # A custom skip-dir set replaces the default one.
+    assert make(tmp_path, skip_dirs={"target"}).read_file(".git/config") == b"x"
+
+
+def test_custom_secret_rule(tmp_path: Path) -> None:
+    (tmp_path / "creds.json").write_text("{}")
+    (tmp_path / ".env").write_text("A=1")
+    provider = make(tmp_path, secret_globs=("creds.*",), secret_exceptions=())
+    with pytest.raises(SourceProviderError):
+        provider.read_file("creds.json")
+    assert provider.read_file(".env") == b"A=1"
+
+
+def test_fifo_is_refused_without_blocking(tmp_path: Path) -> None:
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("mkfifo unavailable")
+    os.mkfifo(tmp_path / "pipe")
+    with pytest.raises(SourceProviderError):
+        make(tmp_path).read_file("pipe")
+
+
+def test_final_symlink_refused_by_nofollow(tmp_path: Path) -> None:
+    if not hasattr(os, "O_NOFOLLOW"):
+        pytest.skip("O_NOFOLLOW unavailable")
+    (tmp_path / "real.txt").write_text("r")
+    try:
+        (tmp_path / "link.txt").symlink_to(tmp_path / "real.txt")
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks unsupported")
+    provider = make(tmp_path)
+    # Defeat the component-wise symlink check to prove the open itself refuses.
+    with pytest.raises(SourceProviderError):
+        provider._read_checked(tmp_path / "link.txt", "link.txt")
