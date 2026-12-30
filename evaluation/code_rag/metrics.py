@@ -119,6 +119,8 @@ class EvalQuery:
     category: str | None = None
     scenario_id: str | None = None
     filters: Mapping[str, Any] = field(default_factory=dict)
+    text: str = ""
+    """Text for ``RetrievalQuery.text``. Empty when absent. The metrics ignore it."""
 
     @property
     def is_negative(self) -> bool:
@@ -181,8 +183,10 @@ def parse_query_record(record: Mapping[str, Any]) -> EvalQuery:
     )
     filters = record.get("filters") or {}
     _require(isinstance(filters, Mapping), qid, "filters must be an object")
+    text = record.get("text")
     return EvalQuery(
         query_id=str(qid),
+        text=text if isinstance(text, str) else "",
         kind=kind,
         expected=expected,
         category=category,
