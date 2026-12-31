@@ -15,8 +15,13 @@ from buildsage.common.errors import (
 from buildsage.contracts.testing.fake_embedder import FakeEmbedder
 from buildsage.knowledge_rag.config import KnowledgeRagConfig
 from buildsage.knowledge_rag.index import META_FILE, KnowledgeIndex
-from buildsage.knowledge_rag.ingest import ingest_directory, ingest_documents
+from buildsage.knowledge_rag.ingest import (
+    build_corpus_records,
+    ingest_directory,
+    ingest_documents,
+)
 from buildsage.knowledge_rag.models import IngestionReport, RawDocument
+from buildsage.knowledge_rag.validation import validate_documents
 
 CONFIG = KnowledgeRagConfig()
 
@@ -302,3 +307,24 @@ def test_malformed_and_hostile_content_is_stored_as_inert_text(index: KnowledgeI
     assert all("\x00" not in t for t in texts)
     assert any("Ignore previous instructions" in t for t in texts)
     assert all(len(t) <= CONFIG.max_chunk_chars for t in texts)
+
+
+def test_colliding_headings_do_not_break_an_existing_index(index: KnowledgeIndex) -> None:
+    # Regression: this document used to produce a duplicate chunk ID, the upsert failed and the
+    # good index stayed marked "building" (unreadable).
+    ingest(index, [raw("KB-UT-900", "## A\n\nx")])
+    tricky = raw("KB-UT-901", "## Fix\n\na\n\n## Fix\n\nb\n\n## Fix (2)\n\nc")
+    report = ingest(index, [raw("KB-UT-900", "## A\n\nx"), tricky])
+    assert report.index_chunk_count == 4
+    assert index.info().chunk_count == 4
+
+
+def test_duplicate_chunk_ids_are_refused_before_the_store_changes(index: KnowledgeIndex) -> None:
+    ingest(index, [raw("KB-UT-900", "## A\n\nx")])
+    record = build_corpus_records(
+        validate_documents([raw("KB-UT-901", "## A\n\ny")], CONFIG)[0], "fake-embedder-v1", CONFIG
+    )[0]["KB-UT-901"][0]
+    with pytest.raises(IndexBuildError) as info:
+        index.ingest({"KB-UT-901": [record, record]}, FakeEmbedder())
+    assert info.value.code == "index.duplicate_chunk_id"
+    assert index.info().chunk_count == 1  # still readable and unchanged

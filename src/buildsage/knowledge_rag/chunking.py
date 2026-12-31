@@ -58,6 +58,7 @@ def split_sections(body: str) -> list[Section]:
     buffer: list[str] = []
     sections: list[Section] = []
     used: dict[tuple[str, ...], int] = {}
+    emitted: set[tuple[str, ...]] = set()
     in_fence = False
 
     def flush() -> None:
@@ -65,9 +66,14 @@ def split_sections(body: str) -> list[Section]:
         buffer.clear()
         if not text:
             return
-        key = path
-        used[key] = used.get(key, 0) + 1
-        final = path if used[key] == 1 else (*path[:-1], f"{path[-1]} ({used[key]})")
+        count = used.get(path, 0) + 1
+        final = path if count == 1 else (*path[:-1], f"{path[-1]} ({count})")
+        # A real heading can already be called "Fix (2)", so keep counting until the path is new.
+        while final in emitted:
+            count += 1
+            final = (*path[:-1], f"{path[-1]} ({count})")
+        used[path] = count
+        emitted.add(final)
         sections.append(Section(path=final, text=text))
 
     for line in normalize_markdown(body).split("\n"):

@@ -312,6 +312,9 @@ class KnowledgeIndex:
                 ``building`` so that the index cannot be read until a new ingestion succeeds.
         """
         flat = [r for records in records_by_doc.values() for r in records]
+        if len({r.chunk_id for r in flat}) != len(flat):
+            msg = "two chunks have the same chunk_id; the store was not changed"
+            raise IndexBuildError(msg, code="index.duplicate_chunk_id")
         vectors = self._embed(flat, embedder)
         dimension = len(vectors[0]) if vectors else embedder.dimension
         existing = self._existing_meta()
