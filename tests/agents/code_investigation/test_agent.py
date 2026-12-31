@@ -163,7 +163,9 @@ def _norm(text: str) -> str:
 
 
 def _first_code_line(content: str) -> str:
-    return next(line.strip() for line in content.split("\n") if "class " in line)
+    """The class line if the chunk has one, else its first code line (structural chunks)."""
+    lines = [line.strip() for line in content.split("\n") if line.strip()]
+    return next((line for line in lines if "class " in line), lines[0])
 
 
 def _draft(outcome: RetrievalOutcome, log_id: str) -> dict[str, Any]:
@@ -324,13 +326,16 @@ def test_test_to_subject_is_found_when_the_code_shows_it(
     edges = [r for r in out.payload.relationships if r.kind == "test_to_subject"]
     assert [(e.from_symbol, e.to_symbol) for e in edges] == [("OrderServiceTest", "OrderService")]
     cited = {c.evidence_id: c for c in edges[0].citations}
-    assert set(cited) == {_evidence_id(outcome, ORDER_TEST), _evidence_id(outcome, ORDER_SERVICE)}
+    path_of = {e.evidence_id: _ref_path(e) for e in outcome.evidence}
+    assert {path_of[i] for i in cited} == {ORDER_TEST, ORDER_SERVICE}
     assert all(c.role is CitationRole.SUPPORTS for c in cited.values())
-    test_text = _content(outcome, ORDER_TEST)
-    assert cited[_evidence_id(outcome, ORDER_TEST)].observed_excerpt in test_text
-    assert re.search(
-        r"\bOrderService\b", cited[_evidence_id(outcome, ORDER_TEST)].observed_excerpt or ""
+    test_text = "\n".join(
+        r.result.content for r in outcome.results if r.reference.path == ORDER_TEST
     )
+    test_cited = [c for i, c in cited.items() if path_of[i] == ORDER_TEST]
+    assert test_cited
+    assert all(c.observed_excerpt in test_text for c in test_cited)
+    assert all(re.search(r"\bOrderService\b", c.observed_excerpt or "") for c in test_cited)
 
 
 def test_test_to_subject_needs_the_production_chunk(

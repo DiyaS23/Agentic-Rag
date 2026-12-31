@@ -9,8 +9,9 @@ Safety properties:
 * The token is read from ``Settings.github_token`` when a request is made and is sent only in the
   ``Authorization`` header of that request. It is never stored on the ``httpx.Client`` (so an
   injected client carries no credential), never logged, and never put in an error message.
-* Redirects are followed by hand (log downloads only). The ``Authorization`` header is sent only
-  to the same origin as the request that was redirected, and redirect targets must be HTTPS.
+* Redirects are followed by hand (log and repository archive downloads only). The
+  ``Authorization`` header is sent only to the same origin as the request that was redirected,
+  and redirect targets must be HTTPS.
 * Every request has a timeout (see "Timeouts" below). Only transient failures (connection errors,
   timeouts, 502, 503, 504) are retried, with exponential backoff and jitter, up to
   ``github_max_retries`` times.
@@ -85,6 +86,7 @@ logger = logging.getLogger(__name__)
 
 _OWNER_RE: Final = re.compile(r"^[A-Za-z0-9-]{1,39}$")
 _NAME_RE: Final = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
+_REF_RE: Final = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
 _MAX_JSON_BYTES: Final = 10_000_000
 _MAX_REDIRECTS: Final = 3
 _REDIRECT_STATUSES: Final = frozenset({301, 302, 303, 307, 308})
@@ -234,6 +236,33 @@ class HttpGitHubClient:
             resource="log",
             subject=f"job {jid}",
             max_bytes=self._settings.max_log_bytes + 1,
+            follow_redirects=True,
+            enforce_deadline=False,
+        )
+        return reply.body
+
+    def download_repository_archive(
+        self, repository: RepositoryRef, ref: str, *, max_bytes: int
+    ) -> bytes:
+        """Return the gzip tarball of the repository at ``ref``, unmodified.
+
+        GET ``/repos/{owner}/{repo}/tarball/{ref}``. GitHub redirects to ``codeload.github.com``
+        and the redirect is followed by hand, with the same rules as for logs (HTTPS only, no
+        ``Authorization`` header to another origin). The body is streamed and stops after
+        ``max_bytes + 1`` bytes: a longer result means the archive is over the limit. Like log
+        downloads, it is not subject to the JSON deadline.
+        """
+        prefix = self._repo_path(repository)
+        if not _REF_RE.fullmatch(ref) or ref in {".", ".."} or ref.startswith("-"):
+            msg = "invalid ref"
+            raise ValueError(msg)
+        limit = self._positive_int(max_bytes, "max_bytes")
+        reply = self._get(
+            f"{prefix}/tarball/{ref}",
+            repository=repository,
+            resource="archive",
+            subject=f"{repository.full_name} at {ref}",
+            max_bytes=limit + 1,
             follow_redirects=True,
             enforce_deadline=False,
         )

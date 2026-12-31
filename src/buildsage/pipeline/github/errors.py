@@ -24,7 +24,7 @@ from buildsage.common.errors import (
 )
 from buildsage.common.redaction import Redactor
 
-Resource = Literal["repository", "run", "job", "log"]
+Resource = Literal["repository", "run", "job", "log", "archive"]
 
 TRANSIENT_STATUSES: Final[frozenset[int]] = frozenset({502, 503, 504})
 _SNIPPET_CHARS: Final = 200
@@ -149,8 +149,9 @@ def map_error_response(
         if status >= 500:
             return GitHubUpstreamError(f"Log storage returned HTTP {status} for {subject}")
         reason = "expired" if status == 410 else "unavailable"
+        noun = "archive" if resource == "archive" else "log"
         return NotFoundError(
-            f"The log for {subject} is {reason}",
+            f"The {noun} for {subject} is {reason}",
             details={"reason": reason, "status": str(status)},
         )
     if status == 401:
@@ -171,7 +172,7 @@ def map_error_response(
         )
     if status == 404:
         details = {"status": "404"}
-        if resource == "log":
+        if resource in ("log", "archive"):
             details["reason"] = "unavailable"
         return NotFoundError(f"{subject} was not found{suffix}", details=details)
     if status == 403:

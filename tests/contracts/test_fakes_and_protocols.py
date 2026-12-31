@@ -433,3 +433,23 @@ def test_factory_overrides() -> None:
     assert f.make_fix_recommendation_input(absent=["code_output"]).code_output is None
     out = f.make_agent_output("log_analysis", f.make_log_analysis_output())
     assert out.status.value == "ok"
+
+
+def test_fake_github_archives() -> None:
+    client = FakeGitHubClient(
+        archives={
+            (f.REPOSITORY.full_name, "a" * 40): b"x" * 50,
+            (f.REPOSITORY.full_name, "b" * 40): NotFoundError("expired"),
+        },
+        errors={},
+    )
+    assert client.download_repository_archive(f.REPOSITORY, "a" * 40, max_bytes=100) == b"x" * 50
+    assert len(client.download_repository_archive(f.REPOSITORY, "a" * 40, max_bytes=10)) == 11
+    with pytest.raises(NotFoundError):
+        client.download_repository_archive(f.REPOSITORY, "b" * 40, max_bytes=10)
+    with pytest.raises(NotFoundError):
+        client.download_repository_archive(f.REPOSITORY, "c" * 40, max_bytes=10)
+    with pytest.raises(ValueError, match="max_bytes"):
+        client.download_repository_archive(f.REPOSITORY, "a" * 40, max_bytes=0)
+    assert client.archive_requests[0] == (f.REPOSITORY.full_name, "a" * 40)
+    assert client.requests[0][0] == "download_repository_archive"

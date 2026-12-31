@@ -130,6 +130,17 @@ class Settings(BaseSettings):
     # --- Size and step limits ---------------------------------------------------------------
     max_log_bytes: int = Field(default=10_000_000, ge=1_000)
     max_file_bytes: int = Field(default=1_000_000, ge=1_000)
+    max_archive_bytes: int = Field(
+        default=100_000_000, ge=1_000, description="Largest repository tarball downloaded."
+    )
+    max_archive_total_bytes: int = Field(
+        default=500_000_000,
+        ge=1_000,
+        description="Largest total uncompressed size of the files in one repository tarball.",
+    )
+    max_archive_files: int = Field(
+        default=20_000, ge=1, description="Most entries accepted in one repository tarball."
+    )
     max_segments_per_job: int = Field(default=200, ge=1)
     max_jobs_per_investigation: int = Field(default=10, ge=1, le=100)
     max_steps: int = Field(default=50, ge=1, le=1000)

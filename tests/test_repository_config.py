@@ -16,7 +16,14 @@ from hypothesis import settings
 ROOT = Path(__file__).resolve().parents[1]
 PYPROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
-APPROVED_RUNTIME = {"pydantic", "pydantic-settings", "httpx", "chromadb"}
+APPROVED_RUNTIME = {
+    "pydantic",
+    "pydantic-settings",
+    "httpx",
+    "chromadb",
+    "tree-sitter",
+    "tree-sitter-java",
+}
 APPROVED_OPTIONAL = {"knowledge-embeddings": {"sentence-transformers"}}
 APPROVED_DEV = {"pytest", "hypothesis", "ruff", "mypy"}
 

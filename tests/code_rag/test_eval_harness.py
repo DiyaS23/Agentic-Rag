@@ -1,7 +1,7 @@
 """Tests for the code retrieval evaluation harness (task 10.4, FR-21).
 
 All tests run offline against stub or scripted retrievers. No index, embedding model or vector
-store is involved (blocked on OD-2 and task 10.1).
+store is involved. The real index runs are in test_eval_real_index.py.
 """
 
 from __future__ import annotations
@@ -18,11 +18,11 @@ import pytest
 from evaluation.code_rag import run_eval
 from evaluation.code_rag.metrics import EvalQuery, parse_query_record
 from evaluation.code_rag.run_eval import (
-    BLOCKED_MESSAGE,
     EvaluationDataError,
     HarnessReport,
     load_queries,
     main,
+    report_path,
     run_evaluation,
     write_report,
 )
@@ -573,10 +573,12 @@ def test_dataset_sha256_and_run_metadata(tmp_path: Path) -> None:
     queries = list(load_queries(path))
     plain = _run(queries, retriever, dataset_path=path).to_json_dict()
     assert plain["dataset"] == {
-        "path": str(path),
+        "path": "datasets/dev_a/retrieval/queries.jsonl",
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
     }
     assert "run_metadata" not in plain
+    assert report_path(path) == "datasets/dev_a/retrieval/queries.jsonl"
+    assert report_path(tmp_path / "outside" / "q.jsonl") == "q.jsonl"
     assert _run(queries, retriever).to_json_dict()["dataset"] == {"path": None, "sha256": None}
     stamped = _run(queries, retriever, run_metadata={"timestamp": "2025-01-01T00:00:00Z"})
     assert stamped.to_json_dict()["run_metadata"] == {"timestamp": "2025-01-01T00:00:00Z"}
@@ -681,23 +683,11 @@ def cli_args(tmp_path: Path, queries: Path) -> list[str]:
     ]  # fmt: skip
 
 
-def test_cli_without_a_factory_is_blocked(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    code = main(cli_args(tmp_path, QUERIES_FILE))
-    assert code != 0
-    err = capsys.readouterr().err
-    assert BLOCKED_MESSAGE in err
-    assert "OD-2" in err
-    assert not (tmp_path / "out").exists()
-
-
-def test_cli_requires_explicit_thresholds(tmp_path: Path) -> None:
+def test_cli_injected_factory_requires_config(tmp_path: Path) -> None:
     args = cli_args(tmp_path, QUERIES_FILE)
-    del args[args.index("--tau-rel") : args.index("--tau-rel") + 2]
-    with pytest.raises(SystemExit) as info:
-        main(args)
-    assert info.value.code != 0
+    del args[args.index("--config") : args.index("--config") + 2]
+    code = main(args, retriever_factory=lambda _s: ScriptedRetriever({}))
+    assert code == run_eval.EXIT_DATA_ERROR
 
 
 def test_cli_with_an_injected_factory_writes_the_report(tmp_path: Path) -> None:

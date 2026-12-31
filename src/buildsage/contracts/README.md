@@ -29,6 +29,10 @@ integrity. `ProcessedLog.line_index` maps normalized lines to original lines.
 **Jobs.** `GitHubClient.list_jobs` returns `WorkflowJob` (any outcome). The collector keeps the
 failures and builds `FailedJob.from_workflow_job(job)`.
 
+**Archives.** `GitHubClient.download_repository_archive(repository, ref, max_bytes=...)` (schema
+1.1, OD-19) returns the gzip tarball at `ref`, read-only, at most `max_bytes + 1` bytes. The Code
+RAG GitHub archive source extracts it with safety checks.
+
 **Synchronous protocols.** Calls block. The API must run them off FastAPI's event loop (worker
 thread, thread pool or a plain `def` endpoint). See `docs/decisions.md`.
 

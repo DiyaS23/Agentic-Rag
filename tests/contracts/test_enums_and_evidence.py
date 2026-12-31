@@ -108,7 +108,7 @@ def test_every_enum_is_exported_by_the_module() -> None:
 
 
 def test_schema_version() -> None:
-    assert SCHEMA_VERSION == "1.0"
+    assert SCHEMA_VERSION == "1.1"
 
 
 # --------------------------------------------------------------------------- evidence

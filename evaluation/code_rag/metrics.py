@@ -1,8 +1,7 @@
 """Retrieval evaluation metrics for Code-Aware RAG (FR-21, task 10.4).
 
 Everything here is pure, deterministic and uses the standard library plus the shared retrieval
-contract. The indexing harness (``run_eval.py``) is not part of this module. It is blocked on task
-10.1 (the real code retriever) and OD-2 (vector store and embedding model approval).
+contract. The harness (``run_eval.py``) builds the index.
 
 Matching rule (``datasets/dev_a/retrieval/README.md``)
     A retrieved chunk matches an expected location when both have the same POSIX path (exact string

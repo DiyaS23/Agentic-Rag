@@ -217,7 +217,8 @@ def _norm(text: str) -> str:
 
 
 def _first_class_line(content: str) -> str:
-    return next(line.strip() for line in content.split("\n") if "class " in line)
+    lines = [line.strip() for line in content.split("\n") if line.strip()]
+    return next((line for line in lines if "class " in line), lines[0])
 
 
 def _npe_draft(result_evidence: Any, log_id: str) -> dict[str, Any]:

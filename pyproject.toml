@@ -11,12 +11,15 @@ requires-python = ">=3.12,<3.13"
 # Phase 1 foundation only (pydantic, pydantic-settings, httpx), plus chromadb, which Developer B
 # added in Phase 2 for the Knowledge RAG index (shared file: Developer A to review). The other
 # technologies of the approved stack (LangGraph, FastAPI, Streamlit, ...) are added in the phase
-# that needs them, with pinned versions and the approval of both developers. See docs/decisions.md.
+# that needs them (tree-sitter and tree-sitter-java: added by Developer A for OD-9, the Java
+# structure extractor of task 9.4, with the approval of both developers), with pinned versions and the approval of both developers. See docs/decisions.md.
 dependencies = [
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "httpx==0.29.0",
     "chromadb==1.5.9",
+    "tree-sitter==0.27.0",
+    "tree-sitter-java==0.23.5",
 ]
 
 [project.scripts]
