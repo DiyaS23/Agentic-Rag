@@ -326,6 +326,14 @@ class KnowledgeIndex:
         if reset:
             self._delete_all()
             existing = None
+        elif existing is None and self._has_stored_chunks():
+            # Without readable metadata the model of the stored vectors cannot be checked, and
+            # adding vectors from another model would silently mix two embedding spaces.
+            msg = (
+                "the index holds chunks but its metadata is missing or unreadable, so its "
+                "embedding model cannot be checked; re-ingest with reset"
+            )
+            raise IndexBuildError(msg, code="index.metadata_unverifiable")
         elif existing is not None and (
             existing.embedding_model != embedder.model_name or existing.dimension != dimension
         ):
@@ -364,6 +372,18 @@ class KnowledgeIndex:
             return self._read_meta()
         except IndexCorruptedError:
             return None
+
+    def _has_stored_chunks(self) -> bool:
+        """Whether this collection exists and holds chunks. Never creates anything."""
+        if not self._path.is_dir():
+            return False
+        try:
+            collection = self._chroma().get_collection(
+                self._config.collection_name, embedding_function=None
+            )
+            return int(collection.count()) > 0
+        except Exception:  # a missing collection is reported by ChromaDB as an exception
+            return False
 
     def _delete_all(self) -> None:
         """Delete this collection and its sidecar only.

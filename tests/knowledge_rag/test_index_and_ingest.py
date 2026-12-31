@@ -289,6 +289,27 @@ def test_changing_the_embedding_model_requires_a_reset(index: KnowledgeIndex) ->
     assert index.info().dimension == 32
 
 
+@pytest.mark.parametrize("damage", ["missing", "corrupt"])
+def test_lost_metadata_with_stored_chunks_requires_a_reset(
+    index: KnowledgeIndex, damage: str
+) -> None:
+    # Regression: with the sidecar file gone or corrupt, another model of the same dimension was
+    # accepted silently and mixed two embedding spaces in one collection.
+    ingest(index, [raw("KB-UT-900", "## A\n\nx")], FakeEmbedder(dimension=16, model_name="m-a"))
+    sidecar = index.path / META_FILE
+    if damage == "missing":
+        sidecar.unlink()
+    else:
+        sidecar.write_text("{", encoding="utf-8")
+    other = FakeEmbedder(dimension=16, model_name="m-b")
+    with pytest.raises(IndexBuildError) as info:
+        ingest(index, [raw("KB-UT-901", "## A\n\ny")], other)
+    assert info.value.code == "index.metadata_unverifiable"
+    ingest(index, [raw("KB-UT-901", "## A\n\ny")], other, reset=True)
+    assert index.info().embedding_model == "m-b"
+    assert index.doc_ids() == ["KB-UT-901"]
+
+
 def test_reset_removes_everything_first(index: KnowledgeIndex) -> None:
     ingest(index, [raw("KB-UT-900", "## A\n\nx"), raw("KB-UT-901", "## A\n\ny")])
     ingest(index, [raw("KB-UT-902", "## A\n\nz")], reset=True)
