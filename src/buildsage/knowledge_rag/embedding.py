@@ -28,7 +28,11 @@ ModelLoader = Callable[[str, str], Any]
 
 def _default_loader(model_name: str, device: str) -> Any:
     try:
-        from sentence_transformers import SentenceTransformer
+        # Optional extra: CI installs without it, so mypy must not require it. ``unused-ignore``
+        # keeps the comment valid where the extra is installed.
+        from sentence_transformers import (  # type: ignore[import-not-found, unused-ignore]
+            SentenceTransformer,
+        )
     except ImportError as exc:
         msg = (
             "sentence-transformers is not installed. "

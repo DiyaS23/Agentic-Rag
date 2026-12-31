@@ -281,3 +281,17 @@ def test_the_embedding_text_is_title_section_path_and_text() -> None:
     (record,) = build_records(doc, chunk_document(doc, CONFIG), "m")
     assert record.embedding_text == "Title\nCauses\n\ntext"
     assert record.text == "text"
+
+
+def test_a_real_heading_cannot_collide_with_a_generated_suffix() -> None:
+    # Regression: "Fix", "Fix", "Fix (2)" used to give two sections the path ("Fix (2)",), so two
+    # chunks had the same ID and one document could make a good index unreadable.
+    for body in (
+        "## Fix\n\na\n\n## Fix\n\nb\n\n## Fix (2)\n\nc",
+        "## Fix (2)\n\na\n\n## Fix\n\nb\n\n## Fix\n\nc",
+    ):
+        paths = [s.path for s in split_sections(body)]
+        assert len(paths) == len(set(paths)) == 3, paths
+        doc = document(body)
+        ids = [r.chunk_id for r in build_records(doc, chunk_document(doc, CONFIG), "m")]
+        assert len(ids) == len(set(ids))

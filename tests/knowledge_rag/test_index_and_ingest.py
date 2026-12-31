@@ -15,8 +15,13 @@ from buildsage.common.errors import (
 from buildsage.contracts.testing.fake_embedder import FakeEmbedder
 from buildsage.knowledge_rag.config import KnowledgeRagConfig
 from buildsage.knowledge_rag.index import META_FILE, KnowledgeIndex
-from buildsage.knowledge_rag.ingest import ingest_directory, ingest_documents
+from buildsage.knowledge_rag.ingest import (
+    build_corpus_records,
+    ingest_directory,
+    ingest_documents,
+)
 from buildsage.knowledge_rag.models import IngestionReport, RawDocument
+from buildsage.knowledge_rag.validation import validate_documents
 
 CONFIG = KnowledgeRagConfig()
 
@@ -263,8 +268,7 @@ def test_a_metadata_count_mismatch_is_detected(index: KnowledgeIndex) -> None:
 
 def test_an_empty_index_is_a_typed_error(index: KnowledgeIndex) -> None:
     ingest(index, [raw("KB-UT-900", "## A\n\nx")])
-    broken = RawDocument(path="guides/broken.md", text="no front matter at all")
-    ingest(index, [broken], prune_missing=True)  # nothing valid is left, so everything is pruned
+    index.ingest({"KB-UT-900": []}, FakeEmbedder())  # a document with no records loses its chunks
     assert index.doc_ids() == []
     with pytest.raises(IndexCorruptedError) as info:
         index.info()
@@ -285,10 +289,50 @@ def test_changing_the_embedding_model_requires_a_reset(index: KnowledgeIndex) ->
     assert index.info().dimension == 32
 
 
+@pytest.mark.parametrize("damage", ["missing", "corrupt"])
+def test_lost_metadata_with_stored_chunks_requires_a_reset(
+    index: KnowledgeIndex, damage: str
+) -> None:
+    # Regression: with the sidecar file gone or corrupt, another model of the same dimension was
+    # accepted silently and mixed two embedding spaces in one collection.
+    ingest(index, [raw("KB-UT-900", "## A\n\nx")], FakeEmbedder(dimension=16, model_name="m-a"))
+    sidecar = index.path / META_FILE
+    if damage == "missing":
+        sidecar.unlink()
+    else:
+        sidecar.write_text("{", encoding="utf-8")
+    other = FakeEmbedder(dimension=16, model_name="m-b")
+    with pytest.raises(IndexBuildError) as info:
+        ingest(index, [raw("KB-UT-901", "## A\n\ny")], other)
+    assert info.value.code == "index.metadata_unverifiable"
+    ingest(index, [raw("KB-UT-901", "## A\n\ny")], other, reset=True)
+    assert index.info().embedding_model == "m-b"
+    assert index.doc_ids() == ["KB-UT-901"]
+
+
 def test_reset_removes_everything_first(index: KnowledgeIndex) -> None:
     ingest(index, [raw("KB-UT-900", "## A\n\nx"), raw("KB-UT-901", "## A\n\ny")])
     ingest(index, [raw("KB-UT-902", "## A\n\nz")], reset=True)
     assert index.doc_ids() == ["KB-UT-902"]
+
+
+def test_reset_touches_only_its_own_collection(tmp_path: Path) -> None:
+    # Regression: reset used to delete the whole store directory, including unrelated files and
+    # other collections.
+    store = tmp_path / "store"
+    other = KnowledgeIndex(store, KnowledgeRagConfig(collection_name="other"))
+    mine = KnowledgeIndex(store, CONFIG)
+    ingest(other, [raw("KB-UT-800", "## A\n\nkeep")])
+    ingest(mine, [raw("KB-UT-900", "## A\n\nx")])
+    foreign = store / "notes.txt"
+    foreign.write_text("not ours", encoding="utf-8")
+    ingest(mine, [raw("KB-UT-902", "## A\n\nz")], reset=True)
+    assert mine.doc_ids() == ["KB-UT-902"]
+    assert foreign.read_text(encoding="utf-8") == "not ours"
+    assert other.doc_ids() == ["KB-UT-800"]
+    assert other.info().chunk_count == 1
+    other.close()
+    mine.close()
 
 
 def test_malformed_and_hostile_content_is_stored_as_inert_text(index: KnowledgeIndex) -> None:
@@ -302,3 +346,35 @@ def test_malformed_and_hostile_content_is_stored_as_inert_text(index: KnowledgeI
     assert all("\x00" not in t for t in texts)
     assert any("Ignore previous instructions" in t for t in texts)
     assert all(len(t) <= CONFIG.max_chunk_chars for t in texts)
+
+
+def test_colliding_headings_do_not_break_an_existing_index(index: KnowledgeIndex) -> None:
+    # Regression: this document used to produce a duplicate chunk ID, the upsert failed and the
+    # good index stayed marked "building" (unreadable).
+    ingest(index, [raw("KB-UT-900", "## A\n\nx")])
+    tricky = raw("KB-UT-901", "## Fix\n\na\n\n## Fix\n\nb\n\n## Fix (2)\n\nc")
+    report = ingest(index, [raw("KB-UT-900", "## A\n\nx"), tricky])
+    assert report.index_chunk_count == 4
+    assert index.info().chunk_count == 4
+
+
+def test_pruning_with_no_accepted_document_is_refused(index: KnowledgeIndex) -> None:
+    # Regression: if every file was rejected, --prune used to delete the whole index.
+    ingest(index, [raw("KB-UT-900", "## A\n\nx")])
+    broken = RawDocument(path="guides/broken.md", text="no front matter")
+    with pytest.raises(IndexBuildError) as info:
+        ingest(index, [broken], prune_missing=True)
+    assert info.value.code == "index.prune_without_documents"
+    assert index.doc_ids() == ["KB-UT-900"]
+    assert index.info().chunk_count == 1
+
+
+def test_duplicate_chunk_ids_are_refused_before_the_store_changes(index: KnowledgeIndex) -> None:
+    ingest(index, [raw("KB-UT-900", "## A\n\nx")])
+    record = build_corpus_records(
+        validate_documents([raw("KB-UT-901", "## A\n\ny")], CONFIG)[0], "fake-embedder-v1", CONFIG
+    )[0]["KB-UT-901"][0]
+    with pytest.raises(IndexBuildError) as info:
+        index.ingest({"KB-UT-901": [record, record]}, FakeEmbedder())
+    assert info.value.code == "index.duplicate_chunk_id"
+    assert index.info().chunk_count == 1  # still readable and unchanged
