@@ -26,7 +26,6 @@ from __future__ import annotations
 import contextlib
 import json
 import os
-import shutil
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -367,9 +366,13 @@ class KnowledgeIndex:
             return None
 
     def _delete_all(self) -> None:
-        self.close()
+        """Delete this collection and its sidecar only.
+
+        The store directory can hold other collections (and other files), so it is never removed
+        as a whole. A store that ChromaDB cannot open at all must be deleted by hand.
+        """
         if self._path.is_dir():
-            shutil.rmtree(self._path, ignore_errors=True)
+            self.drop()
 
     def _write(
         self,
