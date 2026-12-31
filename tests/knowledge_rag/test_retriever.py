@@ -353,7 +353,7 @@ def test_an_empty_index_is_an_error_not_an_empty_success(tmp_path: Path) -> None
         text='---\n{"doc_id": "KB-UT-900", "title": "T", "doc_type": "guide", "categories": ["unit_test"], "version": 1}\n---\n## A\n\nx',  # noqa: E501
     )
     ingest_documents([good], index, embedder, KnowledgeRagConfig())
-    ingest_documents([], index, embedder, KnowledgeRagConfig(), prune_missing=True)
+    index.ingest({"KB-UT-900": []}, embedder)  # the document loses its chunks: an empty index
     response = KnowledgeRetriever(index, embedder).retrieve(RetrievalQuery(text="x"))
     assert response.status is RetrievalStatus.ERROR
     assert response.error is not None

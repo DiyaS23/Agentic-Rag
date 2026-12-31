@@ -268,8 +268,7 @@ def test_a_metadata_count_mismatch_is_detected(index: KnowledgeIndex) -> None:
 
 def test_an_empty_index_is_a_typed_error(index: KnowledgeIndex) -> None:
     ingest(index, [raw("KB-UT-900", "## A\n\nx")])
-    broken = RawDocument(path="guides/broken.md", text="no front matter at all")
-    ingest(index, [broken], prune_missing=True)  # nothing valid is left, so everything is pruned
+    index.ingest({"KB-UT-900": []}, FakeEmbedder())  # a document with no records loses its chunks
     assert index.doc_ids() == []
     with pytest.raises(IndexCorruptedError) as info:
         index.info()
@@ -317,6 +316,17 @@ def test_colliding_headings_do_not_break_an_existing_index(index: KnowledgeIndex
     report = ingest(index, [raw("KB-UT-900", "## A\n\nx"), tricky])
     assert report.index_chunk_count == 4
     assert index.info().chunk_count == 4
+
+
+def test_pruning_with_no_accepted_document_is_refused(index: KnowledgeIndex) -> None:
+    # Regression: if every file was rejected, --prune used to delete the whole index.
+    ingest(index, [raw("KB-UT-900", "## A\n\nx")])
+    broken = RawDocument(path="guides/broken.md", text="no front matter")
+    with pytest.raises(IndexBuildError) as info:
+        ingest(index, [broken], prune_missing=True)
+    assert info.value.code == "index.prune_without_documents"
+    assert index.doc_ids() == ["KB-UT-900"]
+    assert index.info().chunk_count == 1
 
 
 def test_duplicate_chunk_ids_are_refused_before_the_store_changes(index: KnowledgeIndex) -> None:

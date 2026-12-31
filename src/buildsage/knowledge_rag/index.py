@@ -300,7 +300,8 @@ class KnowledgeIndex:
             records_by_doc: Records per document ID. A document with no records loses its chunks.
             embedder: Computes the vectors. It is called before the store changes.
             reset: Delete the whole index first (needed when the embedding model changes).
-            prune_missing: Also delete documents that are not in ``records_by_doc``.
+            prune_missing: Also delete documents that are not in ``records_by_doc``. Refused when
+                ``records_by_doc`` is empty, so a broken source cannot wipe the index.
 
         Returns:
             What changed.
@@ -311,6 +312,11 @@ class KnowledgeIndex:
                 ``reset`` is false, or writing failed. A failed write leaves the state
                 ``building`` so that the index cannot be read until a new ingestion succeeds.
         """
+        if prune_missing and not records_by_doc:
+            # Every document was rejected (or the source is empty). Pruning would delete the whole
+            # index because of a broken source, so refuse instead.
+            msg = "no document was accepted, so nothing is pruned; the store was not changed"
+            raise IndexBuildError(msg, code="index.prune_without_documents")
         flat = [r for records in records_by_doc.values() for r in records]
         if len({r.chunk_id for r in flat}) != len(flat):
             msg = "two chunks have the same chunk_id; the store was not changed"
