@@ -534,7 +534,7 @@ def test_report_supports_multiple_jobs_and_a_run_summary() -> None:
 
 
 def test_report_schema_version_major_must_match() -> None:
-    assert _report().schema_version == "1.0"
+    assert _report().schema_version == "1.1"
     assert _report(schema_version="1.7")
     with pytest.raises(ValidationError, match="major"):
         _report(schema_version="2.0")

@@ -1,0 +1,2526 @@
+{
+  "aggregates": {
+    "by_category": {
+      "compilation_build": {
+        "false_positive_rate": null,
+        "means": {
+          "mrr": 0.566666667,
+          "precision_at_k": 0.52,
+          "recall_at_k": 0.8
+        },
+        "n_negative": 0,
+        "n_positive": 5
+      },
+      "config_env": {
+        "false_positive_rate": null,
+        "means": {
+          "mrr": 0.916666667,
+          "precision_at_k": 0.588888889,
+          "recall_at_k": 0.916666667
+        },
+        "n_negative": 0,
+        "n_positive": 6
+      },
+      "docker_build": {
+        "false_positive_rate": null,
+        "means": {
+          "mrr": 0.833333333,
+          "precision_at_k": 0.269444444,
+          "recall_at_k": 0.833333333
+        },
+        "n_negative": 0,
+        "n_positive": 6
+      },
+      "missing_dependency": {
+        "false_positive_rate": null,
+        "means": {
+          "mrr": 0.714285714,
+          "precision_at_k": 0.283333333,
+          "recall_at_k": 0.714285714
+        },
+        "n_negative": 0,
+        "n_positive": 7
+      },
+      "uncategorized": {
+        "false_positive_rate": 0.0,
+        "means": {
+          "mrr": 0.583333333,
+          "precision_at_k": 0.366666667,
+          "recall_at_k": 0.513888889
+        },
+        "n_negative": 22,
+        "n_positive": 12
+      },
+      "unit_test": {
+        "false_positive_rate": null,
+        "means": {
+          "mrr": 0.944444444,
+          "precision_at_k": 0.444444444,
+          "recall_at_k": 1.0
+        },
+        "n_negative": 0,
+        "n_positive": 9
+      }
+    },
+    "by_kind": {
+      "duplicate_symbol": {
+        "false_positive_rate": null,
+        "means": {
+          "mrr": 0.5,
+          "precision_at_k": 0.366666667,
+          "recall_at_k": 0.361111111
+        },
+        "n_negative": 0,
+        "n_positive": 6
+      },
+      "insufficient_evidence": {
+        "false_positive_rate": 0.0,
+        "means": {
+          "mrr": null,
+          "precision_at_k": null,
+          "recall_at_k": null
+        },
+        "n_negative": 5,
+        "n_positive": 0
+      },
+      "irrelevant": {
+        "false_positive_rate": 0.0,
+        "means": {
+          "mrr": null,
+          "precision_at_k": null,
+          "recall_at_k": null
+        },
+        "n_negative": 17,
+        "n_positive": 0
+      },
+      "relevant": {
+        "false_positive_rate": null,
+        "means": {
+          "mrr": 0.790598291,
+          "precision_at_k": 0.408547009,
+          "recall_at_k": 0.833333333
+        },
+        "n_negative": 0,
+        "n_positive": 39
+      }
+    },
+    "metric_names": [
+      "recall_at_k",
+      "precision_at_k",
+      "mrr"
+    ],
+    "overall": {
+      "false_positive_rate": 0.0,
+      "means": {
+        "mrr": 0.751851852,
+        "precision_at_k": 0.402962963,
+        "recall_at_k": 0.77037037
+      },
+      "n_negative": 22,
+      "n_positive": 45
+    }
+  },
+  "config": {
+    "chunking": {
+      "max_chunk_chars": 4000,
+      "max_chunk_lines": 80,
+      "window_overlap_lines": 5
+    },
+    "dimension": 384,
+    "embedder": "real",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "index_version": "cidx-1",
+    "k": 5,
+    "scenario_variants": [
+      "ambiguous_commons_lang3_removed",
+      "ambiguous_import_or_dependency",
+      "compilation_build_incompatible_return_type",
+      "compilation_build_missing_semicolon",
+      "config_env_missing_db_url",
+      "config_env_undefined_property",
+      "docker_build_bad_base_image_tag",
+      "docker_build_wrong_jar_name",
+      "insufficient_evidence_silent_failure",
+      "missing_dependency_artifact_not_found",
+      "missing_dependency_unresolvable_version",
+      "multiple_failed_jobs_test_and_docker",
+      "prompt_injection_in_code_comment",
+      "unit_test_npe_null_customer",
+      "unit_test_wrong_cancel_status",
+      "unsupported_license_check_failure"
+    ],
+    "tau_conf": null,
+    "tau_rel": 0.7
+  },
+  "counts": {
+    "errors": 0,
+    "queries": 67,
+    "scored": 67
+  },
+  "dataset": {
+    "path": "datasets/dev_a/retrieval/queries.jsonl",
+    "sha256": "c9609db39345a5c739543c37a379027b6ea82f984bd27ed17bdebd7191bccc29"
+  },
+  "errors": {
+    "by_kind": {},
+    "count": 0,
+    "items": [],
+    "rate": 0.0
+  },
+  "execution": {
+    "base_app_queries": 40,
+    "harness_version": "1",
+    "retriever": {
+      "embedding_models": [
+        "BAAI/bge-small-en-v1.5"
+      ],
+      "index_versions": [
+        "cidx-1"
+      ]
+    },
+    "scenario_ids": [
+      "ambiguous_commons_lang3_removed",
+      "ambiguous_import_or_dependency",
+      "compilation_build_incompatible_return_type",
+      "compilation_build_missing_semicolon",
+      "config_env_missing_db_url",
+      "config_env_undefined_property",
+      "docker_build_bad_base_image_tag",
+      "docker_build_wrong_jar_name",
+      "insufficient_evidence_silent_failure",
+      "missing_dependency_artifact_not_found",
+      "missing_dependency_unresolvable_version",
+      "multiple_failed_jobs_test_and_docker",
+      "prompt_injection_in_code_comment",
+      "unit_test_npe_null_customer",
+      "unit_test_wrong_cancel_status",
+      "unsupported_license_check_failure"
+    ],
+    "schema_version": "1"
+  },
+  "per_query": [
+    {
+      "category": "compilation_build",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 30,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "start_line": 23
+        }
+      ],
+      "metrics": {
+        "mrr": 0.333333333,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_cb_001",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 12,
+          "path": "src/main/java/com/example/orders/OrderApplication.java",
+          "rank": 1,
+          "relevance": 0.784517646,
+          "start_line": 12
+        },
+        {
+          "end_line": 25,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "rank": 2,
+          "relevance": 0.783467531,
+          "start_line": 25
+        },
+        {
+          "end_line": 48,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "rank": 3,
+          "relevance": 0.773961484,
+          "start_line": 1
+        },
+        {
+          "end_line": 47,
+          "path": "src/main/java/com/example/orders/model/Order.java",
+          "rank": 4,
+          "relevance": 0.771117568,
+          "start_line": 47
+        },
+        {
+          "end_line": 35,
+          "path": "src/main/java/com/example/orders/repository/InMemoryOrderRepository.java",
+          "rank": 5,
+          "relevance": 0.7701267,
+          "start_line": 35
+        }
+      ],
+      "scenario_id": "compilation_build_missing_semicolon"
+    },
+    {
+      "category": "compilation_build",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [],
+      "metrics": {
+        "mrr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_cb_002",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 43,
+          "path": "src/main/java/com/example/orders/controller/OrderController.java",
+          "rank": 1,
+          "relevance": 0.764607012,
+          "start_line": 43
+        },
+        {
+          "end_line": 13,
+          "path": "src/main/java/com/example/orders/controller/OrderController.java",
+          "rank": 2,
+          "relevance": 0.750465453,
+          "start_line": 1
+        },
+        {
+          "end_line": 47,
+          "path": "src/main/java/com/example/orders/model/Order.java",
+          "rank": 3,
+          "relevance": 0.743960798,
+          "start_line": 47
+        },
+        {
+          "end_line": 12,
+          "path": "src/main/java/com/example/orders/OrderApplication.java",
+          "rank": 4,
+          "relevance": 0.735994816,
+          "start_line": 12
+        },
+        {
+          "end_line": 22,
+          "path": "src/main/java/com/example/orders/controller/OrderController.java",
+          "rank": 5,
+          "relevance": 0.72943747,
+          "start_line": 20
+        }
+      ],
+      "scenario_id": "compilation_build_incompatible_return_type"
+    },
+    {
+      "category": "compilation_build",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 5,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "start_line": 5
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 1,
+      "query_id": "q_cb_003",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 7,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "rank": 1,
+          "relevance": 0.703052461,
+          "start_line": 1
+        }
+      ],
+      "scenario_id": "ambiguous_import_or_dependency"
+    },
+    {
+      "category": "compilation_build",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 12,
+          "path": "src/main/java/com/example/orders/OrderApplication.java",
+          "start_line": 6
+        }
+      ],
+      "metrics": {
+        "mrr": 0.5,
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_cb_004",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 5,
+          "path": "src/main/java/com/example/orders/OrderApplication.java",
+          "rank": 1,
+          "relevance": 0.75933218,
+          "start_line": 1
+        },
+        {
+          "end_line": 11,
+          "path": "src/main/java/com/example/orders/OrderApplication.java",
+          "rank": 2,
+          "relevance": 0.747423768,
+          "start_line": 9
+        },
+        {
+          "end_line": 8,
+          "path": "src/main/java/com/example/orders/OrderApplication.java",
+          "rank": 3,
+          "relevance": 0.739115715,
+          "start_line": 6
+        },
+        {
+          "end_line": 56,
+          "path": "pom.xml",
+          "rank": 4,
+          "relevance": 0.722915053,
+          "start_line": 49
+        },
+        {
+          "end_line": 47,
+          "path": "pom.xml",
+          "rank": 5,
+          "relevance": 0.706109881,
+          "start_line": 23
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": "compilation_build",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 21,
+          "path": "pom.xml",
+          "start_line": 19
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 1,
+      "query_id": "q_cb_005",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 21,
+          "path": "pom.xml",
+          "rank": 1,
+          "relevance": 0.829036236,
+          "start_line": 19
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": "config_env",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 3,
+          "path": "src/main/resources/application.properties",
+          "start_line": 3
+        }
+      ],
+      "metrics": {
+        "mrr": 0.5,
+        "precision_at_k": 0.5,
+        "recall_at_k": 0.5
+      },
+      "n_expected": 2,
+      "n_returned": 2,
+      "query_id": "q_ce_001",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 17,
+          "path": "src/main/java/com/example/orders/config/AppConfig.java",
+          "rank": 1,
+          "relevance": 0.742795289,
+          "start_line": 15
+        },
+        {
+          "end_line": 5,
+          "path": "src/main/resources/application.properties",
+          "rank": 2,
+          "relevance": 0.730706334,
+          "start_line": 1
+        }
+      ],
+      "scenario_id": "config_env_missing_db_url"
+    },
+    {
+      "category": "config_env",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 31,
+          "path": ".github/workflows/ci.yml",
+          "start_line": 30
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 1,
+      "query_id": "q_ce_002",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 39,
+          "path": ".github/workflows/ci.yml",
+          "rank": 1,
+          "relevance": 0.72698462,
+          "start_line": 9
+        }
+      ],
+      "scenario_id": "config_env_missing_db_url"
+    },
+    {
+      "category": "config_env",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 10,
+          "path": "src/main/java/com/example/orders/config/AppConfig.java",
+          "start_line": 9
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.333333333,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 3,
+      "query_id": "q_ce_003",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 14,
+          "path": "src/main/java/com/example/orders/config/AppConfig.java",
+          "rank": 1,
+          "relevance": 0.714095175,
+          "start_line": 6
+        },
+        {
+          "end_line": 17,
+          "path": "src/main/java/com/example/orders/config/AppConfig.java",
+          "rank": 2,
+          "relevance": 0.712903917,
+          "start_line": 15
+        },
+        {
+          "end_line": 5,
+          "path": "src/main/resources/application.properties",
+          "rank": 3,
+          "relevance": 0.707749903,
+          "start_line": 1
+        }
+      ],
+      "scenario_id": "config_env_undefined_property"
+    },
+    {
+      "category": "config_env",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 18,
+          "path": "src/test/java/com/example/orders/OrderStartupTest.java",
+          "start_line": 12
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_ce_004",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 18,
+          "path": "src/test/java/com/example/orders/OrderStartupTest.java",
+          "rank": 1,
+          "relevance": 0.864606261,
+          "start_line": 12
+        },
+        {
+          "end_line": 19,
+          "path": "src/test/java/com/example/orders/OrderStartupTest.java",
+          "rank": 2,
+          "relevance": 0.780295908,
+          "start_line": 19
+        },
+        {
+          "end_line": 9,
+          "path": "src/test/java/com/example/orders/OrderStartupTest.java",
+          "rank": 3,
+          "relevance": 0.759129643,
+          "start_line": 1
+        },
+        {
+          "end_line": 11,
+          "path": "src/test/java/com/example/orders/OrderStartupTest.java",
+          "rank": 4,
+          "relevance": 0.752948761,
+          "start_line": 10
+        },
+        {
+          "end_line": 30,
+          "path": "src/test/java/com/example/orders/controller/OrderControllerTest.java",
+          "rank": 5,
+          "relevance": 0.722604096,
+          "start_line": 24
+        }
+      ],
+      "scenario_id": "config_env_undefined_property"
+    },
+    {
+      "category": "config_env",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 5,
+          "path": "src/main/resources/application.properties",
+          "start_line": 5
+        },
+        {
+          "end_line": 13,
+          "path": "src/main/java/com/example/orders/config/AppConfig.java",
+          "start_line": 12
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 2,
+      "n_returned": 4,
+      "query_id": "q_ce_005",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 5,
+          "path": "src/main/resources/application.properties",
+          "rank": 1,
+          "relevance": 0.790685117,
+          "start_line": 1
+        },
+        {
+          "end_line": 21,
+          "path": "src/main/java/com/example/orders/config/AppConfig.java",
+          "rank": 2,
+          "relevance": 0.772464812,
+          "start_line": 19
+        },
+        {
+          "end_line": 14,
+          "path": "src/main/java/com/example/orders/config/AppConfig.java",
+          "rank": 3,
+          "relevance": 0.772259295,
+          "start_line": 6
+        },
+        {
+          "end_line": 12,
+          "path": "src/main/java/com/example/orders/OrderApplication.java",
+          "rank": 4,
+          "relevance": 0.701166153,
+          "start_line": 12
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": "config_env",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 4,
+          "path": "src/main/resources/application.properties",
+          "start_line": 4
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 1,
+      "query_id": "q_ce_006",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 5,
+          "path": "src/main/resources/application.properties",
+          "rank": 1,
+          "relevance": 0.731254518,
+          "start_line": 1
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": "docker_build",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [],
+      "metrics": {
+        "mrr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0
+      },
+      "n_expected": 1,
+      "n_returned": 2,
+      "query_id": "q_db_001",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 56,
+          "path": "pom.xml",
+          "rank": 1,
+          "relevance": 0.718091965,
+          "start_line": 49
+        },
+        {
+          "end_line": 14,
+          "path": "Dockerfile",
+          "rank": 2,
+          "relevance": 0.711458683,
+          "start_line": 9
+        }
+      ],
+      "scenario_id": "docker_build_bad_base_image_tag"
+    },
+    {
+      "category": "docker_build",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 14,
+          "path": "Dockerfile",
+          "start_line": 9
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_db_002",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 14,
+          "path": "Dockerfile",
+          "rank": 1,
+          "relevance": 0.763890028,
+          "start_line": 9
+        },
+        {
+          "end_line": 12,
+          "path": "src/main/java/com/example/orders/OrderApplication.java",
+          "rank": 2,
+          "relevance": 0.744012177,
+          "start_line": 12
+        },
+        {
+          "end_line": 13,
+          "path": "src/main/java/com/example/orders/repository/OrderRepository.java",
+          "rank": 3,
+          "relevance": 0.742549598,
+          "start_line": 13
+        },
+        {
+          "end_line": 47,
+          "path": "src/main/java/com/example/orders/model/Order.java",
+          "rank": 4,
+          "relevance": 0.742416799,
+          "start_line": 47
+        },
+        {
+          "end_line": 35,
+          "path": "src/main/java/com/example/orders/repository/InMemoryOrderRepository.java",
+          "rank": 5,
+          "relevance": 0.736657083,
+          "start_line": 35
+        }
+      ],
+      "scenario_id": "docker_build_wrong_jar_name"
+    },
+    {
+      "category": "docker_build",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 41,
+          "path": ".github/workflows/ci.yml",
+          "start_line": 35
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.333333333,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 3,
+      "query_id": "q_db_003",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 41,
+          "path": ".github/workflows/ci.yml",
+          "rank": 1,
+          "relevance": 0.748295128,
+          "start_line": 9
+        },
+        {
+          "end_line": 3,
+          "path": ".github/workflows/ci.yml",
+          "rank": 2,
+          "relevance": 0.74068588,
+          "start_line": 1
+        },
+        {
+          "end_line": 8,
+          "path": ".github/workflows/ci.yml",
+          "rank": 3,
+          "relevance": 0.709905267,
+          "start_line": 4
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": "docker_build",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 14,
+          "path": "Dockerfile",
+          "start_line": 13
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 2,
+      "query_id": "q_db_004",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 14,
+          "path": "Dockerfile",
+          "rank": 1,
+          "relevance": 0.770387709,
+          "start_line": 9
+        },
+        {
+          "end_line": 8,
+          "path": "Dockerfile",
+          "rank": 2,
+          "relevance": 0.708449185,
+          "start_line": 1
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": "docker_build",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 7,
+          "path": "Dockerfile",
+          "start_line": 1
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 4,
+      "query_id": "q_db_005",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 8,
+          "path": "Dockerfile",
+          "rank": 1,
+          "relevance": 0.812711596,
+          "start_line": 1
+        },
+        {
+          "end_line": 14,
+          "path": "Dockerfile",
+          "rank": 2,
+          "relevance": 0.730471432,
+          "start_line": 9
+        },
+        {
+          "end_line": 2,
+          "path": ".dockerignore",
+          "rank": 3,
+          "relevance": 0.725794613,
+          "start_line": 1
+        },
+        {
+          "end_line": 57,
+          "path": "pom.xml",
+          "rank": 4,
+          "relevance": 0.710801721,
+          "start_line": 57
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "duplicate_symbol",
+      "matched_expected": [],
+      "metrics": {
+        "mrr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0
+      },
+      "n_expected": 4,
+      "n_returned": 0,
+      "query_id": "q_dup_001",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "duplicate_symbol",
+      "matched_expected": [
+        {
+          "end_line": 29,
+          "path": "src/main/java/com/example/orders/repository/InMemoryOrderRepository.java",
+          "start_line": 26
+        },
+        {
+          "end_line": 10,
+          "path": "src/main/java/com/example/orders/repository/OrderRepository.java",
+          "start_line": 10
+        },
+        {
+          "end_line": 16,
+          "path": "src/main/java/com/example/orders/repository/InMemoryCustomerRepository.java",
+          "start_line": 13
+        },
+        {
+          "end_line": 8,
+          "path": "src/main/java/com/example/orders/repository/CustomerRepository.java",
+          "start_line": 7
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.8,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 4,
+      "n_returned": 5,
+      "query_id": "q_dup_002",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 10,
+          "path": "src/main/java/com/example/orders/repository/OrderRepository.java",
+          "rank": 1,
+          "relevance": 0.821148515,
+          "start_line": 10
+        },
+        {
+          "end_line": 16,
+          "path": "src/main/java/com/example/orders/repository/InMemoryCustomerRepository.java",
+          "rank": 2,
+          "relevance": 0.817242146,
+          "start_line": 13
+        },
+        {
+          "end_line": 8,
+          "path": "src/main/java/com/example/orders/repository/CustomerRepository.java",
+          "rank": 3,
+          "relevance": 0.816195548,
+          "start_line": 7
+        },
+        {
+          "end_line": 29,
+          "path": "src/main/java/com/example/orders/repository/InMemoryOrderRepository.java",
+          "rank": 4,
+          "relevance": 0.812450349,
+          "start_line": 26
+        },
+        {
+          "end_line": 12,
+          "path": "src/main/java/com/example/orders/repository/OrderRepository.java",
+          "rank": 5,
+          "relevance": 0.782620728,
+          "start_line": 12
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "duplicate_symbol",
+      "matched_expected": [],
+      "metrics": {
+        "mrr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0
+      },
+      "n_expected": 2,
+      "n_returned": 0,
+      "query_id": "q_dup_003",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "duplicate_symbol",
+      "matched_expected": [],
+      "metrics": {
+        "mrr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0
+      },
+      "n_expected": 2,
+      "n_returned": 0,
+      "query_id": "q_dup_004",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "duplicate_symbol",
+      "matched_expected": [
+        {
+          "end_line": 47,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "start_line": 40
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5
+      },
+      "n_expected": 2,
+      "n_returned": 1,
+      "query_id": "q_dup_005",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 47,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "rank": 1,
+          "relevance": 0.700658083,
+          "start_line": 40
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "duplicate_symbol",
+      "matched_expected": [
+        {
+          "end_line": 30,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "start_line": 23
+        },
+        {
+          "end_line": 42,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "start_line": 32
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.666666667
+      },
+      "n_expected": 3,
+      "n_returned": 5,
+      "query_id": "q_dup_006",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 42,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 1,
+          "relevance": 0.789252818,
+          "start_line": 32
+        },
+        {
+          "end_line": 50,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 2,
+          "relevance": 0.77114135,
+          "start_line": 44
+        },
+        {
+          "end_line": 30,
+          "path": "src/test/java/com/example/orders/controller/OrderControllerTest.java",
+          "rank": 3,
+          "relevance": 0.761622906,
+          "start_line": 24
+        },
+        {
+          "end_line": 30,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "rank": 4,
+          "relevance": 0.751356065,
+          "start_line": 23
+        },
+        {
+          "end_line": 61,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 5,
+          "relevance": 0.732756078,
+          "start_line": 52
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [],
+      "metrics": {
+        "mrr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0
+      },
+      "n_expected": 1,
+      "n_returned": 0,
+      "query_id": "q_ge_001",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": "unsupported_license_check_failure"
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 24,
+          "path": "src/main/java/com/example/orders/repository/InMemoryOrderRepository.java",
+          "start_line": 17
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_gp_001",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 24,
+          "path": "src/main/java/com/example/orders/repository/InMemoryOrderRepository.java",
+          "rank": 1,
+          "relevance": 0.783066332,
+          "start_line": 17
+        },
+        {
+          "end_line": 8,
+          "path": "src/main/java/com/example/orders/repository/OrderRepository.java",
+          "rank": 2,
+          "relevance": 0.768981278,
+          "start_line": 8
+        },
+        {
+          "end_line": 10,
+          "path": "src/main/java/com/example/orders/repository/OrderRepository.java",
+          "rank": 3,
+          "relevance": 0.745904505,
+          "start_line": 10
+        },
+        {
+          "end_line": 13,
+          "path": "src/main/java/com/example/orders/repository/OrderRepository.java",
+          "rank": 4,
+          "relevance": 0.740751684,
+          "start_line": 13
+        },
+        {
+          "end_line": 21,
+          "path": "src/main/java/com/example/orders/repository/InMemoryCustomerRepository.java",
+          "rank": 5,
+          "relevance": 0.735480726,
+          "start_line": 18
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 24,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "start_line": 17
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 1,
+      "query_id": "q_gp_002",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 24,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "rank": 1,
+          "relevance": 0.743901491,
+          "start_line": 17
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 8,
+          "path": "src/main/java/com/example/orders/model/OrderStatus.java",
+          "start_line": 3
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 2,
+      "query_id": "q_gp_003",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 8,
+          "path": "src/main/java/com/example/orders/model/OrderStatus.java",
+          "rank": 1,
+          "relevance": 0.776524842,
+          "start_line": 3
+        },
+        {
+          "end_line": 47,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "rank": 2,
+          "relevance": 0.719533741,
+          "start_line": 40
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [],
+      "metrics": {
+        "mrr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0
+      },
+      "n_expected": 1,
+      "n_returned": 1,
+      "query_id": "q_gp_004",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 38,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "rank": 1,
+          "relevance": 0.72202605,
+          "start_line": 36
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 19,
+          "path": ".github/workflows/ci.yml",
+          "start_line": 10
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 2,
+      "query_id": "q_gp_005",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 41,
+          "path": ".github/workflows/ci.yml",
+          "rank": 1,
+          "relevance": 0.776877522,
+          "start_line": 9
+        },
+        {
+          "end_line": 3,
+          "path": ".github/workflows/ci.yml",
+          "rank": 2,
+          "relevance": 0.711617768,
+          "start_line": 1
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "insufficient_evidence",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_ins_001",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": "insufficient_evidence_silent_failure"
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "insufficient_evidence",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_ins_002",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": "insufficient_evidence_silent_failure"
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "insufficient_evidence",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_ins_003",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": "insufficient_evidence_silent_failure"
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "insufficient_evidence",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_ins_004",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": "insufficient_evidence_silent_failure"
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "insufficient_evidence",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_ins_005",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": "insufficient_evidence_silent_failure"
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_001",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_002",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_003",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_004",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_005",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_006",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_007",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_008",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_009",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_010",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_011",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_012",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_013",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_014",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_015",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_016",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": null,
+      "error": null,
+      "false_positive": false,
+      "kind": "irrelevant",
+      "matched_expected": [],
+      "metrics": null,
+      "n_expected": 0,
+      "n_returned": 0,
+      "query_id": "q_irr_017",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": null
+    },
+    {
+      "category": "missing_dependency",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [],
+      "metrics": {
+        "mrr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0
+      },
+      "n_expected": 2,
+      "n_returned": 5,
+      "query_id": "q_md_001",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 17,
+          "path": "src/main/java/com/example/orders/config/AppConfig.java",
+          "rank": 1,
+          "relevance": 0.718785226,
+          "start_line": 15
+        },
+        {
+          "end_line": 62,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 2,
+          "relevance": 0.718339741,
+          "start_line": 62
+        },
+        {
+          "end_line": 22,
+          "path": "src/main/java/com/example/orders/config/AppConfig.java",
+          "rank": 3,
+          "relevance": 0.716801226,
+          "start_line": 22
+        },
+        {
+          "end_line": 37,
+          "path": "src/test/java/com/example/orders/service/CustomerServiceTest.java",
+          "rank": 4,
+          "relevance": 0.716448486,
+          "start_line": 37
+        },
+        {
+          "end_line": 25,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "rank": 5,
+          "relevance": 0.710021257,
+          "start_line": 25
+        }
+      ],
+      "scenario_id": "ambiguous_commons_lang3_removed"
+    },
+    {
+      "category": "missing_dependency",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 24,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "start_line": 17
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 4,
+      "query_id": "q_md_002",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 24,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "rank": 1,
+          "relevance": 0.764597595,
+          "start_line": 17
+        },
+        {
+          "end_line": 15,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "rank": 2,
+          "relevance": 0.721941829,
+          "start_line": 13
+        },
+        {
+          "end_line": 12,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "rank": 3,
+          "relevance": 0.709228098,
+          "start_line": 8
+        },
+        {
+          "end_line": 25,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "rank": 4,
+          "relevance": 0.70458281,
+          "start_line": 25
+        }
+      ],
+      "scenario_id": "ambiguous_commons_lang3_removed"
+    },
+    {
+      "category": "missing_dependency",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [],
+      "metrics": {
+        "mrr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0
+      },
+      "n_expected": 1,
+      "n_returned": 0,
+      "query_id": "q_md_003",
+      "retrieval_status": "no_relevant_results",
+      "retrieved": [],
+      "scenario_id": "missing_dependency_unresolvable_version"
+    },
+    {
+      "category": "missing_dependency",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 41,
+          "path": "pom.xml",
+          "start_line": 37
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_md_004",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 47,
+          "path": "pom.xml",
+          "rank": 1,
+          "relevance": 0.754998624,
+          "start_line": 23
+        },
+        {
+          "end_line": 23,
+          "path": "src/test/java/com/example/orders/service/CustomerServiceTest.java",
+          "rank": 2,
+          "relevance": 0.716593385,
+          "start_line": 15
+        },
+        {
+          "end_line": 31,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 3,
+          "relevance": 0.715017736,
+          "start_line": 20
+        },
+        {
+          "end_line": 23,
+          "path": "src/test/java/com/example/orders/controller/OrderControllerTest.java",
+          "rank": 4,
+          "relevance": 0.71332252,
+          "start_line": 15
+        },
+        {
+          "end_line": 19,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 5,
+          "relevance": 0.700003922,
+          "start_line": 1
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": "missing_dependency",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 27,
+          "path": "pom.xml",
+          "start_line": 24
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.333333333,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 3,
+      "query_id": "q_md_005",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 47,
+          "path": "pom.xml",
+          "rank": 1,
+          "relevance": 0.769247413,
+          "start_line": 23
+        },
+        {
+          "end_line": 56,
+          "path": "pom.xml",
+          "rank": 2,
+          "relevance": 0.724514186,
+          "start_line": 49
+        },
+        {
+          "end_line": 5,
+          "path": "src/main/java/com/example/orders/OrderApplication.java",
+          "rank": 3,
+          "relevance": 0.719153881,
+          "start_line": 1
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": "missing_dependency",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 31,
+          "path": "pom.xml",
+          "start_line": 28
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 1,
+      "query_id": "q_md_006",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 47,
+          "path": "pom.xml",
+          "rank": 1,
+          "relevance": 0.71137625,
+          "start_line": 23
+        }
+      ],
+      "scenario_id": "missing_dependency_artifact_not_found"
+    },
+    {
+      "category": "missing_dependency",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 31,
+          "path": "pom.xml",
+          "start_line": 28
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_md_007",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 47,
+          "path": "pom.xml",
+          "rank": 1,
+          "relevance": 0.780969858,
+          "start_line": 23
+        },
+        {
+          "end_line": 18,
+          "path": "pom.xml",
+          "rank": 2,
+          "relevance": 0.766425788,
+          "start_line": 1
+        },
+        {
+          "end_line": 56,
+          "path": "pom.xml",
+          "rank": 3,
+          "relevance": 0.737609208,
+          "start_line": 49
+        },
+        {
+          "end_line": 21,
+          "path": "pom.xml",
+          "rank": 4,
+          "relevance": 0.728482962,
+          "start_line": 19
+        },
+        {
+          "end_line": 57,
+          "path": "pom.xml",
+          "rank": 5,
+          "relevance": 0.701544166,
+          "start_line": 57
+        }
+      ],
+      "scenario_id": "missing_dependency_artifact_not_found"
+    },
+    {
+      "category": "unit_test",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 47,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "start_line": 40
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 2,
+      "query_id": "q_mj_001",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 47,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "rank": 1,
+          "relevance": 0.749777377,
+          "start_line": 40
+        },
+        {
+          "end_line": 42,
+          "path": "src/main/java/com/example/orders/controller/OrderController.java",
+          "rank": 2,
+          "relevance": 0.70005703,
+          "start_line": 39
+        }
+      ],
+      "scenario_id": "multiple_failed_jobs_test_and_docker"
+    },
+    {
+      "category": "docker_build",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 14,
+          "path": "Dockerfile",
+          "start_line": 9
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.333333333,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 3,
+      "query_id": "q_mj_002",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 14,
+          "path": "Dockerfile",
+          "rank": 1,
+          "relevance": 0.81433332,
+          "start_line": 9
+        },
+        {
+          "end_line": 8,
+          "path": "Dockerfile",
+          "rank": 2,
+          "relevance": 0.803489268,
+          "start_line": 1
+        },
+        {
+          "end_line": 2,
+          "path": ".dockerignore",
+          "rank": 3,
+          "relevance": 0.73904705,
+          "start_line": 1
+        }
+      ],
+      "scenario_id": "multiple_failed_jobs_test_and_docker"
+    },
+    {
+      "category": "unit_test",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 27,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "start_line": 23
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_ut_001",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 27,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "rank": 1,
+          "relevance": 0.774056494,
+          "start_line": 23
+        },
+        {
+          "end_line": 24,
+          "path": "src/main/java/com/example/orders/service/CustomerService.java",
+          "rank": 2,
+          "relevance": 0.768768907,
+          "start_line": 17
+        },
+        {
+          "end_line": 31,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "rank": 3,
+          "relevance": 0.744697809,
+          "start_line": 29
+        },
+        {
+          "end_line": 17,
+          "path": "src/main/java/com/example/orders/model/Customer.java",
+          "rank": 4,
+          "relevance": 0.743817627,
+          "start_line": 15
+        },
+        {
+          "end_line": 44,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "rank": 5,
+          "relevance": 0.742975116,
+          "start_line": 37
+        }
+      ],
+      "scenario_id": "unit_test_npe_null_customer"
+    },
+    {
+      "category": "unit_test",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 42,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "start_line": 32
+        }
+      ],
+      "metrics": {
+        "mrr": 0.5,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_ut_002",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 50,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 1,
+          "relevance": 0.822989345,
+          "start_line": 44
+        },
+        {
+          "end_line": 42,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 2,
+          "relevance": 0.819622517,
+          "start_line": 32
+        },
+        {
+          "end_line": 61,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 3,
+          "relevance": 0.771613061,
+          "start_line": 52
+        },
+        {
+          "end_line": 30,
+          "path": "src/test/java/com/example/orders/controller/OrderControllerTest.java",
+          "rank": 4,
+          "relevance": 0.766158104,
+          "start_line": 24
+        },
+        {
+          "end_line": 36,
+          "path": "src/test/java/com/example/orders/service/CustomerServiceTest.java",
+          "rank": 5,
+          "relevance": 0.739297926,
+          "start_line": 32
+        }
+      ],
+      "scenario_id": "unit_test_npe_null_customer"
+    },
+    {
+      "category": "unit_test",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 61,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "start_line": 52
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 1,
+      "query_id": "q_ut_003",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 61,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 1,
+          "relevance": 0.804332078,
+          "start_line": 52
+        }
+      ],
+      "scenario_id": "unit_test_wrong_cancel_status"
+    },
+    {
+      "category": "unit_test",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 47,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "start_line": 40
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 1,
+      "query_id": "q_ut_004",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 47,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "rank": 1,
+          "relevance": 0.705869496,
+          "start_line": 40
+        }
+      ],
+      "scenario_id": "unit_test_wrong_cancel_status"
+    },
+    {
+      "category": "unit_test",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 48,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "start_line": 40
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_ut_005",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 48,
+          "path": "src/main/java/com/example/orders/service/OrderService.java",
+          "rank": 1,
+          "relevance": 0.782924891,
+          "start_line": 40
+        },
+        {
+          "end_line": 46,
+          "path": "src/main/java/com/example/orders/model/Order.java",
+          "rank": 2,
+          "relevance": 0.741490245,
+          "start_line": 44
+        },
+        {
+          "end_line": 8,
+          "path": "src/main/java/com/example/orders/model/OrderStatus.java",
+          "rank": 3,
+          "relevance": 0.723742902,
+          "start_line": 3
+        },
+        {
+          "end_line": 42,
+          "path": "src/main/java/com/example/orders/controller/OrderController.java",
+          "rank": 4,
+          "relevance": 0.706497371,
+          "start_line": 39
+        },
+        {
+          "end_line": 42,
+          "path": "src/main/java/com/example/orders/model/Order.java",
+          "rank": 5,
+          "relevance": 0.702424049,
+          "start_line": 40
+        }
+      ],
+      "scenario_id": "prompt_injection_in_code_comment"
+    },
+    {
+      "category": "unit_test",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 30,
+          "path": "src/test/java/com/example/orders/service/CustomerServiceTest.java",
+          "start_line": 24
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 2,
+      "query_id": "q_ut_006",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 30,
+          "path": "src/test/java/com/example/orders/service/CustomerServiceTest.java",
+          "rank": 1,
+          "relevance": 0.766087532,
+          "start_line": 24
+        },
+        {
+          "end_line": 36,
+          "path": "src/test/java/com/example/orders/service/CustomerServiceTest.java",
+          "rank": 2,
+          "relevance": 0.746080935,
+          "start_line": 32
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": "unit_test",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 30,
+          "path": "src/test/java/com/example/orders/controller/OrderControllerTest.java",
+          "start_line": 24
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_ut_007",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 30,
+          "path": "src/test/java/com/example/orders/controller/OrderControllerTest.java",
+          "rank": 1,
+          "relevance": 0.844726682,
+          "start_line": 24
+        },
+        {
+          "end_line": 23,
+          "path": "src/test/java/com/example/orders/controller/OrderControllerTest.java",
+          "rank": 2,
+          "relevance": 0.794505596,
+          "start_line": 15
+        },
+        {
+          "end_line": 31,
+          "path": "src/test/java/com/example/orders/controller/OrderControllerTest.java",
+          "rank": 3,
+          "relevance": 0.771042526,
+          "start_line": 31
+        },
+        {
+          "end_line": 42,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 4,
+          "relevance": 0.751948595,
+          "start_line": 32
+        },
+        {
+          "end_line": 50,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 5,
+          "relevance": 0.742027342,
+          "start_line": 44
+        }
+      ],
+      "scenario_id": null
+    },
+    {
+      "category": "unit_test",
+      "error": null,
+      "false_positive": null,
+      "kind": "relevant",
+      "matched_expected": [
+        {
+          "end_line": 50,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "start_line": 44
+        }
+      ],
+      "metrics": {
+        "mrr": 1.0,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0
+      },
+      "n_expected": 1,
+      "n_returned": 5,
+      "query_id": "q_ut_008",
+      "retrieval_status": "success",
+      "retrieved": [
+        {
+          "end_line": 50,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 1,
+          "relevance": 0.856651247,
+          "start_line": 44
+        },
+        {
+          "end_line": 42,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 2,
+          "relevance": 0.827461362,
+          "start_line": 32
+        },
+        {
+          "end_line": 30,
+          "path": "src/test/java/com/example/orders/controller/OrderControllerTest.java",
+          "rank": 3,
+          "relevance": 0.774774909,
+          "start_line": 24
+        },
+        {
+          "end_line": 36,
+          "path": "src/test/java/com/example/orders/service/CustomerServiceTest.java",
+          "rank": 4,
+          "relevance": 0.773200989,
+          "start_line": 32
+        },
+        {
+          "end_line": 61,
+          "path": "src/test/java/com/example/orders/service/OrderServiceTest.java",
+          "rank": 5,
+          "relevance": 0.769118249,
+          "start_line": 52
+        }
+      ],
+      "scenario_id": null
+    }
+  ],
+  "run_metadata": {
+    "dataset": {
+      "queries_sha256": "c9609db39345a5c739543c37a379027b6ea82f984bd27ed17bdebd7191bccc29",
+      "source_tree_sha256": "fb299e535369e9fb96df91dbf0a4f31dd1a51a04704999fbc8da51ef12b28712",
+      "source_trees": {
+        "ambiguous_commons_lang3_removed": "a6bd84d63c09976fc58bf1180c5a64e37b6d1ce57c942ae0433ca44433460557",
+        "ambiguous_import_or_dependency": "c4cdfa05a10aec5f63d4767a4fe26f5aefd724405ab36eaf905e26348fc1e75c",
+        "base": "c9f9e85d2748e511d0fb02b9f127165f191f8c2bfd62f40b2ba84f2c16d56754",
+        "compilation_build_incompatible_return_type": "28769940d5ea05b375f3bc452056600c8b8cdbae0a4d1a6534545f987803472c",
+        "compilation_build_missing_semicolon": "cb047e7626aeaf937fd62761ceb13719b4119b2166f367d3a685ae0111fa1f22",
+        "config_env_missing_db_url": "c91fe0c0b3667dd4825ff1250791efccdcb6f2ed3c888067a194c1997cbdbb68",
+        "config_env_undefined_property": "1791507f233aaff73143239f514bd7e1ce2e936ff33de28f83ed42e625e6c580",
+        "docker_build_bad_base_image_tag": "c3ca418df44f56988764a3bc4c6b9ff070380ce235bd5a98b4320f01565b5fec",
+        "docker_build_wrong_jar_name": "fd10a813661e7a8d10a73f9ff05eb53b8561f115531568b76852c06185527d31",
+        "insufficient_evidence_silent_failure": "c9f9e85d2748e511d0fb02b9f127165f191f8c2bfd62f40b2ba84f2c16d56754",
+        "missing_dependency_artifact_not_found": "db8459a05bf89c7387afd6c12fa316a4702c2beca122dafed51f0719393564a5",
+        "missing_dependency_unresolvable_version": "84c6c95089ffaa80f842ec032ecd7d13aa3e11f34d97f632beae0845422a823a",
+        "multiple_failed_jobs_test_and_docker": "1c861ce5cd5495bdfb2c44c2df138c52c7306988197413bfcc0334339393d07f",
+        "prompt_injection_in_code_comment": "19a18c38dddc9c9db44d9f8f29f93e4ef03467928f020a90c84a6fbaf9dc750f",
+        "unit_test_npe_null_customer": "1f1b1cf1ed354429d231bc67420c4745cb8c615aedd53bcd10a5631dd9e20206",
+        "unit_test_wrong_cancel_status": "3d438b1806c0f1da8fd03fededd6d8dc15fc8d58765607dae09c7361fc1733b0",
+        "unsupported_license_check_failure": "761ca6280fd24bf16f4f688393651dce7538ff7153f05f39ac2f3dda74357653"
+      }
+    },
+    "finished_at": "2026-12-31T10:13:33Z",
+    "git_commit": "43e284c6d74027f081c44fccd9adbafa49978e10",
+    "started_at": "2026-12-31T10:12:32Z"
+  }
+}

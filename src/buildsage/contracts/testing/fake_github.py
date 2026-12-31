@@ -16,7 +16,9 @@ class FakeGitHubClient:
         jobs: Jobs per run ID.
         logs: Log bytes per job ID, or an error to raise for that job's log.
         errors: Error to raise for every call of an operation. Keys are ``get_workflow_run``,
-            ``list_workflow_runs``, ``list_jobs`` and ``download_job_log``.
+            ``list_workflow_runs``, ``list_jobs``, ``download_job_log`` and
+            ``download_repository_archive``.
+        archives: Archive bytes per ``(owner/name, ref)``, or an error to raise for it.
 
     Attributes:
         requests: Every call as ``(operation, repository, id)``. Property tests use it to show
@@ -30,11 +32,14 @@ class FakeGitHubClient:
         jobs: Mapping[int, Sequence[WorkflowJob]] | None = None,
         logs: Mapping[int, bytes | BuildSageError] | None = None,
         errors: Mapping[str, BuildSageError] | None = None,
+        archives: Mapping[tuple[str, str], bytes | BuildSageError] | None = None,
     ) -> None:
         self._runs = tuple(runs)
         self._jobs = {k: tuple(v) for k, v in (jobs or {}).items()}
         self._logs = dict(logs or {})
         self._errors = dict(errors or {})
+        self._archives = dict(archives or {})
+        self.archive_requests: list[tuple[str, str]] = []
         self.requests: list[tuple[str, str, int | None]] = []
 
     def _enter(self, operation: str, repository: RepositoryRef, ident: int | None) -> None:
@@ -82,3 +87,20 @@ class FakeGitHubClient:
         if isinstance(entry, BuildSageError):
             raise entry
         return entry
+
+    def download_repository_archive(
+        self, repository: RepositoryRef, ref: str, *, max_bytes: int
+    ) -> bytes:
+        """Return the scripted archive (at most ``max_bytes + 1`` bytes), or raise the error."""
+        if max_bytes < 1:
+            msg = "max_bytes must be positive"
+            raise ValueError(msg)
+        self.archive_requests.append((repository.full_name, ref))
+        self._enter("download_repository_archive", repository, None)
+        entry = self._archives.get((repository.full_name, ref))
+        if entry is None:
+            msg = f"archive for {repository.full_name} at {ref} not found"
+            raise NotFoundError(msg, details={"reason": "unavailable"})
+        if isinstance(entry, BuildSageError):
+            raise entry
+        return entry[: max_bytes + 1]

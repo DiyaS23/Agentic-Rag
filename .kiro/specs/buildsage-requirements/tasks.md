@@ -154,9 +154,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
 
 ### Phase 1: Foundation and Shared Contracts
 
-- [ ] 1. Development foundation
+- [x] 1. Development foundation
 
-  - [ ] 1.1 Create the project skeleton, packaging, and ignore rules
+  - [x] 1.1 Create the project skeleton, packaging, and ignore rules
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** none | **Prereqs:** OD-1, OD-2, OD-3, OD-4
     - **Files:** `pyproject.toml`, `src/buildsage/__init__.py`, empty package folders per the layout with `__init__.py`, `tests/`, `.gitignore` (including `.venv/`, `.env`, `data/`), `.env.example`, `README.md` stub section
     - **Output:** An installable package with pinned dependencies, the ruff and type-checker configuration, and pytest markers (`ollama`, `eval`, `slow`). Hypothesis configured with a profile of at least 100 examples.
@@ -164,7 +164,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** A smoke test that imports `buildsage`.
     - _Requirements: 26.2, 27.6, 27.7, 28.2, 30.1, 30.2_
 
-  - [ ] 1.2 Implement typed settings from environment variables
+  - [x] 1.2 Implement typed settings from environment variables
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 1.1 | **Prereqs:** OD-2 (`pydantic-settings`)
     - **Files:** `src/buildsage/common/settings.py`, `.env.example`
     - **Output:** A `Settings` object covering the GitHub token (secret type, masked repr), base URL, model names, embedding models per RAG, top-k values, `τ_rel` and `τ_conf` per RAG, timeouts, retry limits, size limits, `max_steps`, `max_jobs_per_investigation`, and storage paths. Every field has a documented default.
@@ -172,7 +172,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests for defaults, environment overrides, a masked token, and a missing token.
     - _Requirements: 1.1, 26.1, 27.8, 31.4_
 
-  - [ ] 1.3 Implement the shared error hierarchy
+  - [x] 1.3 Implement the shared error hierarchy
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 1.1
     - **Files:** `src/buildsage/common/errors.py`
     - **Output:** A `BuildSageError` base with `code`, safe `message`, `component`, and `retryable`, plus subclasses per boundary (GitHub, LLM, embedding, index, persistence, validation), and conversion to `ErrorInfo`.
@@ -180,7 +180,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests for conversion and the retryable flag.
     - _Requirements: 25.1, 25.7_
 
-  - [ ] 1.4 Implement the redactor
+  - [x] 1.4 Implement the redactor
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 1.2 | **Prereqs:** OD-16
     - **Files:** `src/buildsage/common/redaction.py`
     - **Output:** A `Redactor` that removes configured secret values exactly and applies token-like patterns (GitHub token prefixes, AWS key IDs, JWT-like strings, secret key-value pairs, private key blocks). It reports a redaction count.
@@ -188,7 +188,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests per pattern, including false-positive checks on normal log lines. The cross-sink property is tested in 29.4.
     - _Requirements: 4.7, 26.3_
 
-  - [ ] 1.5 Implement logging with context and redaction filters
+  - [x] 1.5 Implement logging with context and redaction filters
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 1.2, 1.3, 1.4
     - **Files:** `src/buildsage/common/logging.py`
     - **Output:** A logging configuration function, a context filter (investigation ID, run ID, job ID, component), and a redaction filter on every handler.
@@ -196,7 +196,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests with captured log records.
     - _Requirements: 29.1, 29.2, 29.3, 29.4_
 
-  - [ ] 1.6 Add the CI workflow for BuildSage
+  - [x] 1.6 Add the CI workflow for BuildSage
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 1.1 | **Prereqs:** OD-17
     - **Files:** `.github/workflows/ci.yml`
     - **Output:** On every pull request: lint, type check, and tests excluding the `ollama` and `eval` markers. No network access is needed by the tests.
@@ -204,7 +204,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** The CI run itself.
     - _Requirements: 30.10, 30.13, 27.9_
 
-  - [ ] 1.7 Add the collaboration files
+  - [x] 1.7 Add the collaboration files
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 1.1
     - **Files:** `.github/CODEOWNERS`, `.github/pull_request_template.md`, `CONTRIBUTING.md` (branch workflow G-1 to G-8, ownership map, contract change process)
     - **Output:** Ownership enforced by review rules, and the PR checklist.
@@ -212,9 +212,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** None (documentation).
     - _Requirements: 28.6, 10.9_
 
-- [ ] 2. Shared contracts v1
+- [x] 2. Shared contracts v1
 
-  - [ ] 2.1 Define enumerations and the schema version
+  - [x] 2.1 Define enumerations and the schema version
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 1.1 | **Prereqs:** Q-2, Q-16
     - **Files:** `src/buildsage/contracts/enums.py`, `src/buildsage/contracts/version.py`
     - **Output:** `FailureCategory`, `ClassificationOutcome`, `EpistemicStatus` (three values), `ValidationOutcome`, `CitationRole`, `SourceType`, `RetrievalStatus`, `SupportLevel`, `AgentStatus`, `InvestigationStatus`, `SectionAvailability`, and `SCHEMA_VERSION`.
@@ -222,7 +222,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests checking that the values are stable.
     - _Requirements: 10.3, 17.3, 28.7, 28.10_
 
-  - [ ] 2.2 Define the evidence contracts and evidence ID derivation
+  - [x] 2.2 Define the evidence contracts and evidence ID derivation
     - **Owner:** Shared (lead A, reviewer B. A drafts `LogRef` and `CodeRef`, B drafts `KnowledgeRef`. Both approve.) | **Depends on:** 2.1
     - **Files:** `src/buildsage/contracts/evidence.py`
     - **Output:** The `EvidenceReference` tagged union, `EvidenceItem`, `Citation` (with `role` and `observed_excerpt`), and a deterministic `evidence_id` function computed from the canonical reference. All models are frozen and forbid extra fields.
@@ -230,7 +230,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests for ID stability. The round trip is covered by P16 (2.9).
     - _Requirements: 10.2, 10.4, 17.6_
 
-  - [ ] 2.3 Define the retrieval contract and the `Retriever` protocol
+  - [x] 2.3 Define the retrieval contract and the `Retriever` protocol
     - **Owner:** Shared (lead A, reviewer B. A drafts `CodeFilters`, B drafts `KnowledgeFilters`. Both approve.) | **Depends on:** 2.2 | **Prereqs:** OD-5, OD-11 (threshold *fields* only, values come later)
     - **Files:** `src/buildsage/contracts/retrieval.py`
     - **Output:** `RetrievalQuery`, `CodeFilters`, `KnowledgeFilters`, `RetrievalResult` (reference required, relevance from 0 to 1, rank), `RetrievalResponse` (status, results, embedding model, index version, thresholds applied, omitted-without-reference count, error), and the `Retriever` protocol.
@@ -238,7 +238,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests for model validation.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.6_
 
-  - [ ] 2.4 Define the infrastructure protocols
+  - [x] 2.4 Define the infrastructure protocols
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 2.1, 1.3
     - **Files:** `src/buildsage/contracts/protocols.py`
     - **Output:** The `GitHubClient`, `SourceProvider`, `Embedder` (model name, dimension, batch embedding), and `LLMClient` (structured generation with schema, timeout, and maximum tokens) protocols, with the error types they may raise. Also `CodeLookup` (exact symbol and path lookup that returns a `RetrievalResponse`) and `CodeIndexer` (`ensure_index(repository, commit_sha, source)`), which the Code Investigation Agent (15.x) and the graph adapter (23.7) use.
@@ -246,7 +246,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Type-check only.
     - _Requirements: 1.10, 28.3_
 
-  - [ ] 2.5 Define the pipeline contracts
+  - [x] 2.5 Define the pipeline contracts
     - **Owner:** Shared (A drafts, B reviews) | **Depends on:** 2.2
     - **Files:** `src/buildsage/contracts/pipeline.py`
     - **Output:** `RepositoryRef` (with validation), `WorkflowRun`, `FailedJob`, `PipelineLog`, `MissingLog`, `LogSegment`, `ProcessedLog`, `FailureClassification`, and `LogFacts`.
@@ -254,7 +254,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests for validation rules. The round trip is covered by P16.
     - _Requirements: 2.2, 3.3, 4.3, 5.6_
 
-  - [ ] 2.6 Define the agent envelopes and agent input/output contracts
+  - [x] 2.6 Define the agent envelopes and agent input/output contracts
     - **Owner:** Shared (lead B, reviewer A. A drafts the Log Analysis and Code Investigation I/O, B drafts the Knowledge Retrieval and Fix Recommendation I/O.) | **Depends on:** 2.3, 2.5 | **Prereqs:** Q-3
     - **Files:** `src/buildsage/contracts/agents.py`, `src/buildsage/contracts/findings.py`
     - **Output:** `AgentInput[T]`, `AgentOutput[U]`, and `InvestigationFinding`. The I/O models `LogAnalysisInput/Output`, `CodeInvestigationInput/Output`, `CodeLocation`, `KnowledgeRetrievalInput/Output`, `KnowledgeItem`, `FixRecommendationInput/Output`, and `FixRecommendation`. Every optional input of `FixRecommendationInput` may be absent.
@@ -262,7 +262,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests for optional fields and status constraints.
     - _Requirements: 11.1, 14.1, 14.8, 14.12, 14.14, 28.1_
 
-  - [ ] 2.7 Define the synthesis, validation, report, and state contracts
+  - [x] 2.7 Define the synthesis, validation, report, and state contracts
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 2.6 | **Prereqs:** OD-13, Q-10
     - **Files:** `src/buildsage/contracts/synthesis.py`, `src/buildsage/contracts/report.py`, `src/buildsage/contracts/observability.py`
     - **Output:** `SynthesisInput/Output`, `RootCause`, `InsufficientEvidence`, `ValidationSummary`, `StepRecord`, `ErrorInfo`, `InvestigationRequest`, `InvestigationReport` (eight sections, per-job sections, run summary, partial flag, failed components), and a draft of the `InvestigationState` fields.
@@ -270,7 +270,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests for section completeness rules.
     - _Requirements: 16.2, 17.1, 17.7, 17.10, 20.8_
 
-  - [ ] 2.8 Provide shared fakes, stubs, and fixture factories
+  - [x] 2.8 Provide shared fakes, stubs, and fixture factories
     - **Owner:** Shared (lead A for `FakeGitHubClient` and `StubCodeRetriever`, lead B for `StubKnowledgeRetriever` and the fixture factories) | **Depends on:** 2.3, 2.4, 2.6, 2.7
     - **Files:** `src/buildsage/contracts/testing/` (`fake_llm.py`, `fake_embedder.py`, `fake_github.py`, `stub_retrievers.py`, `factories.py`), `tests/contracts/strategies.py` (Hypothesis strategies for every contract)
     - **Output:** Scriptable fakes (`FakeLLMClient` modes: valid, invalid JSON, schema-violating, malicious, timeout, unavailable). A deterministic `FakeEmbedder`. Stub retrievers implementing the `Retriever` protocol; `StubCodeRetriever` also implements `CodeLookup` and `CodeIndexer`. Factories for every agent input.
@@ -278,14 +278,14 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Self-tests for the fakes.
     - _Requirements: 10.8, 12.12, 13.9, 14.12, 30.3_
 
-  - [ ] 2.9 Write the property test for contract serialization round trip
+  - [x] 2.9 Write the property test for contract serialization round trip
     - **Property 16: Contract serialization round trip**
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 2.7, 2.8
     - **Files:** `tests/contracts/test_roundtrip_property.py`
     - **Done when:** For every contract model, serializing to JSON and parsing back gives an equal instance, over at least 100 examples per model.
     - _Requirements: 10.7_
 
-  - [ ] 2.10 Write the shared retrieval contract property suite
+  - [x] 2.10 Write the shared retrieval contract property suite
     - **Property 11: Retrieval contract invariants**
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 2.8
     - **Files:** `tests/contracts/test_retrieval_contract_property.py`, plus a `retriever_factory` fixture registry
@@ -293,14 +293,14 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Done when:** It passes on both stubs, with at least 100 examples.
     - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.6, 9.2, 9.3, 9.4, 9.5, 9.6, 10.4, 10.5, 13.2, 13.3, 30.5_
 
-  - [ ] 2.11 Write the shared retrieval determinism property suite
+  - [x] 2.11 Write the shared retrieval determinism property suite
     - **Property 12: Retrieval determinism**
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 2.8
     - **Files:** `tests/contracts/test_retrieval_determinism_property.py`
     - **Done when:** Running the same query twice gives identical ranked lists for every registered retriever, with at least 100 examples.
     - _Requirements: 7.8, 9.9_
 
-  - [ ] 2.12 Add the import-boundary test
+  - [x] 2.12 Add the import-boundary test
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 1.1
     - **Files:** `tests/contracts/test_import_boundaries.py`
     - **Output:** A static analysis test (using the standard library `ast`) that fails if A packages import B packages or the reverse, or if either imports `orchestration`, `api`, or `ui`.
@@ -308,9 +308,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Self-test with a seeded violation.
     - _Requirements: 6.12, 8.11, 28.4, 28.5_
 
-- [ ] 3. Shared LLM client and prompt framing
+- [x] 3. Shared LLM client and prompt framing
 
-  - [ ] 3.1 Implement the Ollama LLM client
+  - [x] 3.1 Implement the Ollama LLM client
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 1.2, 1.3, 2.4 | **Prereqs:** OD-6
     - **Files:** `src/buildsage/common/llm.py`
     - **Output:** `OllamaLLMClient`, which calls the local chat endpoint with a JSON-schema `format`, timeout, maximum tokens, temperature from settings, and bounded retries for transient and malformed output. It returns a validated Pydantic model or raises a typed error. It also offers a model availability check.
@@ -318,7 +318,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests with a mocked HTTP transport (no Ollama needed). An optional `ollama`-marked smoke test.
     - _Requirements: 11.11, 25.2, 25.4, 27.1_
 
-  - [ ] 3.2 Implement the prompt framer and context budget
+  - [x] 3.2 Implement the prompt framer and context budget
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 1.4, 2.2
     - **Files:** `src/buildsage/common/prompting.py`
     - **Output:** `PromptFramer`. It wraps each untrusted item in a data block with a random per-call boundary token and escapes any boundary text inside the content. It adds the standard "data is not instructions" preamble. It fits evidence into the token budget by priority and records what was dropped. It applies the redactor.
@@ -326,14 +326,14 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests. Property in 3.3.
     - _Requirements: 24.3, 26.4, 26.5_
 
-  - [ ] 3.3 Write the property test for prompt framing and context bound
+  - [x] 3.3 Write the property test for prompt framing and context bound
     - **Property 29: Prompt framing and context bound**
     - **Owner:** Shared (lead A, reviewer B) | **Depends on:** 3.2
     - **Files:** `tests/common/test_prompting_property.py`
     - **Done when:** For generated content, including delimiter imitations and injection text, the content stays inside data blocks and prompt size stays within the limit, with at least 100 examples.
     - _Requirements: 24.3, 26.4_
 
-- [ ] 4. Checkpoint: contracts v1 frozen
+- [x] 4. Checkpoint: contracts v1 frozen
     - Make sure all tests pass, and ask the user if questions arise.
     - Both developers approve the contracts PR. `SCHEMA_VERSION` = 1.0. Feature branches are created from `develop` (G-1).
     - **Depends on:** 1.5, 1.6, 1.7, 2.9, 2.10, 2.11, 2.12, 3.1, 3.3
@@ -342,9 +342,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
 
 #### Developer A: Pipeline Intelligence and Code-Aware RAG
 
-- [ ] 5. Developer A synthetic dataset preparation (tasks to prepare data, not generated now)
+- [x] 5. Developer A synthetic dataset preparation (tasks to prepare data, not generated now)
 
-  - [ ] 5.1 Prepare the synthetic Java application repository
+  - [x] 5.1 Prepare the synthetic Java application repository
     - **Owner:** A | **Depends on:** 1.1
     - **Files:** `datasets/dev_a/java_app/` (Maven or Gradle project: `controller/`, `service/`, `repository/`, `model/`, `config/`, `src/test/`), `Dockerfile`, `.github/workflows/ci.yml` (fixture only, never run)
     - **Output:** A small, original order-management application (`OrderService`, `OrderController`, `OrderRepository`, `Customer`, and others) with JUnit tests, including `createOrder_ShouldReturnOrder`.
@@ -352,7 +352,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** 5.5 checks the structure.
     - _Requirements: 30.8_
 
-  - [ ] 5.2 Prepare the failure scenarios as source variants
+  - [x] 5.2 Prepare the failure scenarios as source variants
     - **Owner:** A | **Depends on:** 5.1
     - **Files:** `datasets/dev_a/scenarios/<scenario_id>/` (`scenario.yaml` or `.json`, `patch.diff` against the base application, expected-outcome notes)
     - **Output:** At least two scenarios per category (`compilation_build`, `unit_test` including the NullPointerException reference case, `missing_dependency`, `docker_build`, `config_env`), plus ambiguous, unsupported, insufficient-evidence (logs without indicators), multiple-failed-jobs, and prompt-injection-in-code-comment scenarios.
@@ -360,7 +360,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** 5.5.
     - _Requirements: 30.8, 30.9_
 
-  - [ ] 5.3 Prepare GitHub Actions run, job, and log fixtures
+  - [x] 5.3 Prepare GitHub Actions run, job, and log fixtures
     - **Owner:** A | **Depends on:** 5.2, 2.5
     - **Files:** `datasets/dev_a/github/<scenario_id>/` (`run.json`, `jobs.json`, `logs/<job_id>.txt`), plus error fixtures (404, 403, 429 with reset header, timeout, expired log, empty log, oversized log, binary log)
     - **Output:** Realistic logs (timestamp prefixes, ANSI codes, `##[group]` markers, Maven, Gradle, and Docker output, stack traces), with synthetic fake token strings for redaction tests.
@@ -368,7 +368,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** 5.5.
     - _Requirements: 3.4, 3.5, 3.6, 4.8, 30.9, 30.10_
 
-  - [ ] 5.4 Prepare code retrieval queries and expected results
+  - [x] 5.4 Prepare code retrieval queries and expected results
     - **Owner:** A | **Depends on:** 5.2, 2.3
     - **Files:** `datasets/dev_a/retrieval/queries.jsonl`
     - **Output:** Relevant queries with expected locations (path plus line range or symbol), irrelevant queries with `expected: none`, insufficient-evidence queries, queries against relevant and irrelevant files, and duplicate-symbol queries.
@@ -376,16 +376,16 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** 5.5.
     - _Requirements: 21.1, 21.2_
 
-  - [ ] 5.5 Add the Developer A dataset validation tests
+  - [x] 5.5 Add the Developer A dataset validation tests
     - **Owner:** A | **Depends on:** 5.3, 5.4
     - **Files:** `tests/datasets/test_dev_a_dataset.py`
     - **Done when:** Every fixture loads into the contracts. Every expected location exists in the Java application. No real secrets are present (pattern scan).
     - **Tests:** This task is the test.
     - _Requirements: 30.8_
 
-- [ ] 6. GitHub integration (Developer A)
+- [x] 6. GitHub integration (Developer A)
 
-  - [ ] 6.1 Implement the read-only GitHub REST client
+  - [x] 6.1 Implement the read-only GitHub REST client
     - **Owner:** A | **Depends on:** 4 | **Prereqs:** OD-2 (`httpx`), Q-11
     - **Files:** `src/buildsage/pipeline/github/client.py`, `src/buildsage/pipeline/github/errors.py`
     - **Output:** An `HttpGitHubClient` implementing the `GitHubClient` protocol with GET only, a configurable base URL, bearer authentication from settings, timeouts, retries with backoff for transient errors, rate-limit header handling, and error mapping to typed errors.
@@ -393,7 +393,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests with a mocked transport for 200, 404, 403, 429, 5xx, and timeout. A test that the token is absent from exceptions.
     - _Requirements: 1.1, 1.2, 1.5, 1.6, 1.7, 1.8, 1.9, 26.7_
 
-  - [ ] 6.2 Implement the pre-request repository and run identifier guard
+  - [x] 6.2 Implement the pre-request repository and run identifier guard
     - **Owner:** A | **Depends on:** 4
     - **Files:** `src/buildsage/pipeline/github/identifiers.py`
     - **Output:** A guard used by every collector entry point. It parses user input into the `RepositoryRef` defined in 2.5 (the grammar itself lives in the contract and is not duplicated here) and validates run and job IDs as positive integers, before any request is built.
@@ -401,14 +401,14 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests. Property in 6.3.
     - _Requirements: 1.3, 1.4, 26.8_
 
-  - [ ] 6.3 Write the property test for repository identifier validation
+  - [x] 6.3 Write the property test for repository identifier validation
     - **Property 1: Repository identifier validation**
     - **Owner:** A | **Depends on:** 6.1, 6.2
     - **Files:** `tests/pipeline/github/test_identifier_property.py`
     - **Done when:** At least 100 generated strings are accepted exactly when they match the grammar, and the fake transport records zero calls for rejected ones.
     - _Requirements: 1.3, 1.4, 26.8_
 
-  - [ ] 6.4 Implement the workflow run collector
+  - [x] 6.4 Implement the workflow run collector
     - **Owner:** A | **Depends on:** 6.1
     - **Files:** `src/buildsage/pipeline/github/runs.py`
     - **Output:** `list_failed_runs(repo, limit)` and `get_run(repo, run_id)` mapped to `WorkflowRun`, plus a `RunNotFailedError` check.
@@ -416,14 +416,14 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests with `FakeGitHubClient` and the 5.3 fixtures.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
-  - [ ] 6.5 Write the property test for failed-run filtering and bounds
+  - [x] 6.5 Write the property test for failed-run filtering and bounds
     - **Property 3: Failed-run filtering and bounds**
     - **Owner:** A | **Depends on:** 6.4
     - **Files:** `tests/pipeline/github/test_runs_property.py`
     - **Done when:** For at least 100 generated run lists and limits, the output is the failed subset in order and never longer than the limit.
     - _Requirements: 2.1, 2.7_
 
-  - [ ] 6.6 Implement the job and log collector
+  - [x] 6.6 Implement the job and log collector
     - **Owner:** A | **Depends on:** 6.1, 5.3 | **Prereqs:** OD-12, Q-12
     - **Files:** `src/buildsage/pipeline/github/jobs.py`, `src/buildsage/pipeline/github/logs.py`
     - **Output:** Failed jobs with failed steps. Raw logs streamed to a caller-provided sink with SHA-256, size, and the truncation strategy (head and tail windows beyond the cap). `MissingLog` records. Evidence items for the raw log handles. Collection continues after per-job failures.
@@ -431,16 +431,16 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests per fixture (expired, empty, oversized, multiple jobs).
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
 
-  - [ ] 6.7 Write the property test for job collection completeness under missing logs
+  - [x] 6.7 Write the property test for job collection completeness under missing logs
     - **Property 4: Job collection completeness under missing logs**
     - **Owner:** A | **Depends on:** 6.6, 8.2
     - **Files:** `tests/pipeline/github/test_collection_property.py`
     - **Done when:** For at least 100 generated job sets and missing-log subsets, every failed job is returned, missing logs are recorded, other logs keep identical bytes and hash, and exactly one classification is produced per failed job.
     - _Requirements: 3.3, 3.4, 3.8, 5.10_
 
-- [ ] 7. Log preprocessing (Developer A)
+- [x] 7. Log preprocessing (Developer A)
 
-  - [ ] 7.1 Implement log normalization
+  - [x] 7.1 Implement log normalization
     - **Owner:** A | **Depends on:** 4
     - **Files:** `src/buildsage/pipeline/logs/normalize.py`
     - **Output:** A streaming normalizer that converts CRLF and CR line endings to LF, strips ANSI escape sequences, removes GitHub timestamp prefixes, decodes UTF-8 with replacement characters, and keeps a mapping from normalized lines to original lines.
@@ -448,7 +448,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests. Property in 7.4.
     - _Requirements: 4.1, 4.6, 4.9_
 
-  - [ ] 7.2 Implement the error pattern library and segmenter
+  - [x] 7.2 Implement the error pattern library and segmenter
     - **Owner:** A | **Depends on:** 7.1
     - **Files:** `src/buildsage/pipeline/logs/patterns.py` (data-driven patterns for Java, Maven, Gradle, JUnit, Docker, environment and configuration, and generic errors), `src/buildsage/pipeline/logs/segmenter.py`
     - **Output:** Detection of error lines, windowing that keeps stack traces contiguous (`at`, `Caused by:`, `... N more`), and step attribution from group markers.
@@ -456,7 +456,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Fixture-based unit tests. Properties in 7.6.
     - _Requirements: 4.2, 4.4, 4.5_
 
-  - [ ] 7.3 Implement segment evidence items with references and redaction
+  - [x] 7.3 Implement segment evidence items with references and redaction
     - **Owner:** A | **Depends on:** 7.2, 1.4
     - **Files:** `src/buildsage/pipeline/logs/processor.py`
     - **Output:** A `ProcessedLog` with `LogSegment`s (job, step, original line range, redacted text, kind, matched rules) and an `EvidenceItem` for each segment. The status is `no_segments` with a reason for empty, binary, or malformed logs.
@@ -464,37 +464,37 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests. Property in 7.5.
     - _Requirements: 4.3, 4.7, 4.8, 4.10_
 
-  - [ ] 7.4 Write the property test for normalization idempotence and determinism
+  - [x] 7.4 Write the property test for normalization idempotence and determinism
     - **Property 5: Normalization idempotence and determinism**
     - **Owner:** A | **Depends on:** 7.1
     - **Files:** `tests/pipeline/logs/test_normalize_property.py`
     - **Done when:** For at least 100 generated raw logs, the normalized output has no ANSI codes or prefixes, normalizing it again changes nothing, and two runs give identical output.
     - _Requirements: 4.1, 4.6_
 
-  - [ ] 7.5 Write the property test for log segment reference round trip
+  - [x] 7.5 Write the property test for log segment reference round trip
     - **Property 6: Log segment reference round trip**
     - **Owner:** A | **Depends on:** 7.3
     - **Files:** `tests/pipeline/logs/test_segment_roundtrip_property.py`
     - **Done when:** For at least 100 generated logs, re-reading each segment's line range from the raw log and normalizing and redacting it gives exactly the segment text.
     - _Requirements: 4.3, 4.10_
 
-  - [ ] 7.6 Write the property test for error-line retention and stack-trace contiguity
+  - [x] 7.6 Write the property test for error-line retention and stack-trace contiguity
     - **Property 7: Error-line retention and stack-trace contiguity**
     - **Owner:** A | **Depends on:** 7.2
     - **Files:** `tests/pipeline/logs/test_retention_property.py`
     - **Done when:** For at least 100 generated logs with embedded errors and traces in noise, every error line is in a segment and every trace sits entirely in one segment.
     - _Requirements: 4.2, 4.4, 4.5_
 
-  - [ ] 7.7 Add the edge-case and memory tests for preprocessing
+  - [x] 7.7 Add the edge-case and memory tests for preprocessing
     - **Owner:** A | **Depends on:** 7.3, 5.3
     - **Files:** `tests/pipeline/logs/test_edge_cases.py`
     - **Done when:** Empty, binary, undecodable, and oversized logs are handled without unhandled exceptions. Peak memory measured with `tracemalloc` stays below a configurable bound for a large generated log.
     - **Tests:** This task is the test.
     - _Requirements: 4.8, 4.9, 24.4, 26.9_
 
-- [ ] 8. Failure classification (Developer A)
+- [x] 8. Failure classification (Developer A)
 
-  - [ ] 8.1 Implement the classification rule table
+  - [x] 8.1 Implement the classification rule table
     - **Owner:** A | **Depends on:** 4, 5.3
     - **Files:** `src/buildsage/pipeline/classification/rules.py`
     - **Output:** Data-driven rules (category, pattern, weight, role) for the five categories, plus generic failure indicators.
@@ -502,7 +502,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests per rule.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 28.9_
 
-  - [ ] 8.2 Implement the classifier outcome logic
+  - [x] 8.2 Implement the classifier outcome logic
     - **Owner:** A | **Depends on:** 8.1, 7.3 | **Prereqs:** Q-2, OD-18
     - **Files:** `src/buildsage/pipeline/classification/classifier.py`
     - **Output:** Per-job `FailureClassification` with the outcome (`classified`, `ambiguous` with candidates, `unsupported`, or `unclassified`), a support level from weights and the dominance margin (margin configurable), a rationale, and evidence IDs. Rules only by default.
@@ -518,16 +518,16 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** `FakeLLMClient` tests: valid narrowing, invalid output, and an attempt to add a category.
     - _Requirements: 5.11, 5.12_
 
-  - [ ] 8.4 Write the property test for indicator-based classification
+  - [x] 8.4 Write the property test for indicator-based classification
     - **Property 8: Indicator-based classification**
     - **Owner:** A | **Depends on:** 8.2
     - **Files:** `tests/pipeline/classification/test_classifier_property.py`
     - **Done when:** For at least 100 generated segment sets: a single-category indicator set gives `classified` with that category, multiple categories give `ambiguous` with a candidate superset, no indicators give `unclassified`, and every evidence ID refers to an input segment.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.9_
 
-- [ ] 9. Code-Aware RAG ingestion and indexing (Developer A)
+- [x] 9. Code-Aware RAG ingestion and indexing (Developer A)
 
-  - [ ] 9.1 Implement the local directory source provider
+  - [x] 9.1 Implement the local directory source provider
     - **Owner:** A | **Depends on:** 4, 5.1
     - **Files:** `src/buildsage/code_rag/sources/local.py`
     - **Output:** A `LocalDirectorySource` that yields files with relative paths for a repository and SHA label. It is read-only and skips symlinks.
@@ -535,7 +535,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests.
     - _Requirements: 6.1, 6.11_
 
-  - [ ] 9.2 Implement the GitHub archive source provider
+  - [x] 9.2 Implement the GitHub archive source provider
     - **Owner:** A | **Depends on:** 9.1, 6.1 | **Prereqs:** OD-19
     - **Files:** `src/buildsage/code_rag/sources/github_archive.py`
     - **Output:** Downloads the repository archive at the SHA through `GitHubClient` and extracts it into the source cache, with path-traversal rejection, symlink skipping, and size and file-count limits. Never runs anything.
@@ -543,7 +543,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests with generated tar fixtures.
     - _Requirements: 6.1, 6.11, 26.7, 26.9_
 
-  - [ ] 9.3 Implement the file filter
+  - [x] 9.3 Implement the file filter
     - **Owner:** A | **Depends on:** 9.1 | **Prereqs:** OD-8
     - **Files:** `src/buildsage/code_rag/filtering.py`
     - **Output:** Include rules for extensions and names (Java, build, configuration, container, and workflow files). Skips binary files (null-byte check) and files over the size limit, and records skipped files with reasons.
@@ -551,7 +551,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests.
     - _Requirements: 6.10, 12.5_
 
-  - [ ] 9.4 Implement the Java structure extractor
+  - [x] 9.4 Implement the Java structure extractor
     - **Owner:** A | **Depends on:** 9.3 | **Prereqs:** OD-9 (parser dependency approval)
     - **Files:** `src/buildsage/code_rag/structure/java.py`
     - **Output:** Classes, interfaces, enums, methods, constructors, and fields with names, signatures, and line ranges. Test detection by annotation, path, and naming. A typed parse failure triggers the fallback.
@@ -559,7 +559,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Fixture unit tests, including a syntax-error file.
     - _Requirements: 6.2_
 
-  - [ ] 9.5 Implement the structural, configuration, and fallback chunkers
+  - [x] 9.5 Implement the structural, configuration, and fallback chunkers
     - **Owner:** A | **Depends on:** 9.4
     - **Files:** `src/buildsage/code_rag/chunking.py`
     - **Output:** Method and constructor chunks, class-summary chunks, long-method splitting with signature headers, block chunking for POM, Gradle, Dockerfile, YAML, and properties files, and bounded line-window fallback chunks marked `fallback`.
@@ -567,14 +567,14 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests. Property in 9.6.
     - _Requirements: 6.3, 6.4_
 
-  - [ ] 9.6 Write the property test for code chunk round trip
+  - [x] 9.6 Write the property test for code chunk round trip
     - **Property 9: Code chunk round trip**
     - **Owner:** A | **Depends on:** 9.5
     - **Files:** `tests/code_rag/test_chunking_property.py`
     - **Done when:** For at least 100 generated source files (valid and invalid Java, configuration files), line ranges are within bounds, chunk text equals the file lines, and fallback chunks stay within the maximum size.
     - _Requirements: 6.3, 6.4_
 
-  - [ ] 9.7 Implement the code metadata builder and chunk IDs
+  - [x] 9.7 Implement the code metadata builder and chunk IDs
     - **Owner:** A | **Depends on:** 9.5
     - **Files:** `src/buildsage/code_rag/metadata.py`
     - **Output:** Deterministic `chunk_id`, and the repository, SHA, path, language, kind, class, method, signature, lines, `is_test`, embedding model, and index version fields. Embedding text is the header followed by the code.
@@ -582,7 +582,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests.
     - _Requirements: 6.3, 6.5, 6.7_
 
-  - [ ] 9.8 Implement the code embedder adapter
+  - [x] 9.8 Implement the code embedder adapter
     - **Owner:** A | **Depends on:** 4 | **Prereqs:** OD-7
     - **Files:** `src/buildsage/code_rag/embedding.py`
     - **Output:** A Sentence Transformers adapter implementing `Embedder`: CPU device, batch size from settings, lazy model loading, `EmbeddingUnavailableError` on load failure, and `trust_remote_code` off unless explicitly approved.
@@ -590,7 +590,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests with a monkeypatched model. An optional `slow` test with the real model.
     - _Requirements: 6.5, 6.9, 24.5, 27.2, 27.4_
 
-  - [ ] 9.9 Implement the ChromaDB code index
+  - [x] 9.9 Implement the ChromaDB code index
     - **Owner:** A | **Depends on:** 9.7, 9.8 | **Prereqs:** collection strategy (design recommends one collection per repository and SHA)
     - **Files:** `src/buildsage/code_rag/index.py`, `src/buildsage/code_rag/indexer.py`
     - **Output:** A persistent client at the code store path, a cosine-space collection, collection metadata (model, index version, complete flag), staging then completion so there is never a silent partial index, model-mismatch detection that reports a re-index requirement, missing or corrupt detection, and `ensure_index(repo, sha, source)`.
@@ -598,16 +598,16 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Integration tests in a temporary directory with `FakeEmbedder`.
     - _Requirements: 6.5, 6.6, 6.7, 6.8, 6.9, 7.7, 25.5_
 
-  - [ ] 9.10 Write the property test for code index isolation
+  - [x] 9.10 Write the property test for code index isolation
     - **Property 10: Code index isolation**
     - **Owner:** A | **Depends on:** 9.9
     - **Files:** `tests/code_rag/test_index_isolation_property.py`
     - **Done when:** For at least 100 generated pairs of snapshots, results of scoped queries carry only the queried repository and SHA.
     - _Requirements: 6.7_
 
-- [ ] 10. Code-aware retrieval and evaluation (Developer A)
+- [x] 10. Code-aware retrieval and evaluation (Developer A)
 
-  - [ ] 10.1 Implement the semantic code retriever
+  - [x] 10.1 Implement the semantic code retriever
     - **Owner:** A | **Depends on:** 9.9 | **Prereqs:** OD-11 (threshold values)
     - **Files:** `src/buildsage/code_rag/retriever.py`
     - **Output:** A `CodeRetriever.retrieve` that implements the `Retriever` protocol: relevance computed as 1 minus the cosine distance, `τ_rel` and `τ_conf`, top-k, filters (`is_test`, kind, path prefix), status computation, omission of results without a reference, and a deterministic tie-break. Results carry a `CodeRef` with path and line range.
@@ -615,7 +615,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit and integration tests.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.8, 7.9_
 
-  - [ ] 10.2 Implement the exact symbol and path lookup
+  - [x] 10.2 Implement the exact symbol and path lookup
     - **Owner:** A | **Depends on:** 9.9
     - **Files:** `src/buildsage/code_rag/retriever.py`
     - **Output:** Lookup by class, method, or path (optionally with a line) through metadata filters, returning contract results with relevance 1.0 and `match=exact`.
@@ -623,14 +623,14 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests.
     - _Requirements: 12.1, 12.8_
 
-  - [ ] 10.3 Register the code retriever in the shared contract suites
+  - [x] 10.3 Register the code retriever in the shared contract suites
     - **Owner:** A | **Depends on:** 10.1, 10.2, 2.10, 2.11
     - **Files:** `tests/code_rag/conftest.py` (retriever factory registration)
     - **Done when:** P11 and P12 pass for the real `CodeRetriever` with `FakeEmbedder` (integration point I-1).
     - **Tests:** The P11 and P12 suites.
     - _Requirements: 10.10, 7.2, 7.8_
 
-  - [ ] 10.4 Implement the code retrieval evaluation harness
+  - [x] 10.4 Implement the code retrieval evaluation harness
     - **Owner:** A | **Depends on:** 10.1, 5.4 | **Prereqs:** OD-11
     - **Files:** `evaluation/code_rag/run_eval.py`, `evaluation/code_rag/metrics.py`
     - **Output:** A runnable harness (marked `eval`) that indexes `datasets/dev_a`, runs the queries, matches by line overlap, and reports Recall@k, Precision@k, MRR, and the irrelevant-query false-positive rate (the final set comes from OD-11). It writes JSON with the configuration.
@@ -638,7 +638,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests for the metric functions.
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 30.12_
 
-  - [ ] 10.5 Run the code retrieval baseline and model comparison
+  - [x] 10.5 Run the code retrieval baseline and model comparison
     - **Owner:** A | **Depends on:** 10.4 | **Prereqs:** OD-7
     - **Files:** `evaluation/results/code_rag/<timestamp>.json`, `evaluation/code_rag/README.md`
     - **Output:** Baseline results for the candidate models and a proposal for `τ_rel` and `τ_conf` for approval.
@@ -819,9 +819,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
 
 ### Phase 3: Agent Development
 
-- [ ] 14. Log Analysis Agent (Developer A)
+- [x] 14. Log Analysis Agent (Developer A)
 
-  - [ ] 14.1 Implement deterministic preparation and `LogFacts` extraction
+  - [x] 14.1 Implement deterministic preparation and `LogFacts` extraction
     - **Owner:** A | **Depends on:** 4, 5.3
     - **Files:** `src/buildsage/agents/log_analysis/prepare.py`
     - **Output:** Segment selection by rule weight within the context budget. Regex extraction of the exception type and message, failing test, stack frames (file, line, method), missing artifact and version, Docker instruction or stage, and variable or property name. Deterministic `Confirmed_Observation` findings for exact rule matches, with excerpts.
@@ -829,7 +829,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Fixture unit tests per category.
     - _Requirements: 11.3, 11.4, 11.5, 11.6, 11.7, 11.8_
 
-  - [ ] 14.2 Implement the LLM call, guard, and degraded fallback
+  - [x] 14.2 Implement the LLM call, guard, and degraded fallback
     - **Owner:** A | **Depends on:** 14.1, 3.1, 3.2 | **Prereqs:** OD-6
     - **Files:** `src/buildsage/agents/log_analysis/agent.py`, `src/buildsage/agents/log_analysis/prompts/v1.md`
     - **Output:** A structured LLM call through `PromptFramer`. A guard that enforces the citation whitelist, the excerpt requirement for observations, at least one citation per finding, interpretations labeled as hypothesis or possibility, and missing information listed. `degraded` output with deterministic findings when the LLM fails, and `failed` only when even that fails.
@@ -837,16 +837,16 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** `FakeLLMClient` modes. Totality is covered by P17 (18.1).
     - _Requirements: 11.1, 11.2, 11.8, 11.9, 11.10, 11.11, 11.12_
 
-  - [ ] 14.3 Add category behaviour tests for the Log Analysis Agent
+  - [x] 14.3 Add category behaviour tests for the Log Analysis Agent
     - **Owner:** A | **Depends on:** 14.2
     - **Files:** `tests/agents/log_analysis/test_categories.py`
     - **Done when:** For each of the five categories, plus insufficient-information cases, the findings contain the expected facts and statuses, using scripted LLM responses.
     - **Tests:** This task is the test.
     - _Requirements: 11.3, 11.4, 11.5, 11.6, 11.7, 11.10_
 
-- [ ] 15. Code Investigation Agent (Developer A)
+- [x] 15. Code Investigation Agent (Developer A)
 
-  - [ ] 15.1 Implement the Code Retrieval Component
+  - [x] 15.1 Implement the Code Retrieval Component
     - **Owner:** A (pending Q-9) | **Depends on:** 4
     - **Files:** `src/buildsage/agents/code_investigation/retrieval.py`
     - **Output:** Query building from `LogFacts`: symbol and path lookups first, then semantic queries split by `is_test`, then category-specific queries for build, dependency, container, and configuration files. Deduplication by chunk and evidence items for the results. It works against any `Retriever` plus `CodeLookup` (both from 2.3 and 2.4).
@@ -854,7 +854,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests with the stub.
     - _Requirements: 12.1, 12.2, 12.5_
 
-  - [ ] 15.2 Implement the Code Investigation Agent
+  - [x] 15.2 Implement the Code Investigation Agent
     - **Owner:** A | **Depends on:** 15.1, 3.1, 3.2
     - **Files:** `src/buildsage/agents/code_investigation/agent.py`, `src/buildsage/agents/code_investigation/prompts/v1.md`
     - **Output:** Relevant locations, test-to-subject and caller relationships with citations, findings (code facts as observations with excerpts, links as hypotheses or possibilities), mismatches for log locations missing from the index, a "no relevant code" finding, `failed` on retriever or index errors, and a `CodeIndexer.ensure_index` call before retrieval. Read-only.
@@ -862,14 +862,14 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** `FakeLLMClient` combined with `StubCodeRetriever`.
     - _Requirements: 12.3, 12.4, 12.6, 12.7, 12.8, 12.9, 12.10, 12.11_
 
-  - [ ] 15.3 Add behaviour tests for the Code Investigation Agent with stubs
+  - [x] 15.3 Add behaviour tests for the Code Investigation Agent with stubs
     - **Owner:** A | **Depends on:** 15.2, 5.4
     - **Files:** `tests/agents/code_investigation/test_agent_stub.py`
     - **Done when:** These scenarios pass: the reference NullPointerException case, each category, a missing location, empty retrieval, low confidence, and a retriever error. No Knowledge RAG code is involved.
     - **Tests:** This task is the test.
     - _Requirements: 12.8, 12.9, 12.10, 12.12_
 
-  - [ ] 15.4 Add behaviour tests for the Code Investigation Agent with the real Code-Aware RAG
+  - [x] 15.4 Add behaviour tests for the Code Investigation Agent with the real Code-Aware RAG
     - **Owner:** A | **Depends on:** 15.3, 10.3
     - **Files:** `tests/agents/code_investigation/test_agent_real_rag.py`
     - **Done when:** The expected locations for the 5.2 scenarios are found with the real index (`FakeEmbedder` in CI, the real model under the `slow` marker).

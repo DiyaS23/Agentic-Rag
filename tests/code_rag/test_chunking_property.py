@@ -162,6 +162,36 @@ _props_line = st.one_of(
     _word,
 )
 
+_member = st.one_of(
+    _ident.map(lambda n: f"    private int {n};"),
+    _ident.map(
+        lambda n: f"    /** Doc of {n}. */\n    @Test\n    void t_{n}() {{\n        run();\n    }}"
+    ),
+    _ident.map(lambda n: f"    public int m_{n}(int a) {{\n        return a;\n\n    }}"),
+    _ident.map(lambda n: f"    A_{n}() {{ }}"),
+    _ident.map(
+        lambda n: f"    static class In_{n} {{\n        int f;\n        void g() {{ }}\n    }}"
+    ),
+    _ident.map(lambda n: "    void long_" + n + "() {\n" + "        x();\n" * 30 + "    }"),
+    _huge.map(lambda h: f'    String s = "{h}";'),
+    st.just("    void a() {} void b() {}"),
+)
+
+
+@st.composite
+def valid_java(draw: st.DrawFn) -> str:
+    """A syntactically valid Java file, corrupted by one deleted line some of the time."""
+    members = draw(st.lists(_member, max_size=8))
+    header = ["package p;", "", "import java.util.List;", "", "/** Doc. */", "@Service"]
+    lines = [*header, "public class A {", *members, "}"]
+    text = "\n".join(lines) + "\n"
+    if draw(st.booleans()):
+        parts = text.split("\n")
+        parts.pop(draw(st.integers(min_value=0, max_value=len(parts) - 1)))
+        text = "\n".join(parts)
+    return text
+
+
 _eol = st.sampled_from(["\n", "\r\n", "\r"])
 
 
@@ -193,7 +223,10 @@ _names = {
 @st.composite
 def source_files(draw: st.DrawFn) -> tuple[str, str, str]:
     """A ``(path, file_kind, text)`` triple routed to one chunker."""
-    key = draw(st.sampled_from(sorted(_names)))
+    key = draw(st.sampled_from([*sorted(_names), "java_valid", "java_valid"]))
+    if key == "java_valid":
+        path = draw(st.sampled_from(["A.java", "src/test/java/FooTests.java"]))
+        return path, "java", draw(valid_java())
     paths, file_kind, line_strategy = _names[key]
     path = draw(st.sampled_from(paths))
     shape = draw(st.sampled_from(["normal", "normal", "empty", "blank", "huge"]))

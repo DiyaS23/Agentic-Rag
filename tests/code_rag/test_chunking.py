@@ -1,4 +1,4 @@
-"""Unit tests for the fallback and block chunkers (task 9.5, non-Java part)."""
+"""Unit tests for fallback and block chunkers (task 9.5). Java: test_java_chunking.py."""
 
 from __future__ import annotations
 
@@ -88,8 +88,8 @@ def test_empty_and_blank_files_give_no_chunks() -> None:
     assert chunk_text("A.java", "\n\n  \n", "java") == []
 
 
-def test_java_uses_fallback_windows_with_overlap() -> None:
-    text = "".join(f"line {i}\n" for i in range(1, 11))
+def test_java_with_syntax_errors_uses_fallback_windows_with_overlap() -> None:
+    text = "".join(f"line {i}\n" for i in range(1, 11))  # not valid Java
     chunks = chunk_text("src/main/java/A.java", text, "java", default_registry(SMALL))
     assert {c.chunk_kind for c in chunks} == {"fallback"}
     assert bounds(chunks) == [(1, 4), (4, 7), (7, 10)]
@@ -101,7 +101,8 @@ def test_small_java_file_is_single_unnumbered_chunk() -> None:
     chunks = chunk_text("A.java", "class A {}\n", "java")
     assert len(chunks) == 1
     assert chunks[0].part is None
-    assert chunks[0].chunk_kind == "fallback"
+    assert chunks[0].chunk_kind == "class"
+    assert chunks[0].class_name == "A"
     assert chunks[0].file_kind == "java"
     assert not chunks[0].is_test
 
@@ -343,7 +344,7 @@ def test_every_dataset_file_satisfies_invariants(config: ChunkerConfig) -> None:
         check_invariants(chunks, text, config)
         assert chunks, rel
         if kind == "java":
-            assert {c.chunk_kind for c in chunks} == {"fallback"}
+            assert "fallback" not in {c.chunk_kind for c in chunks}
         kinds.add(kind)
         assert all(c.is_test == is_test_path(rel) for c in chunks)
     assert {"java", "build", "container", "config", "workflow"} <= kinds

@@ -681,3 +681,70 @@ def test_log_download_is_not_subject_to_the_json_deadline() -> None:
     assert h.client.download_job_log(REPO, 7) == body
     assert clock.now > 5.0  # far beyond github_timeout_s, and still accepted
     assert len(h.requests) == 1
+
+
+# ---------------------------------------------------------------------- repository archive
+def test_download_repository_archive_follows_redirect_without_leaking_the_token() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.github.com":
+            return httpx.Response(
+                302, headers={"Location": "https://codeload.github.com/octo/demo/legacy.tar.gz/x"}
+            )
+        return respond(200, b"tarball-bytes")
+
+    h = Harness(handler)
+    assert h.client.download_repository_archive(REPO, SHA, max_bytes=1000) == b"tarball-bytes"
+    assert h.requests[0].method == "GET"
+    assert h.requests[0].url.path == f"/repos/octo/demo/tarball/{SHA}"
+    assert h.requests[0].headers["Authorization"] == f"Bearer {TOKEN}"
+    assert h.requests[1].url.host == "codeload.github.com"
+    assert "Authorization" not in h.requests[1].headers
+
+
+def test_download_repository_archive_is_bounded() -> None:
+    h = Harness(lambda r: respond(200, b"x" * 5000))
+    assert len(h.client.download_repository_archive(REPO, SHA, max_bytes=1000)) == 1001
+
+
+def test_download_repository_archive_rejects_bad_input_without_a_request() -> None:
+    h = Harness(lambda r: respond(200, b"x"))
+    for ref in ("", "..", "a/b", "-x", "a b", "x?y=1", "a" * 101):
+        with pytest.raises(ValueError, match="ref"):
+            h.client.download_repository_archive(REPO, ref, max_bytes=10)
+    with pytest.raises(ValueError, match="max_bytes"):
+        h.client.download_repository_archive(REPO, SHA, max_bytes=0)
+    assert h.requests == []
+
+
+def test_download_repository_archive_missing_ref_is_not_found() -> None:
+    h = Harness(_repo_aware(404, 200))
+    with pytest.raises(NotFoundError) as info:
+        h.client.download_repository_archive(REPO, SHA, max_bytes=10)
+    assert info.value.details["reason"] == "unavailable"
+
+
+def test_download_repository_archive_inaccessible_repository() -> None:
+    h = Harness(_repo_aware(404, 404))
+    with pytest.raises(RepositoryNotAccessibleError):
+        h.client.download_repository_archive(REPO, SHA, max_bytes=10)
+
+
+def test_download_repository_archive_expired_storage_link() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.github.com":
+            return httpx.Response(302, headers={"Location": "https://codeload.github.com/x"})
+        return respond(410, b"gone")
+
+    h = Harness(handler)
+    with pytest.raises(NotFoundError, match="archive") as info:
+        h.client.download_repository_archive(REPO, SHA, max_bytes=10)
+    assert info.value.details["reason"] == "expired"
+
+
+def test_download_repository_archive_rate_limit_and_missing_token() -> None:
+    h = Harness(lambda r: respond(403, {"message": "limit"}, **{"X-RateLimit-Remaining": "0"}))
+    with pytest.raises(RateLimitedError):
+        h.client.download_repository_archive(REPO, SHA, max_bytes=10)
+    no_token = Harness(lambda r: respond(200, b"x"), github_token=None)
+    with pytest.raises(GitHubConfigError):
+        no_token.client.download_repository_archive(REPO, SHA, max_bytes=10)

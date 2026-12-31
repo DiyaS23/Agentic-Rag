@@ -38,5 +38,8 @@ jobs:
       - name: Type check (mypy)
         run: uv run mypy
 
+      - name: Type check evaluation harnesses (mypy --strict)
+        run: MYPYPATH=src uv run mypy --strict evaluation/code_rag evaluation/knowledge_rag
+
       - name: Tests (excluding ollama and eval markers)
         run: uv run pytest -m "not ollama and not eval"

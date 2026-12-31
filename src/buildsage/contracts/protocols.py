@@ -103,6 +103,27 @@ class GitHubClient(Protocol):
         """
         ...
 
+    def download_repository_archive(
+        self, repository: RepositoryRef, ref: str, *, max_bytes: int
+    ) -> bytes:
+        """Return the gzip tarball of the repository at ``ref``, unmodified (read-only).
+
+        At most ``max_bytes + 1`` bytes are returned. A result longer than ``max_bytes`` means the
+        archive is over the limit, and the caller must reject it. Nothing is extracted or run.
+        Added in schema version 1.1 (OD-19).
+
+        A ``ref`` that is not a plain ref or SHA, or a ``max_bytes`` that is not positive, raises
+        ``ValueError`` before any request.
+
+        Raises:
+            NotFoundError: The ref or archive does not exist or has expired.
+            RepositoryNotAccessibleError: The repository is missing or not readable.
+            RateLimitedError: The rate limit is exhausted.
+            GitHubTimeoutError: The request timed out.
+            GitHubUpstreamError: GitHub returned a server error.
+        """
+        ...
+
 
 class SourceFileInfo(ContractModel):
     """A file in a source snapshot.

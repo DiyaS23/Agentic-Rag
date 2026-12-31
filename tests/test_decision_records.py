@@ -62,29 +62,51 @@ def test_synchronous_protocol_behaviour_is_documented() -> None:
     assert "event loop" in (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
 
 
-def test_od5_is_ready_for_review_and_not_claimed_as_frozen() -> None:
-    approved = DECISIONS.split("## Approved")[1].split("## Ready for joint review")[0]
-    assert "| OD-5 " not in approved
+def test_od5_is_recorded_as_frozen_after_explicit_approval() -> None:
+    approved = DECISIONS.split("## Approved")[1].split("## Provisional")[0]
+    assert "| OD-5 " in approved
     row = _row("OD-5")
-    assert "ready for joint review" in row.lower()
-    assert "not formally frozen" in row
-    assert "1.0" in row
+    assert "frozen" in row
     assert "explicitly approved" in row
-    lowered = DECISIONS.lower()
-    assert "contracts v1 (schema version 1.0), including" not in lowered
+    assert "1.0" in row
+    assert "G-6" in row
     version = (ROOT / "src" / "buildsage" / "contracts" / "version.py").read_text(encoding="utf-8")
-    assert "frozen at the Phase 1 checkpoint" not in version
-    assert 'SCHEMA_VERSION: Final = "1.0"' in version
+    assert 'SCHEMA_VERSION: Final = "1.' in version  # 1.0 frozen, 1.1 added by OD-19
 
 
-def test_od2_lists_the_phase_1_foundation_only() -> None:
+def test_phase_2_dependency_and_scope_decisions_are_recorded_as_approved() -> None:
+    approved = DECISIONS.split("## Approved")[1].split("## Provisional")[0]
+    for identifier in ("OD-8", "OD-9", "OD-18", "OD-19", "Q-9", "Q-11", "Q-12", "Q-14"):
+        assert f"| {identifier} " in approved, identifier
+    assert "javalang` is rejected" in _row("OD-9")
+    assert "1.0 to 1.1" in _row("OD-19")
+    assert "ensure_index(repo, sha, source)" in _row("Q-14")
+    assert "None of these is approved" not in DECISIONS
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert '"chromadb==1.5.9"' in pyproject
+    assert "knowledge-embeddings" in pyproject
+    assert '"javalang' not in pyproject.lower()
+
+
+def test_od2_records_the_phase_2_dependencies() -> None:
     row = _row("OD-2")
     assert "Phase 1 foundation" in row
-    assert "not** the complete dependency list" in row
-    for later in ("LangGraph", "FastAPI", "Streamlit", "ChromaDB", "Sentence Transformers"):
+    assert "chromadb==1.5.9" in row
+    assert "sentence-transformers==6.3.0" in row
+    assert "knowledge-embeddings" in row
+    assert "approved by both developers" in row
+    for later in ("LangGraph", "FastAPI", "Streamlit"):
         assert later in row
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "Phase 1 foundation only" in pyproject
+
+
+def test_od7_and_knowledge_thresholds_stay_provisional() -> None:
+    provisional = DECISIONS.split("## Provisional")[1].split("## Contract decisions")[0]
+    assert "| OD-7 " in provisional
+    assert "| OD-11 " in provisional
+    assert "0.76" in provisional
+    assert "0.87" in provisional
 
 
 def test_production_and_test_registration_are_recorded_separately() -> None:

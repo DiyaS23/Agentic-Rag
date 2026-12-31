@@ -3,15 +3,13 @@
 from __future__ import annotations
 
 import ast
-import importlib
-import pkgutil
+import subprocess
 import sys
 from pathlib import Path
 
 import httpx
 import pytest
 
-import buildsage
 from buildsage.common.errors import ConfigurationError
 from buildsage.common.llm import OllamaLLMClient
 from buildsage.common.prompting import EvidenceBlock, PromptFramer
@@ -41,12 +39,19 @@ def test_both_rags_default_to_the_provisionally_approved_model_and_stay_configur
 
 
 def test_no_model_is_downloaded_or_initialized() -> None:
-    for info in pkgutil.walk_packages(buildsage.__path__, "buildsage."):
-        importlib.import_module(info.name)
-    load_settings(env_file=None)
-    assert "sentence_transformers" not in sys.modules
-    assert "torch" not in sys.modules
-    assert "chromadb" not in sys.modules
+    # A fresh interpreter, so heavy modules imported by other tests (for example the ChromaDB
+    # integration tests) cannot make this check fail.
+    code = (
+        "import importlib, pkgutil, sys, buildsage\n"
+        "from buildsage.common.settings import load_settings\n"
+        "for info in pkgutil.walk_packages(buildsage.__path__, 'buildsage.'):\n"
+        "    importlib.import_module(info.name)\n"
+        "load_settings(env_file=None)\n"
+        "bad = [m for m in ('sentence_transformers', 'torch', 'chromadb') if m in sys.modules]\n"
+        "print(','.join(bad))\n"
+    )
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)  # noqa: S603
+    assert out.stdout.strip() == ""
 
 
 def test_the_two_rag_stores_are_separate_directories(tmp_path: Path) -> None:

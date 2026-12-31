@@ -1,13 +1,9 @@
 """Chunking stage of the Code-Aware RAG pipeline (requirements 6.3 and 6.4).
 
-Status of task 9.5: partial. This module has the fallback line-window chunker and the block
-chunkers for build, configuration, container and workflow files. The *structural* Java chunker
-(method, constructor and class-summary chunks, long-method splitting with signature headers)
-is pending: it needs the Java structure extractor of task 9.4, which is blocked on OD-9
-(parser dependency approval). Until then every ``.java`` file is dispatched to the fallback
-chunker. The structural chunker plugs in through ``ChunkerRegistry.register(chunker,
-file_kind="java")`` without changing callers. A structural chunker that cannot parse a file
-raises ``StructureParseError``; the registry then uses the fallback chunker for that file.
+Task 9.5: this module has the fallback line-window chunker, the block chunkers for build,
+configuration, container and workflow files, and the structural Java chunker (``JavaChunker``,
+registered for ``file_kind="java"``). A structural chunker that cannot parse a file raises
+``StructureParseError``; the registry then uses the fallback chunker for that file.
 
 Line model (applies to every chunker):
     * Bytes are decoded as UTF-8 with replacement (``decode_text``).
@@ -43,8 +39,9 @@ a ``/``), or the base name ends with ``Test.java`` or ``Tests.java``. It is set 
 such a file, whatever the file kind.
 
 ``chunk_kind`` values produced here: ``build`` (POM, Gradle), ``container`` (Dockerfile),
-``config`` (YAML, properties, workflows) and ``fallback``. The values ``class``, ``method`` and
-``test`` are for the structural chunker. ``chunk_id`` and the embedding text belong to task 9.7.
+``config`` (YAML, properties, workflows), ``fallback``, and for Java ``method`` (method or
+constructor), ``test`` (test method), ``class`` and ``header`` (see ``JavaChunker``).
+``chunk_id`` and the embedding text belong to task 9.7.
 
 Scanners are line based and tolerant. They never fail on malformed input; at worst a block is
 larger than expected and gets split by line windows.
@@ -55,13 +52,17 @@ from __future__ import annotations
 import re
 from bisect import bisect_right
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fnmatch import fnmatchcase
-from typing import Literal, Protocol
+from itertools import pairwise
+from typing import TYPE_CHECKING, Literal, Protocol
 
 from buildsage.code_rag.filtering import IncludedFile
 
-ChunkKind = Literal["class", "method", "test", "config", "build", "container", "fallback"]
+if TYPE_CHECKING:
+    from buildsage.code_rag.structure.java import JavaElement
+
+ChunkKind = Literal["class", "method", "test", "header", "config", "build", "container", "fallback"]
 
 _LINE_RE = re.compile(r"[^\r\n]*(?:\r\n|\n|\r)|[^\r\n]+")
 
@@ -524,6 +525,119 @@ class PropertiesChunker(_BlockChunker):
         return _ranges_from_starts(len(lines), starts)
 
 
+# --- Structural Java chunker ------------------------------------------------------------------
+
+
+class JavaChunker:
+    """Structural chunks for Java files, from ``extract_java_structure``.
+
+    The file is partitioned into disjoint line ranges, so ``text`` always equals the file lines
+    of the range and every non-blank line is covered:
+
+    * One chunk per method and constructor (``chunk_kind="method"``, or ``"test"`` for a test
+      method). The range starts at the Javadoc, if any, else at the first annotation or modifier
+      line, and ends at the closing brace. ``class_name`` is the qualified enclosing type
+      (``Outer.Inner``), ``method_name`` the member name, ``signature`` its signature.
+    * The remaining lines are class-summary chunks (``chunk_kind="class"``): from a type's
+      header (with its Javadoc and annotations) up to the next member or nested type. That holds
+      the declaration and the fields written before the first method. The chunk has the type's
+      ``class_name`` and ``signature``. Later lines (fields after methods, closing braces) form
+      further ``class`` chunks of the innermost enclosing type, without ``signature``.
+    * Lines outside any type (package, imports) are ``header`` chunks.
+    * A range over the size limits is split into line windows with ``part`` numbers. Every part
+      keeps ``class_name``, ``method_name`` and ``signature``, so the signature header is in the
+      embedding text of each part (task 9.7) while ``text`` stays an exact slice of the file.
+    * Members that share a line with another member are merged into the first one's chunk.
+
+    ``is_test`` is set for test paths, test classes and test methods. Syntax errors raise
+    ``JavaStructureError`` (a ``StructureParseError``), so the registry falls back to windows.
+    """
+
+    def __init__(self, config: ChunkerConfig | None = None) -> None:
+        self._config = config if config is not None else ChunkerConfig()
+
+    def chunk(self, path: str, text: str, file_kind: str) -> list[CodeChunk]:
+        from buildsage.code_rag.structure.java import extract_java_structure
+
+        lines = split_lines(text)
+        if not lines:
+            return []
+        structure = extract_java_structure(text, path)
+        count = len(lines)
+
+        def begin(element: JavaElement) -> int:
+            first = element.doc_start_line or element.start_line
+            return min(first, element.start_line) - 1
+
+        types = [e for e in structure.elements if e.kind not in ("method", "constructor", "field")]
+        members = sorted(
+            (e for e in structure.elements if e.kind in ("method", "constructor")),
+            key=lambda e: (begin(e), e.end_line),
+        )
+        merged: list[tuple[int, int, JavaElement]] = []
+        for member in members:
+            start, end = begin(member), min(member.end_line, count) - 1
+            if merged and start <= merged[-1][1]:
+                first = merged[-1]
+                merged[-1] = (first[0], max(first[1], end), first[2])
+            elif start <= end:
+                merged.append((start, end, member))
+        by_range = {(start, end): member for start, end, member in merged}
+        type_starts = {begin(t) for t in types}
+
+        def enclosing(index: int) -> JavaElement | None:
+            line = index + 1
+            best: JavaElement | None = None
+            for t in types:
+                inside = begin(t) + 1 <= line <= t.end_line
+                if inside and (best is None or begin(t) >= begin(best)):
+                    best = t
+            return best
+
+        pieces: list[CodeChunk] = []
+        for start, end in _fill(count, [(s, e) for s, e, _ in merged]):
+            owner_member = by_range.get((start, end))
+            if owner_member is not None:
+                kind: ChunkKind = "test" if owner_member.is_test else "method"
+                parts = _emit(path, lines, [(start, end)], kind, file_kind, self._config)
+                pieces.extend(
+                    replace(
+                        c,
+                        class_name=owner_member.parent,
+                        method_name=owner_member.name,
+                        signature=owner_member.signature,
+                        is_test=c.is_test or owner_member.is_test,
+                    )
+                    for c in parts
+                )
+                continue
+            cuts = [start, *sorted(t for t in type_starts if start < t <= end), end + 1]
+            for lo, hi in pairwise(cuts):
+                owner = enclosing(lo)
+                parts = _emit(
+                    path,
+                    lines,
+                    [(lo, hi - 1)],
+                    "class" if owner else "header",
+                    file_kind,
+                    self._config,
+                )
+                if owner is None:
+                    pieces.extend(parts)
+                    continue
+                is_summary = begin(owner) == lo
+                pieces.extend(
+                    replace(
+                        c,
+                        class_name=owner.qualified_name,
+                        signature=owner.signature if is_summary else None,
+                        is_test=c.is_test or owner.is_test,
+                    )
+                    for c in parts
+                )
+        return pieces
+
+
 # --- Registry ---------------------------------------------------------------------------------
 
 
@@ -586,13 +700,14 @@ _DEFAULT_NAME_RULES: tuple[tuple[tuple[str, ...], Callable[[ChunkerConfig], Chun
 
 
 def default_registry(config: ChunkerConfig | None = None) -> ChunkerRegistry:
-    """Registry with the block chunkers and the fallback chunker.
+    """Registry with the structural Java chunker, the block chunkers and the fallback chunker.
 
-    ``.java`` files (file kind ``java``) and files with no matching rule, such as
-    ``.dockerignore``, use the fallback chunker until the structural chunker is registered.
+    ``.java`` files (file kind ``java``) use ``JavaChunker``. Files with no matching rule, such
+    as ``.dockerignore``, and Java files with syntax errors use the fallback chunker.
     """
     cfg = config if config is not None else ChunkerConfig()
     registry = ChunkerRegistry(FallbackChunker(cfg))
+    registry.register(JavaChunker(cfg), file_kind="java")
     for patterns, factory in _DEFAULT_NAME_RULES:
         chunker = factory(cfg)
         for pattern in patterns:

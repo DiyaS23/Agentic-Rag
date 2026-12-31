@@ -1,8 +1,9 @@
-# BuildSage decision record (Phase 1)
+# BuildSage decision record
 
-This file records the decisions that Phase 1 depends on, who approved them and what is still
+This file records the decisions the project depends on, who approved them and what is still
 provisional. The approved SRS, design and steering documents are unchanged, except for the Q-16
-terminology edit in `.kiro/steering/05-ai-rag-agent-principles.md`.
+terminology edit in `.kiro/steering/05-ai-rag-agent-principles.md`. Phase 2 entries (OD-5 freeze,
+the dependency decisions and the approvals below) were added during Phase 2.
 
 Status values: **Approved** (final for the MVP), **Provisional** (approved for now, to be confirmed
 by evaluation), **Pending** (not decided).
@@ -12,7 +13,7 @@ by evaluation), **Pending** (not decided).
 | ID | Decision |
 |---|---|
 | OD-1 | Python 3.12, pinned to 3.12.10 (`.python-version`, `requires-python = ">=3.12,<3.13"`) |
-| OD-2 | `uv` with a lockfile. The dependency list approved here is the **Phase 1 foundation** only. Runtime: `pydantic`, `pydantic-settings`, `httpx`. Dev: `pytest`, `hypothesis`, `ruff`, `mypy`. Versions are pinned in `pyproject.toml` and `uv.lock`. It is **not** the complete dependency list of the final application: the other technologies of the approved stack (LangGraph, FastAPI, Streamlit, ChromaDB, Sentence Transformers, and any YAML or code-parser library) are added in the phase that needs them, each with a pinned version and the approval of both developers. Nothing of that kind is installed now. |
+| OD-2 | `uv` with a lockfile. Phase 1 foundation: runtime `pydantic`, `pydantic-settings`, `httpx`. Dev: `pytest`, `hypothesis`, `ruff`, `mypy`. **Phase 2, approved by both developers:** `chromadb==1.5.9` as a runtime dependency, and `sentence-transformers==6.3.0` as the optional extra `knowledge-embeddings`. The extra keeps that name and is shared by both RAGs (Code RAG reuses it). PyTorch stays on the default PyPI index for now. A CPU-only index for Linux is a later, separate change. The tree-sitter packages of OD-9 are also approved, with versions pinned by task 9.4. Versions are pinned in `pyproject.toml` and `uv.lock`. Still not installed: LangGraph, FastAPI and Streamlit. Each is added in the phase that needs it, with a pinned version and the approval of both developers. |
 | OD-3 | Ruff for lint and format. mypy strict for `contracts` and `common`. |
 | OD-4 | The directory layout and ownership map of `design.md` and `tasks.md` |
 | OD-6 | `qwen2.5:3b` default, `qwen2.5:1.5b` low-RAM fallback, both configurable |
@@ -24,21 +25,29 @@ by evaluation), **Pending** (not decided).
 | Q-3 | Fix agent runs after synthesis. `root_causes` is optional in `FixRecommendationInput`. |
 | Q-10 | Per-job report sections plus a run summary |
 | Q-16 | Three `EpistemicStatus` values. `unsupported_conclusion` is a separate `ValidationOutcome`. |
-
-## Ready for joint review
-
-| ID | Status |
-|---|---|
-| OD-5 | **Contracts v1 is implemented and ready for joint review. It is not formally frozen.** The schema version stays 1.0. The contracts are frozen only after Developer A and Developer B have each reviewed the actual files in `src/buildsage/contracts/` and explicitly approved them. The contract decisions below describe what the files currently contain. |
+| OD-8 | Code RAG language scope: Java structure parsing, plus fallback line-window chunks for build, configuration, container and workflow files (task 9.3). Approved retroactively by both developers. |
+| OD-9 | Java structure extraction with `tree-sitter` and `tree-sitter-java` (both MIT, prebuilt wheels). `javalang` is rejected. The parser code stays in `code_rag/`. Approved by both developers. |
+| OD-12 | The default limits in `common/settings.py`, as used by task 6.6, are approved retroactively. Their values stay provisional (see below). |
+| OD-18 | A failure outside the five categories is reported as unsupported (task 8.2). Approved retroactively by both developers. |
+| OD-19 | Investigated source code is fetched read-only through a REST tarball download (`GET /repos/{owner}/{repo}/tarball/{ref}`) with `httpx`, extracted with checks for traversal, symlinks, size and file count. It adds a `GitHubClient` operation, a contract change under G-6: `SCHEMA_VERSION` goes from 1.0 to 1.1. Task 9.2 implements it. Approved by both developers. |
+| Q-8 | Knowledge documents use JSON front matter between `---` lines, parsed with the standard library (`knowledge_base/FORMAT.md`). Approved by both developers. |
+| Q-9 | Developer A owns the Code Retrieval Component (task 15.1, already merged). Approved retroactively. |
+| Q-11 | github.com repositories reachable with the configured token. Approved retroactively (task 6.1). |
+| Q-12 | The log collector (task 6.6) writes the raw bytes unmodified to a caller-provided `LogSink` and returns a handle with SHA-256, size and truncation facts. It does not decide where logs live, and no persistence of raw logs exists yet. The storage choice belongs to the persistence work (OD-14). Approved retroactively. |
+| Q-14 | The code index is built on demand when an investigation needs it and cached per (repository, commit SHA). One ChromaDB collection per repository and SHA, through `ensure_index(repo, sha, source)`. Approved by both developers. |
+| Shared changes | The test-isolation fix for `tests/common/test_review_corrections.py` and adding `evaluation/` to the CI mypy run (done by later tasks). Approved by both developers. |
+| Task 9.8 design | A shared `Embedder` adapter in `src/buildsage/common/embedding.py`, used by Code RAG through `code_rag/embedding.py`. Developer B's `knowledge_rag/embedding.py` is unchanged, and B may switch to the common adapter later. Approved by both developers. |
+| OD-5 | **Contracts v1 is frozen (schema version 1.0).** Both developers reviewed the files in `src/buildsage/contracts/` and explicitly approved them, as confirmed by the project owner when Phase 2 started (checkpoint 4). Any change now follows the contract change process (G-6): a dedicated PR touching only `contracts/`, approval from both developers, and a `SCHEMA_VERSION` bump for breaking changes. |
 
 ## Provisional
 
 | ID | Decision | Pending |
 |---|---|---|
 | OD-7 | `BAAI/bge-small-en-v1.5` (Sentence Transformers model id) for **both** RAG systems. Each RAG has its own setting (`CODE_EMBEDDING_MODEL`, `KNOWLEDGE_EMBEDDING_MODEL`) and its own index directory. Phase 1 stores only the name: nothing downloads or loads the model. | Retrieval evaluation (tasks 10.5 and 13.5). This is **not** an evaluation result. |
+| OD-11 | Knowledge thresholds `KNOWLEDGE_TAU_REL=0.76` and `KNOWLEDGE_TAU_CONF=0.87` for bge-small, approved as **provisional** by both developers. The Code RAG values stay pending until task 10.5. Neither is applied as a default while unset. | Evaluation (13.5 and 10.5) |
 | OD-12, Q-15 | Default size limits and timeouts in `common/settings.py` (log bytes, file bytes, segments per job, jobs per investigation, step budget, GitHub, LLM, health-check and node timeouts, retries, backoff, prompt budget). All are configurable through environment variables and documented in `.env.example`. No other module defines one. | Measurement after the first end-to-end run |
 
-## Contract decisions (Phase 1 review, part of OD-5, pending the joint review above)
+## Contract decisions (Phase 1 review, part of OD-5, approved with contracts v1)
 
 | Topic | Decision |
 |---|---|
@@ -56,19 +65,32 @@ by evaluation), **Pending** (not decided).
 | Retriever registration, tests | `tests/code_rag/contract_registration.py` (A) and `tests/knowledge_rag/contract_registration.py` (B) are **test-only**. They feed the shared contract suites through `tests/contracts/retriever_registry.py`, which discovers them. The application never imports them, and production code never imports `tests`. Test and production registration are separate. |
 | CODEOWNERS | Placeholders `@DEV_A_GITHUB_HANDLE` and `@DEV_B_GITHUB_HANDLE` until real handles are known. Ownership rules cannot be relied on before they are replaced. |
 
-## Phase 2, Developer B (Knowledge RAG): proposals that need joint approval
+## Phase 2, Developer B (Knowledge RAG): approved by Developer A's review
 
-| Topic | Proposal | Status |
+| Topic | Decision | Status |
 |---|---|---|
-| Dependencies (OD-2) | `chromadb==1.5.9` as a runtime dependency. `sentence-transformers==6.3.0` as the optional extra `knowledge-embeddings` (CPU, loaded lazily), so CI and offline tests stay light. Both are in the approved stack. `pyproject.toml` and `uv.lock` are shared files. | **Needs Developer A's review** |
-| Document format (Q-8) | JSON front matter between `---` lines, parsed with the standard library, so no YAML library is needed. See `knowledge_base/FORMAT.md`. | **Needs approval** (task 11.1) |
-| Embedding model (OD-7) | Still **provisional**. A first evaluation on the synthetic dataset gives bge-small recall@5 0.969 and all-MiniLM-L6-v2 0.984 at their own best thresholds, with bge-small ahead on precision (0.786 against 0.610) and on the width of the usable threshold range. The dataset is small and synthetic, so this is not a final choice. | Provisional, evaluation in `evaluation/knowledge_rag/README.md` |
-| Thresholds (OD-11) | Proposed `KNOWLEDGE_TAU_REL=0.76` and `KNOWLEDGE_TAU_CONF=0.87` for bge-small. Not applied. Unset means the production retriever refuses to start. | **Needs approval** |
-| Collection strategy | One ChromaDB collection (`buildsage_knowledge`) with a `doc_type` filter, as the design recommends. | Proposed |
-| Deprecated documents | Excluded by default through a retriever option, because the shared `KnowledgeFilters` has no `deprecated` field. | Proposed |
-| `doc_type` and categories | Front matter `guide`, `failure_pattern` and `incident` map to the contract's `doc` and `incident`. A document with several categories reports one category per result (the one matching the filter, else its first). | See the integration issues in the Phase 2 report |
+| Dependencies (OD-2) | See OD-2 in the approved table. | Approved by both developers |
+| Document format (Q-8) | JSON front matter, see the approved table. | Approved |
+| Embedding model (OD-7) | Stays **provisional**. A first evaluation on the synthetic dataset gives bge-small recall@5 0.969 and all-MiniLM-L6-v2 0.984 at their own best thresholds, with bge-small ahead on precision (0.786 against 0.610) and on the width of the usable threshold range. The dataset is small and synthetic, so this is not a final choice. | Provisional, evaluation in `evaluation/knowledge_rag/README.md` |
+| Thresholds (OD-11) | `0.76` and `0.87`, **provisional**, see the provisional table. | Provisional |
+| Collection strategy | One ChromaDB collection (`buildsage_knowledge`) with a `doc_type` filter. | Approved |
+| Deprecated documents | Excluded by default through a retriever option, because the shared `KnowledgeFilters` has no `deprecated` field. | Approved |
+| `doc_type` and categories | Front matter `guide`, `failure_pattern` and `incident` map to the contract's `doc` and `incident`. A document with several categories reports one category per result (the one matching the filter, else its first). | Approved |
+
+## Phase 2 dependency decisions
+
+| ID | Decision | Status |
+|---|---|---|
+| OD-2 (ChromaDB, Sentence Transformers) | Approved, see the approved table. Embedded `PersistentClient`, no server. CPU only, no GPU. | Approved |
+| OD-7 | `BAAI/bge-small-en-v1.5` (MIT, about 33M parameters, 384 dimensions) for both RAGs, compared with `sentence-transformers/all-MiniLM-L6-v2` (Apache-2.0) in 10.5 and 13.5. No model that needs `trust_remote_code`. Development uses `FakeEmbedder`. | Provisional |
+| OD-9, OD-19, OD-8, Q-14 | Approved, see the approved table. | Approved |
+
+## Contract change proposals (Pending, raised during Phase 2)
+
+| Proposal | Problem | Proposed change | Approval needed |
+|---|---|---|---|
+| Tail of oversized logs | `GitHubClient.download_job_log` returns the raw bytes and the client stops after `max_log_bytes + 1`. For a log larger than the limit, the job and log collector (task 6.6) keeps a head window and a "tail" window of that prefix, not of the real log. Failure lines at the end of a very large log are therefore lost. The truncation is recorded honestly (`truncated`, `kept_ranges`). | Add a read-only operation that returns the head and the tail of a job log plus its total size (streamed, keeping only the two windows), or a ranged download. This adds a method to the shared `GitHubClient` protocol and `FakeGitHubClient`. | Both developers (G-6 contract change, `SCHEMA_VERSION` minor bump) |
 
 ## Still pending
 
-OD-8 to OD-10, OD-14, OD-15, OD-18 to OD-20, Q-1, Q-4 to Q-9 and Q-11 to Q-14 stay open. The
-repository archive download of `GitHubClient` waits for OD-19.
+OD-10, OD-14, OD-15, OD-20, Q-1, Q-4 to Q-7, Q-13 and the Code RAG values of OD-11 stay open.

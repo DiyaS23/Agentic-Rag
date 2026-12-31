@@ -1,8 +1,15 @@
 """Code retrieval evaluation harness (FR-21, task 10.4).
 
-The harness RUNS an evaluation with an injected retriever. It never builds an index and never
-imports an embedding model or a vector store. Those parts are blocked on task 10.1 (the real
-``CodeRetriever``) and OD-2 (vector store and embedding model approval).
+Command line (offline, no Knowledge RAG code)::
+
+    python -m evaluation.code_rag.run_eval                      # FakeEmbedder, plumbing check
+    python -m evaluation.code_rag.run_eval --embedder real --model BAAI/bge-small-en-v1.5 \
+        --k 5 --tau-rel none 0.3 0.4 0.5 --tau-conf 0.6          # real model, threshold sweep
+
+The command indexes ``datasets/dev_a`` (base app plus every scenario variant the queries use) with
+the real ``CodeIndexer`` and runs the real ``CodeRetriever``. The JSON report records the
+configuration, SHA-256 of the query file and of the indexed source trees, the git commit and
+timestamps. The harness functions below also accept any injected retriever.
 
 Flow
     ``load_queries`` -> ``run_evaluation`` (one retrieval per query, scored by
@@ -16,12 +23,10 @@ Injection
     the matching source. Retrievers are created lazily, once per scenario ID, and cached for the
     run.
 
-How task 10.5 plugs in the real retriever
-    Write a factory that, for each scenario ID, applies the scenario patch to a copy of
-    ``datasets/dev_a/java_app``, calls ``CodeIndexer.ensure_index`` and returns the real
-    ``CodeRetriever`` over that index. Then call :func:`main` with ``retriever_factory=factory`` (or
-    call :func:`run_evaluation` and :func:`write_report` directly). Until then the command line
-    refuses to run (see :func:`main`).
+Real retriever (task 10.5)
+    ``dataset_index.build_dataset_indexes`` applies each scenario patch to a copy of
+    ``datasets/dev_a/java_app``, indexes it with ``CodeIndexer.ensure_index`` and the CLI evaluates
+    the real ``CodeRetriever``. Use ``--model`` and ``--tau-rel`` (one or several values) for 10.5.
 
 Errored queries (documented aggregate rule)
     A query errors when the retriever answers with status ``error`` or when the factory or the
@@ -52,24 +57,37 @@ are only written when the caller supplies them.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import math
 import os
+import re
+import subprocess
 import sys
 import tempfile
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
 from pydantic import ValidationError
 
+from buildsage.code_rag.chunking import ChunkerConfig
 from buildsage.common.errors import BuildSageError
+from buildsage.common.settings import load_settings
 from buildsage.contracts.enums import RetrievalStatus
 from buildsage.contracts.retrieval import CodeFilters, RetrievalQuery, Retriever
 
+from .dataset_index import (
+    EMBEDDER_KINDS,
+    DatasetIndexes,
+    build_dataset_indexes,
+    build_embedder,
+    chunking_config,
+)
 from .metrics import (
     DEFAULT_METRICS,
     EvalQuery,
@@ -86,6 +104,8 @@ SCHEMA_VERSION: Final = "1"
 DEFAULT_QUERIES_PATH: Final = (
     Path(__file__).resolve().parents[2] / "datasets" / "dev_a" / "retrieval" / "queries.jsonl"
 )
+REPO_ROOT: Final = Path(__file__).resolve().parents[2]
+DEFAULT_RESULTS_DIR: Final = Path("evaluation") / "results" / "code_rag"
 REQUIRED_CONFIG_KEYS: Final = ("embedding_model", "chunking")
 """Keys the caller must pass. ``k``, ``tau_rel`` and ``tau_conf`` come from the arguments."""
 MAX_QUERY_TEXT: Final = 8000
@@ -93,12 +113,8 @@ MAX_QUERY_TEXT: Final = 8000
 MAX_MESSAGE: Final = 120
 """Longest error message written to a report or an error text."""
 FLOAT_DIGITS: Final = 9
-BLOCKED_MESSAGE: Final = (
-    "The real index-backed code retriever is not available yet (blocked on OD-2 and task 10.1). "
-    "Inject a retriever factory programmatically: main(argv, retriever_factory=...)."
-)
 EXIT_DATA_ERROR: Final = 2
-EXIT_BLOCKED: Final = 3
+EXIT_BACKEND: Final = 4
 
 RetrieverFactory = Callable[[str | None], Retriever]
 """Maps a ``scenario_id`` (``None`` for the base app) to a retriever over the matching source."""
@@ -198,6 +214,18 @@ def load_queries(path: str | Path) -> tuple[EvalQuery, ...]:
         msg = "queries file contains no queries"
         raise EvaluationDataError(msg)
     return tuple(queries)
+
+
+def report_path(path: str | Path) -> str:
+    """Path as recorded in reports: relative to the repository root, else only the file name.
+
+    Absolute machine paths never reach a report.
+    """
+    resolved = Path(path).resolve()
+    try:
+        return resolved.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return resolved.name
 
 
 def file_sha256(path: str | Path) -> str:
@@ -499,7 +527,7 @@ def run_evaluation(
         config=full_config,
         evaluation=evaluation,
         outcomes=outcomes,
-        dataset_path=None if dataset_path is None else str(dataset_path),
+        dataset_path=None if dataset_path is None else report_path(dataset_path),
         dataset_sha256=None if dataset_path is None else file_sha256(dataset_path),
         embedding_models=tuple(sorted(runner.embedding_models)),
         index_versions=tuple(sorted(runner.index_versions)),
@@ -543,18 +571,46 @@ def _tau(value: str) -> float | None:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m evaluation.code_rag.run_eval",
-        description="Run the code retrieval evaluation (FR-21). Thresholds have no defaults.",
+        description=(
+            "Index datasets/dev_a with the real Code RAG index and evaluate the real "
+            "CodeRetriever (FR-21). Offline. k and the thresholds default to the Settings values "
+            "(CODE_TOP_K, CODE_TAU_REL, CODE_TAU_CONF); nothing is hardcoded (OD-11)."
+        ),
     )
     parser.add_argument("--queries", type=Path, default=DEFAULT_QUERIES_PATH)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--k", type=int, required=True)
-    parser.add_argument("--tau-rel", type=_tau, required=True, help="number in [0, 1] or 'none'")
-    parser.add_argument("--tau-conf", type=_tau, required=True, help="number in [0, 1] or 'none'")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help=f"report path (default {DEFAULT_RESULTS_DIR}/<timestamp>-<model>.json)",
+    )
+    parser.add_argument("--k", type=int, default=None, help="top-k and metric cutoff")
+    parser.add_argument(
+        "--tau-rel",
+        type=_tau,
+        nargs="+",
+        default=argparse.SUPPRESS,
+        metavar="TAU",
+        help="one or more numbers in [0, 1] or 'none'. Several values run a sweep",
+    )
+    parser.add_argument(
+        "--tau-conf", type=_tau, default=argparse.SUPPRESS, help="number in [0, 1] or 'none'"
+    )
+    parser.add_argument("--embedder", choices=EMBEDDER_KINDS, default="fake")
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="Sentence Transformers model for --embedder real (default: Settings code model)",
+    )
+    parser.add_argument("--index-dir", type=Path, default=None, help="default: a temporary folder")
+    parser.add_argument("--max-chunk-lines", type=int, default=None)
+    parser.add_argument("--max-chunk-chars", type=int, default=None)
+    parser.add_argument("--window-overlap-lines", type=int, default=None)
     parser.add_argument(
         "--config",
         type=Path,
-        required=True,
-        help="JSON file with embedding_model and chunking (and optionally index_version)",
+        default=None,
+        help="only with an injected retriever factory: JSON with embedding_model and chunking",
     )
     return parser
 
@@ -571,38 +627,194 @@ def _load_config(path: Path) -> dict[str, Any]:
     return data
 
 
+def git_commit(repo_root: Path = REPO_ROOT) -> str | None:
+    """HEAD commit of the repository, or ``None`` without git or outside a repository."""
+    try:
+        done = subprocess.run(
+            ["git", "rev-parse", "HEAD"],  # noqa: S607
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    text = done.stdout.strip()
+    return text if done.returncode == 0 and re.fullmatch(r"[0-9a-f]{40,64}", text) else None
+
+
+def _now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def tau_label(tau: float | None) -> str:
+    """Text form of a threshold for file names and messages."""
+    return "none" if tau is None else f"{tau:g}"
+
+
+def _safe_name(text: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", text).strip("_") or "model"
+
+
+def default_output_path(model: str, started: datetime) -> Path:
+    """``evaluation/results/code_rag/<timestamp>-<model>.json``."""
+    return DEFAULT_RESULTS_DIR / f"{started.strftime('%Y%m%dT%H%M%SZ')}-{_safe_name(model)}.json"
+
+
+def write_runs(
+    runs: Sequence[tuple[float | None, HarnessReport]], output: Path, metadata: Mapping[str, Any]
+) -> list[Path]:
+    """Write one report, or for a sweep one report per threshold plus a summary at ``output``.
+
+    Returns the report paths, one per run in order (the sweep summary is not included).
+    """
+    if len(runs) == 1:
+        write_report(runs[0][1], output)
+        return [output]
+    written: list[Path] = []
+    entries: list[dict[str, Any]] = []
+    for tau, report in runs:
+        path = output.with_name(f"{output.stem}-tau{tau_label(tau)}{output.suffix}")
+        write_report(report, path)
+        written.append(path)
+        data = report.to_json_dict()
+        entries.append(
+            {
+                "tau_rel": tau,
+                "report_file": path.name,
+                "counts": data["counts"],
+                "overall": data["aggregates"]["overall"],
+                "by_kind": data["aggregates"]["by_kind"],
+            }
+        )
+    first = runs[0][1].to_json_dict()
+    summary = {
+        "config": {k: v for k, v in first["config"].items() if k != "tau_rel"},
+        "run_metadata": dict(metadata),
+        "sweep": entries,
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(EvalReport.dump(summary) + "\n", encoding="utf-8")
+    return written
+
+
+def _chunker_from(args: argparse.Namespace) -> ChunkerConfig:
+    values = {
+        "max_chunk_lines": args.max_chunk_lines,
+        "max_chunk_chars": args.max_chunk_chars,
+        "window_overlap_lines": args.window_overlap_lines,
+    }
+    return ChunkerConfig(**{name: v for name, v in values.items() if v is not None})
+
+
 def main(
     argv: Sequence[str] | None = None, *, retriever_factory: RetrieverFactory | None = None
 ) -> int:
     """Command line entry point. Returns the process exit code.
 
-    Without an injected ``retriever_factory`` it exits with code 3 and :data:`BLOCKED_MESSAGE`,
-    because the real index-backed retriever depends on OD-2 and task 10.1. Invalid data or
-    configuration gives code 2. Argument errors exit through ``argparse`` (code 2).
+    Without ``retriever_factory`` it builds the real Code RAG index of ``datasets/dev_a`` (base app
+    and every scenario variant used by the queries) and evaluates ``CodeRetriever``. A factory can
+    be injected instead (tests, other retrievers). It then needs ``--config``.
+
+    Exit codes: 0 success, 2 invalid data or options, 4 the embedder or index failed (for example
+    ``EmbeddingUnavailableError`` when the embeddings extra is missing).
     """
     args = _parser().parse_args(argv)
-    if retriever_factory is None:
-        print(f"error: {BLOCKED_MESSAGE}", file=sys.stderr)  # noqa: T201
-        return EXIT_BLOCKED
+    started = datetime.now(UTC)
     try:
-        config = _load_config(args.config)
+        settings = load_settings(env_file=None)
+        k: int = args.k if args.k is not None else settings.code_top_k
+        tau_rels: list[float | None] = getattr(args, "tau_rel", [settings.code_tau_rel])
+        tau_conf: float | None = getattr(args, "tau_conf", settings.code_tau_conf)
         queries = load_queries(args.queries)
-        report = run_evaluation(
-            queries,
-            retriever_factory,
-            k=args.k,
-            tau_rel=args.tau_rel,
-            tau_conf=args.tau_conf,
-            config=config,
-            dataset_path=args.queries,
-        )
+        metadata: dict[str, Any] = {
+            "started_at": _now(),
+            "git_commit": git_commit(),
+            "dataset": {"queries_sha256": file_sha256(args.queries)},
+        }
+        with tempfile.TemporaryDirectory(prefix="code-rag-eval-") as tmp:
+            work = Path(tmp)
+            indexes: DatasetIndexes | None = None
+            if retriever_factory is not None:
+                if args.config is None:
+                    msg = "--config is required with an injected retriever factory"
+                    raise EvaluationDataError(msg)
+                config = _load_config(args.config)
+                model_label = str(config.get("embedding_model", "injected"))
+                injected = retriever_factory
+
+                def factory_for(tau: float | None) -> RetrieverFactory:
+                    return injected
+
+            else:
+                chunker = _chunker_from(args)
+                embedder = build_embedder(
+                    args.embedder,
+                    args.model or settings.code_embedding_model,
+                    batch_size=settings.embed_batch_size,
+                )
+                indexes = build_dataset_indexes(
+                    {q.scenario_id for q in queries},
+                    embedder=embedder,
+                    index_dir=args.index_dir if args.index_dir is not None else work / "index",
+                    work_dir=work / "variants",
+                    chunker=chunker,
+                )
+                config = {
+                    "embedder": args.embedder,
+                    "embedding_model": embedder.model_name,
+                    "dimension": embedder.dimension,
+                    "chunking": dict(chunking_config(chunker)),
+                    "index_version": indexes.index_version,
+                    "scenario_variants": sorted(s for s in indexes.snapshots if s is not None),
+                }
+                metadata["dataset"].update(
+                    source_tree_sha256=indexes.combined_tree_hash(),
+                    source_trees=indexes.tree_hash_summary(),
+                )
+                model_label = embedder.model_name
+                built = indexes
+
+                def factory_for(tau: float | None) -> RetrieverFactory:
+                    return built.retriever_factory(tau_rel=tau, tau_conf=tau_conf)
+
+            try:
+                reports = [
+                    (
+                        tau,
+                        run_evaluation(
+                            queries,
+                            factory_for(tau),
+                            k=k,
+                            tau_rel=tau,
+                            tau_conf=tau_conf,
+                            config={**config, "tau_conf": tau_conf},
+                            dataset_path=args.queries,
+                        ),
+                    )
+                    for tau in tau_rels
+                ]
+            finally:
+                if indexes is not None:
+                    indexes.index.close()
+        metadata["finished_at"] = _now()
+        runs = [(tau, dataclasses.replace(r, run_metadata=metadata)) for tau, r in reports]
+        output: Path = args.output or default_output_path(model_label, started)
+        written = write_runs(runs, output, metadata)
+    except BuildSageError as exc:
+        print(f"error: {exc.code}: {_short(exc.message, 300)}", file=sys.stderr)  # noqa: T201
+        return EXIT_BACKEND
     except ValueError as exc:  # includes EvaluationDataError
         print(f"error: {_short(exc, 300)}", file=sys.stderr)  # noqa: T201
         return EXIT_DATA_ERROR
-    write_report(report, args.output)
-    print(  # noqa: T201
-        f"wrote {args.output}: {report.evaluation.n_evaluated} scored, {report.n_errors} errored"
-    )
+    for (tau, report), path in zip(runs, written, strict=True):
+        print(  # noqa: T201
+            f"wrote {path} (tau_rel={tau_label(tau)}): "
+            f"{report.evaluation.n_evaluated} scored, {report.n_errors} errored"
+        )
+    if len(runs) > 1:
+        print(f"wrote sweep summary {output}")  # noqa: T201
     return 0
 
 
