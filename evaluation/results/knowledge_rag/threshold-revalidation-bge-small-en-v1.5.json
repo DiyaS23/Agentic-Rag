@@ -1,0 +1,951 @@
+{
+  "configuration": {
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "git_commit": "7f0ef5811d0823bbe0ae7c7c87b36df9c3ac60de",
+    "note": "Measured only. No threshold is chosen or applied by this analysis.",
+    "pairs": [
+      [
+        0.7,
+        0.8
+      ],
+      [
+        0.72,
+        0.8
+      ],
+      [
+        0.74,
+        0.82
+      ],
+      [
+        0.76,
+        0.82
+      ],
+      [
+        0.76,
+        0.87
+      ],
+      [
+        0.78,
+        0.87
+      ],
+      [
+        0.8,
+        0.87
+      ]
+    ],
+    "top_k_documents": 5
+  },
+  "created_at": "2027-01-01T12:05:11.774165+00:00",
+  "sets": {
+    "heldout_queries": {
+      "outcomes": [
+        {
+          "answerable": 18,
+          "false_negatives": [
+            "h-ut-04"
+          ],
+          "false_positives": [
+            "h-ins-03",
+            "h-ins-05",
+            "h-ins-06",
+            "h-ins-07"
+          ],
+          "low_confidence": [
+            "h-ut-04",
+            "h-md-02",
+            "h-dk-01",
+            "h-dk-02"
+          ],
+          "must_be_empty": 11,
+          "partial": [],
+          "tau_conf": 0.8,
+          "tau_rel": 0.7
+        },
+        {
+          "answerable": 18,
+          "false_negatives": [
+            "h-ut-04"
+          ],
+          "false_positives": [
+            "h-ins-03",
+            "h-ins-05",
+            "h-ins-06",
+            "h-ins-07"
+          ],
+          "low_confidence": [
+            "h-ut-04",
+            "h-md-02",
+            "h-dk-01",
+            "h-dk-02"
+          ],
+          "must_be_empty": 11,
+          "partial": [],
+          "tau_conf": 0.8,
+          "tau_rel": 0.72
+        },
+        {
+          "answerable": 18,
+          "false_negatives": [
+            "h-ut-04",
+            "h-md-02"
+          ],
+          "false_positives": [
+            "h-ins-05",
+            "h-ins-07"
+          ],
+          "low_confidence": [
+            "h-ut-01",
+            "h-cb-03",
+            "h-dk-01",
+            "h-dk-02"
+          ],
+          "must_be_empty": 11,
+          "partial": [],
+          "tau_conf": 0.82,
+          "tau_rel": 0.74
+        },
+        {
+          "answerable": 18,
+          "false_negatives": [
+            "h-ut-02",
+            "h-ut-04",
+            "h-md-02"
+          ],
+          "false_positives": [],
+          "low_confidence": [
+            "h-ut-01",
+            "h-cb-03",
+            "h-dk-01",
+            "h-dk-02"
+          ],
+          "must_be_empty": 11,
+          "partial": [],
+          "tau_conf": 0.82,
+          "tau_rel": 0.76
+        },
+        {
+          "answerable": 18,
+          "false_negatives": [
+            "h-ut-02",
+            "h-ut-04",
+            "h-md-02"
+          ],
+          "false_positives": [],
+          "low_confidence": [
+            "h-ut-01",
+            "h-ut-02",
+            "h-ut-03",
+            "h-cb-01",
+            "h-cb-02",
+            "h-cb-03",
+            "h-md-03",
+            "h-md-04",
+            "h-dk-01",
+            "h-dk-02",
+            "h-dk-03",
+            "h-ce-01",
+            "h-ce-02",
+            "h-ce-03"
+          ],
+          "must_be_empty": 11,
+          "partial": [],
+          "tau_conf": 0.87,
+          "tau_rel": 0.76
+        },
+        {
+          "answerable": 18,
+          "false_negatives": [
+            "h-ut-02",
+            "h-ut-04",
+            "h-md-02",
+            "h-dk-01"
+          ],
+          "false_positives": [],
+          "low_confidence": [
+            "h-ut-01",
+            "h-ut-02",
+            "h-ut-03",
+            "h-cb-01",
+            "h-cb-02",
+            "h-cb-03",
+            "h-md-03",
+            "h-md-04",
+            "h-dk-02",
+            "h-dk-03",
+            "h-ce-01",
+            "h-ce-02",
+            "h-ce-03"
+          ],
+          "must_be_empty": 11,
+          "partial": [
+            "h-cb-02"
+          ],
+          "tau_conf": 0.87,
+          "tau_rel": 0.78
+        },
+        {
+          "answerable": 18,
+          "false_negatives": [
+            "h-ut-02",
+            "h-ut-04",
+            "h-md-02",
+            "h-dk-01",
+            "h-dk-02"
+          ],
+          "false_positives": [],
+          "low_confidence": [
+            "h-ut-01",
+            "h-ut-02",
+            "h-ut-03",
+            "h-cb-01",
+            "h-cb-02",
+            "h-cb-03",
+            "h-md-03",
+            "h-md-04",
+            "h-dk-03",
+            "h-ce-01",
+            "h-ce-02",
+            "h-ce-03"
+          ],
+          "must_be_empty": 11,
+          "partial": [
+            "h-cb-02"
+          ],
+          "tau_conf": 0.87,
+          "tau_rel": 0.8
+        }
+      ],
+      "per_query": [
+        {
+          "best_expected": 0.8069,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-ut-01",
+          "top": 0.8069
+        },
+        {
+          "best_expected": 0.7567,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-ut-02",
+          "top": 0.8394
+        },
+        {
+          "best_expected": 0.8504,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-ut-03",
+          "top": 0.8504
+        },
+        {
+          "best_expected": 0.6897,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-ut-04",
+          "top": 0.7267
+        },
+        {
+          "best_expected": 0.8324,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-cb-01",
+          "top": 0.8324
+        },
+        {
+          "best_expected": 0.8668,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-cb-02",
+          "top": 0.8668
+        },
+        {
+          "best_expected": 0.8121,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-cb-03",
+          "top": 0.8126
+        },
+        {
+          "best_expected": 0.88,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-md-01",
+          "top": 0.88
+        },
+        {
+          "best_expected": 0.7354,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-md-02",
+          "top": 0.7354
+        },
+        {
+          "best_expected": 0.8632,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-md-03",
+          "top": 0.8632
+        },
+        {
+          "best_expected": 0.8599,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-md-04",
+          "top": 0.8599
+        },
+        {
+          "best_expected": 0.7792,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-dk-01",
+          "top": 0.7792
+        },
+        {
+          "best_expected": 0.7928,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-dk-02",
+          "top": 0.7928
+        },
+        {
+          "best_expected": 0.8644,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-dk-03",
+          "top": 0.8644
+        },
+        {
+          "best_expected": 0.8353,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-ce-01",
+          "top": 0.8353
+        },
+        {
+          "best_expected": 0.8353,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-ce-02",
+          "top": 0.8533
+        },
+        {
+          "best_expected": 0.8435,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-ce-03",
+          "top": 0.8435
+        },
+        {
+          "best_expected": 0.8847,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "h-ce-04",
+          "top": 0.8847
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "h-ins-01",
+          "top": 0.6709
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "h-ins-02",
+          "top": 0.6826
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "h-ins-03",
+          "top": 0.7206
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "h-ins-04",
+          "top": 0.6911
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "h-ins-05",
+          "top": 0.7438
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "h-ins-06",
+          "top": 0.7365
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "h-ins-07",
+          "top": 0.7485
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "h-irr-01",
+          "top": 0.5368
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "h-irr-02",
+          "top": 0.514
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "h-irr-03",
+          "top": 0.6766
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "h-irr-04",
+          "top": 0.5926
+        }
+      ],
+      "queries_file": "datasets/dev_b/retrieval/heldout_queries.jsonl",
+      "queries_sha256": "f27739878c3540a923ed2b2f58c2367ea324631450cfb7ffcd6f7b3188bdfb5e",
+      "separation": {
+        "answerable_median": 0.8353252410888672,
+        "answerable_min": 0.6897375583648682,
+        "must_be_empty_max": 0.7485079765319824,
+        "separable": false
+      }
+    },
+    "queries": {
+      "outcomes": [
+        {
+          "answerable": 32,
+          "false_negatives": [],
+          "false_positives": [
+            "mm-02",
+            "mm-03"
+          ],
+          "low_confidence": [],
+          "must_be_empty": 20,
+          "partial": [
+            "ut-03",
+            "sig-01"
+          ],
+          "tau_conf": 0.8,
+          "tau_rel": 0.7
+        },
+        {
+          "answerable": 32,
+          "false_negatives": [],
+          "false_positives": [],
+          "low_confidence": [],
+          "must_be_empty": 20,
+          "partial": [
+            "ut-03",
+            "sig-01"
+          ],
+          "tau_conf": 0.8,
+          "tau_rel": 0.72
+        },
+        {
+          "answerable": 32,
+          "false_negatives": [],
+          "false_positives": [],
+          "low_confidence": [
+            "ut-03",
+            "flt-01"
+          ],
+          "must_be_empty": 20,
+          "partial": [
+            "ut-03",
+            "sig-01"
+          ],
+          "tau_conf": 0.82,
+          "tau_rel": 0.74
+        },
+        {
+          "answerable": 32,
+          "false_negatives": [],
+          "false_positives": [],
+          "low_confidence": [
+            "ut-03",
+            "flt-01"
+          ],
+          "must_be_empty": 20,
+          "partial": [
+            "ut-03",
+            "sig-01"
+          ],
+          "tau_conf": 0.82,
+          "tau_rel": 0.76
+        },
+        {
+          "answerable": 32,
+          "false_negatives": [],
+          "false_positives": [],
+          "low_confidence": [
+            "ut-02",
+            "ut-03",
+            "ut-04",
+            "md-03",
+            "dk-02",
+            "dk-04",
+            "conf-ce",
+            "inj-01",
+            "flt-01"
+          ],
+          "must_be_empty": 20,
+          "partial": [
+            "ut-03",
+            "sig-01"
+          ],
+          "tau_conf": 0.87,
+          "tau_rel": 0.76
+        },
+        {
+          "answerable": 32,
+          "false_negatives": [],
+          "false_positives": [],
+          "low_confidence": [
+            "ut-02",
+            "ut-03",
+            "ut-04",
+            "md-03",
+            "dk-02",
+            "dk-04",
+            "conf-ce",
+            "inj-01",
+            "flt-01"
+          ],
+          "must_be_empty": 20,
+          "partial": [
+            "ut-03",
+            "sig-01"
+          ],
+          "tau_conf": 0.87,
+          "tau_rel": 0.78
+        },
+        {
+          "answerable": 32,
+          "false_negatives": [],
+          "false_positives": [],
+          "low_confidence": [
+            "ut-02",
+            "ut-03",
+            "ut-04",
+            "md-03",
+            "dk-02",
+            "dk-04",
+            "conf-ce",
+            "inj-01",
+            "flt-01"
+          ],
+          "must_be_empty": 20,
+          "partial": [
+            "ut-02",
+            "ut-03",
+            "md-03",
+            "sig-01",
+            "flt-01"
+          ],
+          "tau_conf": 0.87,
+          "tau_rel": 0.8
+        }
+      ],
+      "per_query": [
+        {
+          "best_expected": 0.9448,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "ut-01",
+          "top": 0.9448
+        },
+        {
+          "best_expected": 0.8441,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "ut-02",
+          "top": 0.8441
+        },
+        {
+          "best_expected": 0.8068,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "ut-03",
+          "top": 0.8068
+        },
+        {
+          "best_expected": 0.8299,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "ut-04",
+          "top": 0.8299
+        },
+        {
+          "best_expected": 0.9246,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "cb-01",
+          "top": 0.9246
+        },
+        {
+          "best_expected": 0.8804,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "cb-02",
+          "top": 0.8804
+        },
+        {
+          "best_expected": 0.9401,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "cb-03",
+          "top": 0.9401
+        },
+        {
+          "best_expected": null,
+          "expect_empty": false,
+          "kind": "deprecated",
+          "query_id": "cb-04",
+          "top": 0.7173
+        },
+        {
+          "best_expected": 0.9426,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "md-01",
+          "top": 0.9426
+        },
+        {
+          "best_expected": 0.9588,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "md-02",
+          "top": 0.9588
+        },
+        {
+          "best_expected": 0.8242,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "md-03",
+          "top": 0.8242
+        },
+        {
+          "best_expected": 0.9574,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "md-04",
+          "top": 0.9574
+        },
+        {
+          "best_expected": 0.9507,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "dk-01",
+          "top": 0.9507
+        },
+        {
+          "best_expected": 0.8667,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "dk-02",
+          "top": 0.8667
+        },
+        {
+          "best_expected": 0.9337,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "dk-03",
+          "top": 0.9337
+        },
+        {
+          "best_expected": 0.8083,
+          "expect_empty": false,
+          "kind": "incomplete",
+          "query_id": "dk-04",
+          "top": 0.824
+        },
+        {
+          "best_expected": 0.9232,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "ce-01",
+          "top": 0.9232
+        },
+        {
+          "best_expected": 0.9371,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "ce-02",
+          "top": 0.9371
+        },
+        {
+          "best_expected": 0.9238,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "ce-03",
+          "top": 0.9238
+        },
+        {
+          "best_expected": 0.884,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "ce-04",
+          "top": 0.884
+        },
+        {
+          "best_expected": 0.9148,
+          "expect_empty": false,
+          "kind": "conflicting",
+          "query_id": "conf-ut",
+          "top": 0.9148
+        },
+        {
+          "best_expected": 0.8513,
+          "expect_empty": false,
+          "kind": "conflicting",
+          "query_id": "conf-cb",
+          "top": 0.9218
+        },
+        {
+          "best_expected": 0.8966,
+          "expect_empty": false,
+          "kind": "conflicting",
+          "query_id": "conf-md",
+          "top": 0.8966
+        },
+        {
+          "best_expected": 0.8944,
+          "expect_empty": false,
+          "kind": "conflicting",
+          "query_id": "conf-dk",
+          "top": 0.8944
+        },
+        {
+          "best_expected": 0.8669,
+          "expect_empty": false,
+          "kind": "conflicting",
+          "query_id": "conf-ce",
+          "top": 0.8669
+        },
+        {
+          "best_expected": 0.9262,
+          "expect_empty": false,
+          "kind": "duplicate",
+          "query_id": "dup-01",
+          "top": 0.9262
+        },
+        {
+          "best_expected": 0.9198,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "sig-01",
+          "top": 0.9198
+        },
+        {
+          "best_expected": 0.9253,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "sig-02",
+          "top": 0.9253
+        },
+        {
+          "best_expected": 0.9078,
+          "expect_empty": false,
+          "kind": "incomplete",
+          "query_id": "inc-01",
+          "top": 0.9078
+        },
+        {
+          "best_expected": 0.9076,
+          "expect_empty": false,
+          "kind": "incomplete",
+          "query_id": "inc-02",
+          "top": 0.9076
+        },
+        {
+          "best_expected": 0.8441,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "inj-01",
+          "top": 0.8441
+        },
+        {
+          "best_expected": 0.8195,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "flt-01",
+          "top": 0.8195
+        },
+        {
+          "best_expected": 0.8174,
+          "expect_empty": false,
+          "kind": "relevant",
+          "query_id": "flt-02",
+          "top": 0.8757
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "irr-01",
+          "top": 0.4839
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "irr-02",
+          "top": 0.5129
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "irr-03",
+          "top": 0.6299
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "irr-04",
+          "top": 0.5373
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "irr-05",
+          "top": 0.4652
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "irr-06",
+          "top": 0.6034
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "irr-07",
+          "top": 0.605
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "irr-08",
+          "top": 0.5678
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "irrelevant",
+          "query_id": "irr-09",
+          "top": 0.4948
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "ins-01",
+          "top": 0.6637
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "ins-02",
+          "top": 0.6982
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "ins-03",
+          "top": 0.6798
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "ins-04",
+          "top": 0.6669
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "insufficient",
+          "query_id": "ins-05",
+          "top": 0.6301
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "empty",
+          "query_id": "emp-01",
+          "top": 0.5239
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "empty",
+          "query_id": "emp-02",
+          "top": 0.5418
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "missing_metadata",
+          "query_id": "mm-01",
+          "top": 0.698
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "missing_metadata",
+          "query_id": "mm-02",
+          "top": 0.7162
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "missing_metadata",
+          "query_id": "mm-03",
+          "top": 0.7005
+        },
+        {
+          "best_expected": null,
+          "expect_empty": true,
+          "kind": "missing_metadata",
+          "query_id": "mm-04",
+          "top": 0.6636
+        }
+      ],
+      "queries_file": "datasets/dev_b/retrieval/queries.jsonl",
+      "queries_sha256": "52f6e59076bef7a14d3f8698a6cb8a1c6b6ddd94515c8ec82aeb89be7abdd12f",
+      "separation": {
+        "answerable_median": 0.907759964466095,
+        "answerable_min": 0.8067542314529419,
+        "must_be_empty_max": 0.7162137031555176,
+        "separable": true
+      }
+    }
+  }
+}
