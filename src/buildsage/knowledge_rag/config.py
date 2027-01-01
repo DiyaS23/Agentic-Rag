@@ -34,6 +34,10 @@ class KnowledgeRagConfig:
         collection_name: Name of the one ChromaDB collection (design: one collection).
         index_version: Version of the index layout. Bump when the stored metadata changes.
         embed_batch_size: Texts per embedding batch.
+        metadata_replace_attempts: Tries of the atomic replace of the index metadata file. On
+            Windows another process can hold a new file for a moment (``WinError 32``). This is a
+            local file-system wait, not a network retry; moving it to ``Settings`` is proposed.
+        metadata_replace_delay_s: First wait between those tries, in seconds (it grows linearly).
     """
 
     max_chunk_chars: int = 1500
@@ -45,8 +49,13 @@ class KnowledgeRagConfig:
     collection_name: str = DEFAULT_COLLECTION
     index_version: str = "kidx-1"
     embed_batch_size: int = 16
+    metadata_replace_attempts: int = 6
+    metadata_replace_delay_s: float = 0.05
 
     def __post_init__(self) -> None:
+        if self.metadata_replace_attempts < 1 or self.metadata_replace_delay_s < 0:
+            msg = "metadata_replace_attempts must be positive and the delay not negative"
+            raise ValueError(msg)
         if self.max_chunk_chars < 200:
             msg = "max_chunk_chars must be at least 200"
             raise ValueError(msg)

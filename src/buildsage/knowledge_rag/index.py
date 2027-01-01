@@ -26,7 +26,8 @@ from __future__ import annotations
 import contextlib
 import json
 import os
-from collections.abc import Mapping, Sequence
+import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
@@ -86,6 +87,32 @@ class QueryHit:
 
 def _clip(value: float) -> float:
     return min(1.0, max(0.0, value))
+
+
+def replace_with_retry(
+    source: Path,
+    target: Path,
+    *,
+    attempts: int,
+    delay_s: float,
+    sleep: Callable[[float], None] = time.sleep,
+) -> None:
+    """``os.replace`` that retries a short while on ``PermissionError``.
+
+    On Windows another process (an antivirus or search indexer) can hold a freshly written file
+    for a moment, and the atomic replace then fails with ``WinError 32``. The wait grows linearly
+    (``delay_s``, ``2 * delay_s``, ...). The last failure is raised unchanged. The values come from
+    ``KnowledgeRagConfig``.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            os.replace(source, target)
+        except PermissionError:
+            if attempt == attempts:
+                raise
+            sleep(delay_s * attempt)
+        else:
+            return
 
 
 class KnowledgeIndex:
@@ -191,8 +218,19 @@ class KnowledgeIndex:
             indent=2,
         )
         temporary = self._meta_path.with_suffix(".tmp")
-        temporary.write_text(payload, encoding="utf-8")
-        os.replace(temporary, self._meta_path)
+        try:
+            temporary.write_text(payload, encoding="utf-8")
+            replace_with_retry(
+                temporary,
+                self._meta_path,
+                attempts=self._config.metadata_replace_attempts,
+                delay_s=self._config.metadata_replace_delay_s,
+            )
+        except OSError as exc:
+            msg = "could not write the knowledge index metadata"
+            raise IndexBuildError(
+                msg, code="index.metadata_write_failed", details={"path": str(self._path)}
+            ) from exc
 
     # ------------------------------------------------------------------------------ reading
     def info(self) -> IndexInfo:
