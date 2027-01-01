@@ -86,3 +86,39 @@ Until both developers approve values, `KNOWLEDGE_TAU_REL` stays unset. The produ
 * Scores depend on the model. A model change needs a re-run and a new proposal.
 * Only one chunking setting (1,500 characters) was evaluated.
 * The queries have no bge "query instruction" prefix. Adding it may shift all scores.
+
+# Fix recommendation evaluation (task 17.6)
+
+`run_recommendation_eval.py` runs the Fix Recommendation Agent on the 19 scenarios in
+`datasets/dev_b/recommendations/` and scores relevance (expected fix themes found), groundedness
+(evidence-backed fixes whose citations are all in the evidence view), verification presence and
+fabricated-reference absence. It also checks each scenario's expectations: absent inputs,
+insufficient evidence, alternatives, required and forbidden citations, forbidden text and no
+confirmed status. Scenarios whose agent output is `failed` are listed under `errors` and excluded
+from the means. Each report records the prompt version, the scenario-set SHA-256 and the Git
+commit.
+
+```powershell
+.\.venv\Scripts\python.exe -m evaluation.knowledge_rag.run_recommendation_eval              # offline
+.\.venv\Scripts\python.exe -m evaluation.knowledge_rag.run_recommendation_eval --llm ollama # local model
+```
+
+## Offline result (`recommendation-baseline-fake-llm.json`)
+
+| Metric | Value |
+|---|---|
+| Scenarios passing every expectation | 19 of 19 |
+| Groundedness | 1.0 |
+| Verification presence | 1.0 |
+| Fabricated-reference absence | 1.0 |
+| Relevance (fix themes) | 0.43 |
+| Errors | 0 |
+
+The offline run answers with a deterministic *reference draft* built from each scenario (one fix
+per knowledge item, citing it and the log evidence). It measures the agent and its guard, not a
+model. Groundedness is 1.0 by construction (Property 21). The relevance value says little: the
+reference draft copies document text, and in log-only scenarios it has no fix text at all, so they
+score 0. A meaningful relevance figure needs the `--llm ollama` run, which has not been done yet.
+
+In the malicious-document scenario, the fix drafted from the injected incident INC-2025-050 is
+dropped by the guard, and the fix from KB-UT-001 is kept.
