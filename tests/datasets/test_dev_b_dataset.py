@@ -164,6 +164,37 @@ def test_no_real_secrets_or_credentials_are_present() -> None:
     assert checked > 80
 
 
+# --------------------------------------------------------------------------- held-out queries
+HELDOUT = DATA / "retrieval" / "heldout_queries.jsonl"
+
+
+def _words(text: str) -> frozenset[str]:
+    return frozenset(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def test_heldout_queries_are_valid_and_independent_of_the_tuning_set(
+    documents: dict[str, KnowledgeDocument], queries: list[EvalQuery]
+) -> None:
+    """The held-out set (threshold revalidation) only counts if it is new and well formed."""
+    heldout = load_queries(HELDOUT)
+    assert len({q.query_id for q in heldout}) == len(heldout)
+    assert not {q.query_id for q in heldout} & {q.query_id for q in queries}
+    tuning = [_words(q.text) for q in queries]
+    for query in heldout:
+        for doc_id in (*query.expected_relevant, *query.expected_irrelevant):
+            assert doc_id in documents, (query.query_id, doc_id)
+            assert documents[doc_id].status == "active", (query.query_id, doc_id)
+        assert query.expect_empty == (not query.expected_relevant), query.query_id
+        # No query is a copy or a near copy of a tuning query (Jaccard overlap of words).
+        words = _words(query.text)
+        overlap = max(len(words & t) / len(words | t) for t in tuning)
+        assert overlap < 0.6, (query.query_id, round(overlap, 2))
+    for category in CATEGORIES:
+        relevant = [q for q in heldout if q.category == category and q.expected_relevant]
+        assert len(relevant) >= 3, category
+    assert sum(q.expect_empty for q in heldout) >= 10
+
+
 # --------------------------------------------------------------------------- queries (11.4)
 def test_expected_document_ids_exist(
     documents: dict[str, KnowledgeDocument], queries: list[EvalQuery]
