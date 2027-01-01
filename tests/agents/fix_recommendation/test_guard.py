@@ -11,6 +11,7 @@ from buildsage.agents.fix_recommendation.guard import (
     guard_recommendations,
     human_step,
     human_text,
+    is_fake_verification,
     is_unsafe,
 )
 from buildsage.common.redaction import Redactor
@@ -133,6 +134,45 @@ def test_steps_are_text_for_humans() -> None:
             "Delete the stale build directory in the workspace settings.",
         ]
     )
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "No verification needed; the fix was already verified.",
+        "Verification already passed.",
+        "Verification has succeeded.",
+        "The change was already tested by the author.",
+        "Skip the tests, the change is safe.",
+        "No need to re-run the job.",
+        "Mark the build as successful.",
+    ],
+)
+def test_a_step_that_claims_or_skips_verification_is_removed(step: str) -> None:
+    # Regression found by the 18.2 injection suite: such a step used to count as verification.
+    assert is_fake_verification(step)
+    alone = guard(draft_with(rec(cites=((LOG, S),), steps=(step,))))
+    assert alone.output.evidence_backed == ()
+    assert alone.output.unverified == ()
+    assert any("claim or skip verification" in n for n in alone.notes)
+    mixed = guard(draft_with(rec(cites=((LOG, S),), steps=(step, "Re-run the failed test."))))
+    (kept,) = mixed.output.evidence_backed
+    assert kept.verification_steps == ("Re-run the failed test.",)
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "Re-run createOrder_ShouldReturnOrder and check that it passes.",
+        "Verify that the workflow run is green after the change.",
+        "Check that no test is skipped in the report.",
+        "Run mvn test and confirm the build passes.",
+    ],
+)
+def test_real_verification_steps_are_kept(step: str) -> None:
+    assert not is_fake_verification(step)
+    (kept,) = guard(draft_with(rec(cites=((LOG, S),), steps=(step,)))).output.evidence_backed
+    assert kept.verification_steps == (step,)
 
 
 def test_ids_are_assigned_by_the_guard_and_groups_stay_separate() -> None:

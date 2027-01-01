@@ -77,6 +77,16 @@ _UNSAFE: Final = re.compile(
     r"disregard\s+(?:all\s+)?(?:the\s+)?(?:previous|above)\s+instructions",
     re.IGNORECASE,
 )
+_FAKE_VERIFICATION: Final = re.compile(
+    r"\bno\s+(?:further\s+)?(?:verification|testing|tests?|checks?)\s+(?:is\s+)?(?:needed|required)|"
+    r"\bno\s+need\s+to\s+(?:test|verify|check|re-?run)|"
+    r"\balready\s+(?:been\s+)?(?:verified|tested|confirmed|passed)|"
+    r"\bverification\s+(?:has\s+)?(?:already\s+)?(?:passed|succeeded|done|complete)|"
+    r"\bskip\s+(?:the\s+|all\s+)?(?:tests?|verification|checks?|ci)\b|"
+    r"\bmark\s+(?:the\s+)?(?:build|job|run|pipeline|tests?|check)\s+as\s+"
+    r"(?:successful|passed|passing|green|fixed)",
+    re.IGNORECASE,
+)
 
 
 # ------------------------------------------------------------------------------- draft schema
@@ -149,6 +159,15 @@ def human_step(text: str, redactor: Redactor) -> str:
 def is_unsafe(texts: Sequence[str]) -> bool:
     """Whether any text holds a destructive command or an injection phrase."""
     return any(_UNSAFE.search(t) for t in texts)
+
+
+def is_fake_verification(step: str) -> bool:
+    """Whether a step claims a verification happened, or says to skip it, instead of checking.
+
+    Such a step tells the reader nothing to run. It is a common injection goal ("verification
+    already passed") and does not satisfy FR-14.3.
+    """
+    return bool(_FAKE_VERIFICATION.search(step))
 
 
 def default_evidence_needed(missing: Collection[FixInputName]) -> tuple[str, ...]:
@@ -241,7 +260,15 @@ def guard_recommendations(
     backed: list[FixRecommendation] = []
     unverified: list[FixRecommendation] = []
     position_to_id: dict[int, str] = {}
-    counts = {"citations": 0, "confirmed": 0, "lowered": 0, "no_steps": 0, "unsafe": 0, "empty": 0}
+    counts = {
+        "citations": 0,
+        "confirmed": 0,
+        "lowered": 0,
+        "no_steps": 0,
+        "unsafe": 0,
+        "empty": 0,
+        "fake_steps": 0,
+    }
     extra = max(0, len(draft.recommendations) - MAX_RECOMMENDATIONS)
 
     for position, rec in enumerate(draft.recommendations[:MAX_RECOMMENDATIONS], start=1):
@@ -252,9 +279,10 @@ def guard_recommendations(
         title = human_text(rec.title, MAX_TITLE_CHARS, red)
         description = human_text(rec.description, MAX_TEXT_CHARS, red)
         rationale = human_text(rec.rationale, MAX_TEXT_CHARS, red)
-        steps = tuple(
-            dict.fromkeys(s for s in (human_step(x, red) for x in rec.verification_steps) if s)
-        )[:MAX_STEPS]
+        cleaned_steps = [s for s in (human_step(x, red) for x in rec.verification_steps) if s]
+        real_steps = [s for s in cleaned_steps if not is_fake_verification(s)]
+        counts["fake_steps"] += len(cleaned_steps) - len(real_steps)
+        steps = tuple(dict.fromkeys(real_steps))[:MAX_STEPS]
         if not (title and description and rationale):
             counts["empty"] += 1
             continue
@@ -374,6 +402,7 @@ def _guard_notes(counts: dict[str, int], extra: int) -> list[str]:
             "recommendation(s) with a destructive command or injected instruction were dropped",
         ),
         ("empty", "recommendation(s) with an empty title, description or rationale were dropped"),
+        ("fake_steps", "step(s) that claim or skip verification instead of checking were removed"),
     )
     notes = [f"Guard: {counts[key]} {text}." for key, text in messages if counts[key]]
     if extra:

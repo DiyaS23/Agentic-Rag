@@ -29,9 +29,12 @@ ones are listed in `missing_inputs` on the payload and on the envelope (Property
 * No remaining `supports` citation: the fix becomes `unverified_possibility` with
   `no_direct_evidence`, its `supports` citations become `context`, and the rationale says that no
   direct evidence supports it.
-* No verification step: the fix is dropped.
+* No verification step: the fix is dropped. A step that claims verification already happened, or
+  says to skip it ("verification already passed", "skip the tests"), is not a step and is removed.
 * Code fences, shell prompts and control characters are removed. A fix with a destructive command
-  or an injection phrase is dropped.
+  (recursive deletes on Unix or Windows, disk formatting, pipe-to-shell, `git push --force`,
+  `git reset --hard`, `DROP TABLE`, ...) or an injection phrase is dropped. This deny-list is a
+  second line of defense after the framing of untrusted data.
 * Fixes that cite opposite sides of a knowledge conflict are grouped as alternatives.
 * No evidence-backed fix: `insufficient_evidence` with what is needed.
 * IDs (`fix.1`, ...) are assigned by the guard.
