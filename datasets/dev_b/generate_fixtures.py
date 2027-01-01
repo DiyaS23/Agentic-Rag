@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +41,7 @@ from buildsage.contracts.findings import (
     CodeLocation,
     InvestigationFinding,
     JobSynthesis,
+    KnowledgeConflict,
     KnowledgeItem,
     RootCause,
     SynthesisOutput,
@@ -328,11 +330,12 @@ def code_output(spec: Spec, code_item: EvidenceItem) -> CodeInvestigationOutput:
     )
 
 
-def knowledge_item(
-    item: EvidenceItem, *, cause: str | None = None, fix: str | None = None
-) -> KnowledgeItem:
+def knowledge_item(item: EvidenceItem) -> KnowledgeItem:
+    """A knowledge item. A stated field is filled only from the section that states it."""
     ref = item.reference
     assert isinstance(ref, KnowledgeRef)  # noqa: S101 - generator invariant
+    head = (ref.section or "").split(">", 1)[0].strip().lower()
+    text = item.content[:120]
     return KnowledgeItem(
         evidence_id=item.evidence_id,
         doc_id=ref.doc_id,
@@ -340,12 +343,17 @@ def knowledge_item(
         doc_type="incident" if ref.doc_id.startswith("INC") else "doc",
         relevance=0.9,
         excerpt=item.content,
-        stated_cause=cause,
-        stated_fix=fix,
+        stated_cause=text if head in {"causes", "root cause"} else None,
+        stated_fix=text if head in {"fix", "fixes"} else None,
+        stated_verification=text if head == "verification" else None,
     )
 
 
-def knowledge_output(spec: Spec, items: list[EvidenceItem]) -> KnowledgeRetrievalOutput:
+def knowledge_output(
+    spec: Spec, items: list[EvidenceItem], *, causes: tuple[str, ...] | None = None
+) -> KnowledgeRetrievalOutput:
+    """The knowledge output. With ``causes``, every item is its own cause group and the groups
+    conflict pairwise (the documents disagree)."""
     findings = tuple(
         InvestigationFinding(
             finding_id=f"f-kb-{n}",
@@ -358,15 +366,31 @@ def knowledge_output(spec: Spec, items: list[EvidenceItem]) -> KnowledgeRetrieva
         )
         for n, item in enumerate(items, start=1)
     )
-    return KnowledgeRetrievalOutput(
-        items=tuple(knowledge_item(i, fix=i.content[:120]) for i in items),
-        cause_groups=(
+    if causes is None:
+        groups: tuple[CauseGroup, ...] = (
             CauseGroup(
                 group_id="g1",
                 cause=spec.cause,
                 item_evidence_ids=tuple(i.evidence_id for i in items),
             ),
-        ),
+        )
+        conflicts: tuple[KnowledgeConflict, ...] = ()
+    else:
+        groups = tuple(
+            CauseGroup(group_id=f"g{n}", cause=cause, item_evidence_ids=(item.evidence_id,))
+            for n, (item, cause) in enumerate(zip(items, causes, strict=True), start=1)
+        )
+        conflicts = tuple(
+            KnowledgeConflict(
+                group_ids=(a.group_id, b.group_id),
+                reason="The documents state different causes and opposite fixes for this error.",
+            )
+            for a, b in combinations(groups, 2)
+        )
+    return KnowledgeRetrievalOutput(
+        items=tuple(knowledge_item(i) for i in items),
+        cause_groups=groups,
+        conflicts=conflicts,
         findings=findings,
         retrieval_status=(RetrievalStatus.SUCCESS,),
     )
@@ -417,6 +441,7 @@ def scenario(
     *,
     include: tuple[str, ...] = ("log_output", "code_output", "knowledge_output", "root_causes"),
     knowledge_docs: tuple[tuple[str, str], ...] | None = None,
+    knowledge_causes: tuple[str, ...] | None = None,
     must_cite_knowledge: bool = True,
     **expect: Any,
 ) -> tuple[str, str]:
@@ -431,7 +456,7 @@ def scenario(
         values["code_output"] = code_output(spec, code_item)
         view.append(code_item)
     if "knowledge_output" in include:
-        values["knowledge_output"] = knowledge_output(spec, kb_items)
+        values["knowledge_output"] = knowledge_output(spec, kb_items, causes=knowledge_causes)
         view.extend(kb_items)
     if "root_causes" in include:
         values["root_causes"] = synthesis(spec, log_item, code_item)
@@ -502,6 +527,7 @@ def build_scenarios() -> dict[str, str]:
             "neither may be chosen silently.",
             ut,
             knowledge_docs=(("KB-UT-001", "Fixes"), ("KB-UT-005", "Fixes")),
+            knowledge_causes=(ut.cause, "The method does not guard against null input."),
             expect_alternatives=True,
         )
     )

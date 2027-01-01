@@ -141,12 +141,26 @@
           "cause": "The customer passed to createOrder is never created in the test setup.",
           "group_id": "g1",
           "item_evidence_ids": [
-            "ev_18e31b7a1cad5735d53083b5",
+            "ev_18e31b7a1cad5735d53083b5"
+          ]
+        },
+        {
+          "cause": "The method does not guard against null input.",
+          "group_id": "g2",
+          "item_evidence_ids": [
             "ev_7b0c9d65b04e88fcdd8e30a8"
           ]
         }
       ],
-      "conflicts": [],
+      "conflicts": [
+        {
+          "group_ids": [
+            "g1",
+            "g2"
+          ],
+          "reason": "The documents state different causes and opposite fixes for this error."
+        }
+      ],
       "findings": [
         {
           "citations": [
