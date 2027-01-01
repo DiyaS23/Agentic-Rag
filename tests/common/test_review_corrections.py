@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import importlib
 import pkgutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -40,13 +41,37 @@ def test_both_rags_default_to_the_provisionally_approved_model_and_stay_configur
     assert changed.knowledge_embedding_model == "BAAI/bge-small-en-v1.5"
 
 
+_IMPORT_PROBE = """
+import importlib, pkgutil, sys
+import buildsage
+from buildsage.common.settings import load_settings
+for info in pkgutil.walk_packages(buildsage.__path__, "buildsage."):
+    importlib.import_module(info.name)
+load_settings(env_file=None)
+print(sorted(m for m in ("sentence_transformers", "torch", "chromadb") if m in sys.modules))
+"""
+
+
 def test_no_model_is_downloaded_or_initialized() -> None:
-    for info in pkgutil.walk_packages(buildsage.__path__, "buildsage."):
-        importlib.import_module(info.name)
-    load_settings(env_file=None)
-    assert "sentence_transformers" not in sys.modules
-    assert "torch" not in sys.modules
-    assert "chromadb" not in sys.modules
+    # A fresh interpreter: other tests in this process may have loaded these libraries on purpose
+    # (for example the Knowledge RAG index tests load chromadb), which says nothing about imports.
+    done = subprocess.run(  # noqa: S603 - fixed arguments, the current interpreter, no shell
+        [sys.executable, "-c", _IMPORT_PROBE],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+        cwd=ROOT,
+    )
+    assert done.returncode == 0, done.stderr[-2000:]
+    assert done.stdout.strip() == "[]"
+
+
+def test_the_import_probe_sees_the_packages_in_this_process() -> None:
+    # Guard against a probe that silently imports nothing.
+    names = [i.name for i in pkgutil.walk_packages(buildsage.__path__, "buildsage.")]
+    assert "buildsage.knowledge_rag.index" in names
+    assert importlib.import_module("buildsage.common.settings") is not None
 
 
 def test_the_two_rag_stores_are_separate_directories(tmp_path: Path) -> None:
