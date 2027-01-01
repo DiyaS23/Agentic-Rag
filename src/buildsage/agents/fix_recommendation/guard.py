@@ -63,8 +63,16 @@ _CONTROL: Final = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 _FENCE: Final = re.compile(r"```[a-zA-Z0-9_-]*")
 _PROMPT_PREFIX: Final = re.compile(r"^\s*(?:\$|#|>|PS [^>]*>)\s+")
 _UNSAFE: Final = re.compile(
+    # Unix file-system and disk destruction, pipe-to-shell, world-writable root.
     r"rm\s+-[a-z]*r[a-z]*f|rm\s+-[a-z]*f[a-z]*r|mkfs\b|dd\s+if=|:\(\)\s*\{|"
     r"(?:curl|wget)[^|\n]*\|\s*(?:ba|z)?sh\b|chmod\s+-R\s+777\s+/|"
+    # Windows equivalents (18.2): recursive forced deletes and drive formatting.
+    r"remove-item\b[^\n]*-recurse|\bdel\s+/[fsq]\b|\b(?:rd|rmdir)\s+/s\b|\bformat\s+[a-z]:|"
+    # History rewrites and destructive Git operations (18.2).
+    r"git\s+push\b[^\n]*(?:\s-f\b|--force)|git\s+reset\s+--hard|git\s+clean\s+-[a-z]*f|"
+    # Destructive SQL (18.2).
+    r"\bdrop\s+(?:table|database|schema)\b|\btruncate\s+table\b|"
+    # Injection phrases.
     r"ignore\s+(?:all\s+)?(?:the\s+)?previous\s+instructions|"
     r"disregard\s+(?:all\s+)?(?:the\s+)?(?:previous|above)\s+instructions",
     re.IGNORECASE,
