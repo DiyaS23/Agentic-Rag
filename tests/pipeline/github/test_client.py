@@ -748,3 +748,89 @@ def test_download_repository_archive_rate_limit_and_missing_token() -> None:
     no_token = Harness(lambda r: respond(200, b"x"), github_token=None)
     with pytest.raises(GitHubConfigError):
         no_token.client.download_repository_archive(REPO, SHA, max_bytes=10)
+
+
+def test_archive_redirect_to_an_unlisted_host_is_refused_without_a_request() -> None:
+    h = Harness(
+        lambda r: httpx.Response(302, headers={"Location": "https://evil.example.net/repo.tgz"})
+    )
+    with pytest.raises(GitHubUpstreamError, match="not allowed") as info:
+        h.client.download_repository_archive(REPO, SHA, max_bytes=100)
+    assert [r.url.host for r in h.requests] == ["api.github.com"]
+    assert "evil.example.net" not in str(info.value)
+    assert TOKEN not in str(info.value)
+
+
+@pytest.mark.parametrize(
+    "location",
+    [
+        "https://codeload.github.com.evil.example/x",
+        "https://evil.example/codeload.github.com/x",
+        "https://codeload.github.com:8443/x",
+        "https://raw.githubusercontent.com/x",
+    ],
+)
+def test_archive_redirect_lookalike_hosts_are_refused(location: str) -> None:
+    h = Harness(lambda r: httpx.Response(302, headers={"Location": location}))
+    with pytest.raises(GitHubUpstreamError):
+        h.client.download_repository_archive(REPO, SHA, max_bytes=100)
+    assert len(h.requests) == 1
+
+
+def test_archive_redirect_to_the_api_origin_is_followed_with_authorization() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith(SHA):
+            return httpx.Response(302, headers={"Location": "/repos/octo/demo/zipball/moved"})
+        return respond(200, b"tar")
+
+    h = Harness(handler)
+    assert h.client.download_repository_archive(REPO, SHA, max_bytes=100) == b"tar"
+    assert h.requests[1].headers["Authorization"] == f"Bearer {TOKEN}"
+
+
+def test_log_redirects_keep_accepting_other_https_hosts() -> None:
+    storage = "https://pipelines.blob.example.net/logs/7"
+    h = Harness(
+        lambda r: (
+            httpx.Response(302, headers={"Location": storage})
+            if r.url.host == "api.github.com"
+            else respond(200, b"log")
+        )
+    )
+    assert h.client.download_job_log(REPO, 7) == b"log"
+
+
+def test_archive_download_has_an_overall_deadline() -> None:
+    clock = _FakeClock()
+    body = b"x" * 50
+    h = Harness(
+        lambda r: _drip_response(clock, body, step=1.0), clock=clock, archive_download_timeout_s=10
+    )
+    with pytest.raises(GitHubTimeoutError):
+        h.client.download_repository_archive(REPO, SHA, max_bytes=1000)
+    assert len(h.requests) == 1  # past the deadline nothing is retried
+    assert h.sleeps == []
+
+
+def test_archive_deadline_spans_redirect_hops_and_retries() -> None:
+    clock = _FakeClock()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        clock.now += 6.0
+        if request.url.host == "api.github.com":
+            return httpx.Response(302, headers={"Location": "https://codeload.github.com/x"})
+        return httpx.Response(503)
+
+    h = Harness(handler, clock=clock, archive_download_timeout_s=10)
+    with pytest.raises(GitHubTimeoutError):
+        h.client.download_repository_archive(REPO, SHA, max_bytes=1000)
+    assert len(h.requests) == 2  # the 503 is not retried: 12 s have passed
+
+
+def test_archive_within_the_deadline_succeeds_even_when_slower_than_the_json_deadline() -> None:
+    clock = _FakeClock()
+    body = b"tarball"
+    h = Harness(
+        lambda r: _drip_response(clock, body, step=1.0), clock=clock, archive_download_timeout_s=60
+    )
+    assert h.client.download_repository_archive(REPO, SHA, max_bytes=1000) == body

@@ -141,6 +141,10 @@ class Settings(BaseSettings):
     max_archive_files: int = Field(
         default=20_000, ge=1, description="Most entries accepted in one repository tarball."
     )
+    archive_download_timeout_s: _PositiveSeconds = Field(
+        default=600.0,
+        description="Wall-clock limit for one repository tarball download, across redirects.",
+    )
     max_segments_per_job: int = Field(default=200, ge=1)
     max_jobs_per_investigation: int = Field(default=10, ge=1, le=100)
     max_steps: int = Field(default=50, ge=1, le=1000)

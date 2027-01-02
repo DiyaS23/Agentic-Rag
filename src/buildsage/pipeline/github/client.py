@@ -11,7 +11,9 @@ Safety properties:
   injected client carries no credential), never logged, and never put in an error message.
 * Redirects are followed by hand (log and repository archive downloads only). The
   ``Authorization`` header is sent only to the same origin as the request that was redirected,
-  and redirect targets must be HTTPS.
+  and redirect targets must be HTTPS. Archive redirects may only go to ``codeload.github.com`` or
+  to the API's own origin. Any other target raises ``GitHubUpstreamError`` and no request is
+  sent to it.
 * Every request has a timeout (see "Timeouts" below). Only transient failures (connection errors,
   timeouts, 502, 503, 504) are retried, with exponential backoff and jitter, up to
   ``github_max_retries`` times.
@@ -35,6 +37,10 @@ attempt open for up to roughly ``max_log_bytes`` times ``github_timeout_s`` (bou
 cap, not by time), per attempt. Recommendations for joint review, both needing new settings in
 ``common/settings.py``: a separate log-download deadline (for example scaled to ``max_log_bytes``)
 and a total deadline across all attempts of one request. Neither is implemented here.
+
+Archive downloads have their own wall-clock limit, ``Settings.archive_download_timeout_s``. It
+covers the whole download: every redirect hop, every retry and every backoff. When it has passed,
+``GitHubTimeoutError`` is raised and nothing is retried.
 
 Log size behaviour (decision for task 6.6): ``download_job_log`` streams the body and stops after
 ``Settings.max_log_bytes + 1`` bytes. It never raises for an oversized log and never truncates
@@ -93,6 +99,8 @@ _REDIRECT_STATUSES: Final = frozenset({301, 302, 303, 307, 308})
 _JOBS_PER_PAGE: Final = 100
 _MAX_JOB_PAGES: Final = 10
 _API_VERSION: Final = "2022-11-28"
+_ARCHIVE_REDIRECT_HOSTS: Final = frozenset({"codeload.github.com"})
+_HTTPS_PORTS: Final = (None, 443)
 
 SleepFn = Callable[[float], None]
 JitterFn = Callable[[], float]
@@ -119,6 +127,15 @@ def _origin(url: httpx.URL) -> tuple[str, str, int | None]:
     if port is None:
         port = {"https": 443, "http": 80}.get(url.scheme)
     return url.scheme, url.host, port
+
+
+def _redirect_allowed(
+    target: httpx.URL, hosts: frozenset[str], api_origin: tuple[str, str, int | None]
+) -> bool:
+    """True if ``target`` is HTTPS on an allowed host (default port) or on the API's origin."""
+    if _origin(target) == api_origin:
+        return True
+    return target.scheme == "https" and target.host in hosts and target.port in _HTTPS_PORTS
 
 
 class HttpGitHubClient:
@@ -249,8 +266,10 @@ class HttpGitHubClient:
         GET ``/repos/{owner}/{repo}/tarball/{ref}``. GitHub redirects to ``codeload.github.com``
         and the redirect is followed by hand, with the same rules as for logs (HTTPS only, no
         ``Authorization`` header to another origin). The body is streamed and stops after
-        ``max_bytes + 1`` bytes: a longer result means the archive is over the limit. Like log
-        downloads, it is not subject to the JSON deadline.
+        ``max_bytes + 1`` bytes: a longer result means the archive is over the limit. Redirects
+        may only go to ``codeload.github.com`` or the API origin. The whole download (hops,
+        retries and backoff included) must finish within ``archive_download_timeout_s``, or
+        ``GitHubTimeoutError`` is raised.
         """
         prefix = self._repo_path(repository)
         if not _REF_RE.fullmatch(ref) or ref in {".", ".."} or ref.startswith("-"):
@@ -265,6 +284,8 @@ class HttpGitHubClient:
             max_bytes=limit + 1,
             follow_redirects=True,
             enforce_deadline=False,
+            redirect_hosts=_ARCHIVE_REDIRECT_HOSTS,
+            total_deadline_s=self._settings.archive_download_timeout_s,
         )
         return reply.body
 
@@ -282,6 +303,8 @@ class HttpGitHubClient:
         follow_redirects: bool = False,
         probe: bool = True,
         enforce_deadline: bool = True,
+        redirect_hosts: frozenset[str] | None = None,
+        total_deadline_s: float | None = None,
     ) -> _Reply:
         """Issue one logical GET (the only request path) and return a successful reply.
 
@@ -290,6 +313,7 @@ class HttpGitHubClient:
         url = httpx.URL(self._base_url + path)
         token = self._token()
         origin = _origin(url)
+        hard_stop = None if total_deadline_s is None else self._clock() + total_deadline_s
         redirected = False
         for _hop in range(_MAX_REDIRECTS + 1):
             send_auth = _origin(url) == origin
@@ -300,6 +324,7 @@ class HttpGitHubClient:
                 max_bytes=max_bytes,
                 redirected=redirected,
                 enforce_deadline=enforce_deadline,
+                hard_stop=hard_stop,
             )
             if follow_redirects and reply.status in _REDIRECT_STATUSES:
                 location = reply.headers.get("location")
@@ -309,6 +334,11 @@ class HttpGitHubClient:
                 target = httpx.URL(urljoin(str(url), location))
                 if target.scheme != "https":
                     msg = "GitHub redirected to a non-HTTPS location"
+                    raise GitHubUpstreamError(msg)
+                if redirect_hosts is not None and not _redirect_allowed(
+                    target, redirect_hosts, origin
+                ):
+                    msg = "GitHub redirected to a host that is not allowed"
                     raise GitHubUpstreamError(msg)
                 url = target
                 redirected = True
@@ -361,6 +391,7 @@ class HttpGitHubClient:
         max_bytes: int,
         redirected: bool,
         enforce_deadline: bool,
+        hard_stop: float | None,
     ) -> _Reply:
         headers = {
             "Accept": "application/vnd.github+json",
@@ -372,6 +403,7 @@ class HttpGitHubClient:
         max_attempts = self._settings.github_max_retries + 1
         for attempt in range(max_attempts):
             last = attempt == max_attempts - 1
+            self._check_hard_stop(hard_stop)
             # The handlers only record the failure. Raising happens outside them so that no
             # httpx exception (whose message may embed request details) is chained to what the
             # caller sees, through either ``__cause__`` or ``__context__``.
@@ -379,7 +411,7 @@ class HttpGitHubClient:
             reply: _Reply | None = None
             try:
                 reply = self._send_once(
-                    url, params, headers, max_bytes, redirected, enforce_deadline
+                    url, params, headers, max_bytes, redirected, enforce_deadline, hard_stop
                 )
             except httpx.TimeoutException as exc:
                 failure = ("timeout", type(exc).__name__)
@@ -392,6 +424,7 @@ class HttpGitHubClient:
                 if kind == "http":
                     msg = f"GitHub request failed ({name})"
                     raise GitHubUpstreamError(msg) from None
+                self._check_hard_stop(hard_stop)
                 if last:
                     if kind == "timeout":
                         msg = f"GitHub request timed out after {max_attempts} attempt(s)"
@@ -402,6 +435,7 @@ class HttpGitHubClient:
                 continue
             assert reply is not None  # noqa: S101 - set whenever no failure was recorded
             if reply.status in TRANSIENT_STATUSES and not last:
+                self._check_hard_stop(hard_stop)
                 self._backoff(attempt, f"http {reply.status}")
                 continue
             return reply
@@ -416,6 +450,7 @@ class HttpGitHubClient:
         max_bytes: int,
         redirected: bool,
         enforce_deadline: bool,
+        hard_stop: float | None,
     ) -> _Reply:
         started = self._clock()
         deadline = self._settings.github_timeout_s
@@ -434,8 +469,12 @@ class HttpGitHubClient:
             for chunk in response.iter_bytes():
                 chunks.append(chunk)
                 size += len(chunk)
-                if enforce_deadline and self._clock() - started > deadline:
+                now = self._clock()
+                if enforce_deadline and now - started > deadline:
                     msg = "GitHub response exceeded the per-attempt deadline"
+                    raise _DeadlineExceededError(msg)
+                if hard_stop is not None and now >= hard_stop:
+                    msg = "GitHub response exceeded the overall download deadline"
                     raise _DeadlineExceededError(msg)
                 if size > max_bytes:
                     break
@@ -444,6 +483,11 @@ class HttpGitHubClient:
             if overflow:
                 body = body[:max_bytes]
             return _Reply(response.status_code, response.headers, body, overflow, redirected)
+
+    def _check_hard_stop(self, hard_stop: float | None) -> None:
+        if hard_stop is not None and self._clock() >= hard_stop:
+            msg = "GitHub download exceeded its overall time limit"
+            raise GitHubTimeoutError(msg)
 
     def _backoff(self, attempt: int, reason: str) -> None:
         s = self._settings
