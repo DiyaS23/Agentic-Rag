@@ -181,6 +181,16 @@ def _doc_kind(item: KnowledgeItem) -> str:
     return "incident record" if item.doc_type == "incident" else "troubleshooting document"
 
 
+def knowledge_claim_id(kind: str, job_id: int, number: int | None = None) -> str:
+    """A finding ID unique across the jobs of one run.
+
+    Numbered kinds give ``knowledge.<kind>.<job_id>.<n>`` (``knowledge.doc.2002.1``); fixed kinds
+    give ``knowledge.<kind>.<job_id>`` (``knowledge.none_found.2002``).
+    """
+    base = f"knowledge.{kind}.{job_id}"
+    return base if number is None else f"{base}.{number}"
+
+
 def document_finding(
     item: KnowledgeItem, number: int, job_id: int, redactor: Redactor
 ) -> InvestigationFinding | None:
@@ -192,7 +202,7 @@ def document_finding(
     quoted = _clean(excerpt, MAX_EXCERPT_CHARS, redactor)
     statement = f'The {_doc_kind(item)} {item.doc_id}{where} states: "{quoted}"'
     return InvestigationFinding(
-        finding_id=f"knowledge.doc.{number}",
+        finding_id=knowledge_claim_id("doc", job_id, number),
         job_id=job_id,
         source=SourceType.KNOWLEDGE,
         statement=statement[:MAX_STATEMENT_CHARS],
@@ -209,10 +219,13 @@ def document_finding(
     )
 
 
-def process_finding(finding_id: str, job_id: int, statement: str) -> InvestigationFinding:
-    """A finding about the search itself. It cites nothing, so it is never presented as fact."""
+def process_finding(kind: str, job_id: int, statement: str) -> InvestigationFinding:
+    """A finding about the search itself. It cites nothing, so it is never presented as fact.
+
+    Its ID is ``knowledge.<kind>.<job_id>``, for example ``knowledge.not_searched.2002``.
+    """
     return InvestigationFinding(
-        finding_id=finding_id,
+        finding_id=knowledge_claim_id(kind, job_id),
         job_id=job_id,
         source=SourceType.KNOWLEDGE,
         statement=statement,
@@ -376,7 +389,7 @@ def conflict_findings(
         )
         findings.append(
             InvestigationFinding(
-                finding_id=f"knowledge.conflict.{number}",
+                finding_id=knowledge_claim_id("conflict", job_id, number),
                 job_id=job_id,
                 source=SourceType.KNOWLEDGE,
                 statement=statement[:MAX_STATEMENT_CHARS],
@@ -473,7 +486,7 @@ class KnowledgeRetrievalAgent:
                 "outside the five supported categories or could not be classified."
             )
             body = KnowledgeRetrievalOutput(
-                findings=(process_finding("knowledge.not_searched", job_id, statement),)
+                findings=(process_finding("not_searched", job_id, statement),)
             )
             return self._output(body, AgentStatus.OK, [statement], (), None, started, False), ()
         plan = plan_queries(
@@ -485,7 +498,7 @@ class KnowledgeRetrievalAgent:
         )
         if not plan:
             body = KnowledgeRetrievalOutput(
-                findings=(process_finding("knowledge.no_query", job_id, NO_QUERY_STATEMENT),)
+                findings=(process_finding("no_query", job_id, NO_QUERY_STATEMENT),)
             )
             return self._output(
                 body, AgentStatus.OK, limitations, ("log_facts",), None, started, False
@@ -501,7 +514,7 @@ class KnowledgeRetrievalAgent:
         limitations.extend(self._collection_notes(outcomes, collected))
         if not collected.items:
             body = KnowledgeRetrievalOutput(
-                findings=(process_finding("knowledge.none_found", job_id, NO_KNOWLEDGE_STATEMENT),),
+                findings=(process_finding("none_found", job_id, NO_KNOWLEDGE_STATEMENT),),
                 retrieval_status=statuses,
             )
             return self._output(body, AgentStatus.OK, limitations, (), None, started, False), ()
