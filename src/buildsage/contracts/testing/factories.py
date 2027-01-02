@@ -409,6 +409,11 @@ def make_log_analysis_input(**overrides: Any) -> LogAnalysisInput:
     return LogAnalysisInput(**{**values, **overrides})
 
 
+def make_log_evidence_view() -> tuple[EvidenceItem, ...]:
+    """The log evidence view that backs the default log output (schema 1.2)."""
+    return (log_evidence_item(),)
+
+
 def make_code_investigation_input(**overrides: Any) -> CodeInvestigationInput:
     """Input of the Code Investigation Agent."""
     values: dict[str, Any] = {

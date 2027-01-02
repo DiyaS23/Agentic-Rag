@@ -170,18 +170,31 @@ class LogAnalysisOutput(ContractModel):
 
 # ---- code investigation (A)
 class CodeInvestigationInput(ContractModel):
-    """Input of the Code Investigation Agent. The retriever is injected, not passed here."""
+    """Input of the Code Investigation Agent. The retriever is injected, not passed here.
+
+    Attributes:
+        evidence_view: Optional (schema 1.2). The registered LOG evidence items that
+            ``log_output`` refers to. When non-empty, the agent cites only log IDs that are in
+            this view and drops every other log ID in every role. When empty (legacy callers),
+            the agent cannot tell a registered log ID from a fabricated one. Orchestration
+            passes the view. Only log-source items are allowed and IDs are unique.
+    """
 
     job: FailedJob
     classification: FailureClassification
     log_output: LogAnalysisOutput
     repository: RepositoryRef
     commit_sha: CommitSha
+    evidence_view: tuple[EvidenceItem, ...] = ()
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         if self.classification.job_id != self.job.job_id:
             msg = "classification belongs to a different job"
+            raise ValueError(msg)
+        _unique([e.evidence_id for e in self.evidence_view], "evidence_id in evidence_view")
+        if any(e.source_type is not SourceType.LOG for e in self.evidence_view):
+            msg = "evidence_view of the code investigation input may hold log evidence only"
             raise ValueError(msg)
         return self
 

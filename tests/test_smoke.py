@@ -13,7 +13,7 @@ def test_package_imports() -> None:
 
 
 def test_schema_version_is_defined() -> None:
-    assert SCHEMA_VERSION == "1.1"
+    assert SCHEMA_VERSION == "1.2"
 
 
 def test_every_layout_package_is_importable() -> None:

@@ -8,7 +8,7 @@ crosses a module, agent, API or storage boundary is a model from this package.
 
 | Module | Contents |
 |---|---|
-| `version.py` | `SCHEMA_VERSION` (1.0) |
+| `version.py` | `SCHEMA_VERSION` (1.2) |
 | `enums.py` | `FailureCategory` (exactly five), `EpistemicStatus` (three values), `ValidationOutcome`, ... |
 | `evidence.py` | `EvidenceReference` union (`LogRef`, `CodeRef`, `KnowledgeRef`), `EvidenceItem`, `Citation`, `derive_evidence_id` |
 | `retrieval.py` | `RetrievalQuery`, `RetrievalResult`, `RetrievalResponse`, filters, the `Retriever` protocol |
@@ -32,6 +32,11 @@ failures and builds `FailedJob.from_workflow_job(job)`.
 **Archives.** `GitHubClient.download_repository_archive(repository, ref, max_bytes=...)` (schema
 1.1, OD-19) returns the gzip tarball at `ref`, read-only, at most `max_bytes + 1` bytes. The Code
 RAG GitHub archive source extracts it with safety checks.
+
+**Log evidence view.** `CodeInvestigationInput.evidence_view` (schema 1.2, optional, default empty)
+holds the registered LOG `EvidenceItem`s behind `log_output`. Only log items, unique IDs. When it is
+non-empty the Code Investigation Agent drops every log ID that is not in it, in every role. When it
+is empty (legacy callers) that check is not possible, so orchestration must pass it.
 
 **Synchronous protocols.** Calls block. The API must run them off FastAPI's event loop (worker
 thread, thread pool or a plain `def` endpoint). See `docs/decisions.md`.
