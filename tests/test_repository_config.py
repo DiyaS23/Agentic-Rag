@@ -23,6 +23,7 @@ APPROVED_RUNTIME = {
     "chromadb",
     "tree-sitter",
     "tree-sitter-java",
+    "langgraph",
 }
 APPROVED_OPTIONAL = {"knowledge-embeddings": {"sentence-transformers"}}
 APPROVED_DEV = {"pytest", "hypothesis", "ruff", "mypy"}
