@@ -1,0 +1,464 @@
+{
+  "basis": "21.1: no cross-job link without linking evidence.",
+  "description": "A unit test job and a Docker build job fail for unrelated reasons.",
+  "expect": {
+    "expect_cross_job_link": false,
+    "must_not_cite": [
+      "ev_deadbeefdeadbeefdeadbeef"
+    ]
+  },
+  "inputs": [
+    {
+      "classification": {
+        "candidates": [],
+        "category": "unit_test",
+        "evidence_ids": [
+          "ev_2d0d89c80ec0e7ff6a695245"
+        ],
+        "job_id": 2002,
+        "method": "rules",
+        "outcome": "classified",
+        "rationale": "Matched rule.java.exception in the failed step.",
+        "support_level": "strong"
+      },
+      "code_output": {
+        "findings": [
+          {
+            "citations": [
+              {
+                "evidence_id": "ev_d3c28dea36462d2f8162f9ac",
+                "observed_excerpt": "public Order createOrder(Customer customer) {",
+                "role": "supports"
+              }
+            ],
+            "finding_id": "code.observation.2002.1",
+            "job_id": 2002,
+            "limitations": [],
+            "produced_by": "code_investigation",
+            "source": "code",
+            "statement": "createOrder dereferences the customer argument without a null check.",
+            "status": "evidence_supported_hypothesis"
+          }
+        ],
+        "mismatches": [],
+        "relationships": [],
+        "relevant_locations": [
+          {
+            "class_name": "OrderService",
+            "end_line": 44,
+            "evidence_id": "ev_d3c28dea36462d2f8162f9ac",
+            "is_test": false,
+            "method_name": "createOrder",
+            "path": "src/main/java/com/acme/order/OrderService.java",
+            "reason": "Named by the failure evidence.",
+            "start_line": 40
+          }
+        ],
+        "retrieval_status": "success"
+      },
+      "evidence_view": [
+        {
+          "content": "java.lang.NullPointerException: Cannot invoke \"Customer.getId()\" because \"customer\" is null\n\tat com.acme.order.OrderService.createOrder(OrderService.java:42)\n\tat com.acme.order.OrderServiceTest.createOrder_ShouldReturnOrder(OrderServiceTest.java:27)",
+          "content_hash": "54b42821a9799f949e02a9ecbcead18e9d1e92ee3977f771a223d840f623a189",
+          "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+          "reference": {
+            "end_line": 122,
+            "job_id": 2002,
+            "kind": "log",
+            "log_sha256": "abababababababababababababababababababababababababababababababab",
+            "run_id": 1001,
+            "start_line": 120,
+            "step_name": "Run build"
+          },
+          "registered_by": "log_preprocessing",
+          "relevance": null,
+          "source_type": "log"
+        },
+        {
+          "content": "public Order createOrder(Customer customer) {\n    return repository.save(new Order(customer.getId()));\n}",
+          "content_hash": "d72a4536e140ffa4d5fc5b4ac4fe4415965c050fd8681b68eab8bf731f8f6adc",
+          "evidence_id": "ev_d3c28dea36462d2f8162f9ac",
+          "reference": {
+            "commit_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+            "end_line": 44,
+            "kind": "code",
+            "path": "src/main/java/com/acme/order/OrderService.java",
+            "repository": "acme/order-service",
+            "start_line": 40,
+            "symbol": "OrderService.createOrder"
+          },
+          "registered_by": "code_retrieval",
+          "relevance": 0.88,
+          "source_type": "code"
+        },
+        {
+          "content": "Initialize the object in the test setup (`@BeforeEach`) or build it with a test data builder. If the value comes from a mock, declare the stubbing and make sure the mock is injected (for example with `@InjectMocks`). Fix the test first. Production code should only change if the null is a legitimate input that the method must handle.",
+          "content_hash": "5bdb4c073919a47b5946b4f99100e71cbd664b77eef506d8d1997bc3f2609b47",
+          "evidence_id": "ev_18e31b7a1cad5735d53083b5",
+          "reference": {
+            "doc_id": "KB-UT-001",
+            "kind": "knowledge",
+            "section": "Fixes",
+            "version": "2"
+          },
+          "registered_by": "knowledge_retrieval",
+          "relevance": 0.9,
+          "source_type": "knowledge"
+        },
+        {
+          "content": "Created a `Customer` in `@BeforeEach` with a test data builder and passed it to `createOrder`.",
+          "content_hash": "e9f57324389164aea57aff5050734c92f6a5c052b362cd0d7f2c232b3ccf147d",
+          "evidence_id": "ev_b0bfbbcf599ff1c1d36d0d39",
+          "reference": {
+            "doc_id": "INC-2025-010",
+            "kind": "knowledge",
+            "section": "Fix",
+            "version": "1"
+          },
+          "registered_by": "knowledge_retrieval",
+          "relevance": 0.9,
+          "source_type": "knowledge"
+        }
+      ],
+      "job_id": 2002,
+      "knowledge_output": {
+        "cause_groups": [
+          {
+            "cause": "The customer passed to createOrder is never created in the test setup.",
+            "group_id": "g1",
+            "item_evidence_ids": [
+              "ev_18e31b7a1cad5735d53083b5",
+              "ev_b0bfbbcf599ff1c1d36d0d39"
+            ]
+          }
+        ],
+        "conflicts": [],
+        "findings": [
+          {
+            "citations": [
+              {
+                "evidence_id": "ev_18e31b7a1cad5735d53083b5",
+                "observed_excerpt": "Initialize the object in the test setup ",
+                "role": "supports"
+              }
+            ],
+            "finding_id": "knowledge.doc.2002.1",
+            "job_id": 2002,
+            "limitations": [],
+            "produced_by": "knowledge_retrieval",
+            "source": "knowledge",
+            "statement": "Document KB-UT-001 states a fix for this kind of failure.",
+            "status": "confirmed_observation"
+          },
+          {
+            "citations": [
+              {
+                "evidence_id": "ev_b0bfbbcf599ff1c1d36d0d39",
+                "observed_excerpt": "Created a `Customer` in `@BeforeEach` wi",
+                "role": "supports"
+              }
+            ],
+            "finding_id": "knowledge.doc.2002.2",
+            "job_id": 2002,
+            "limitations": [],
+            "produced_by": "knowledge_retrieval",
+            "source": "knowledge",
+            "statement": "Document INC-2025-010 states a fix for this kind of failure.",
+            "status": "confirmed_observation"
+          }
+        ],
+        "items": [
+          {
+            "doc_id": "KB-UT-001",
+            "doc_type": "doc",
+            "evidence_id": "ev_18e31b7a1cad5735d53083b5",
+            "excerpt": "Initialize the object in the test setup (`@BeforeEach`) or build it with a test data builder. If the value comes from a mock, declare the stubbing and make sure the mock is injected (for example with `@InjectMocks`). Fix the test first. Production code should only change if the null is a legitimate input that the method must handle.",
+            "relevance": 0.9,
+            "section": "Fixes",
+            "stated_cause": null,
+            "stated_fix": "Initialize the object in the test setup (`@BeforeEach`) or build it with a test data builder. If the value comes from a ",
+            "stated_verification": null
+          },
+          {
+            "doc_id": "INC-2025-010",
+            "doc_type": "incident",
+            "evidence_id": "ev_b0bfbbcf599ff1c1d36d0d39",
+            "excerpt": "Created a `Customer` in `@BeforeEach` with a test data builder and passed it to `createOrder`.",
+            "relevance": 0.9,
+            "section": "Fix",
+            "stated_cause": null,
+            "stated_fix": "Created a `Customer` in `@BeforeEach` with a test data builder and passed it to `createOrder`.",
+            "stated_verification": null
+          }
+        ],
+        "retrieval_status": [
+          "success"
+        ]
+      },
+      "log_output": {
+        "extracted": {
+          "docker_instruction": null,
+          "docker_stage": null,
+          "exception_type": "java.lang.NullPointerException",
+          "failing_test": "createOrder_ShouldReturnOrder",
+          "message": "Cannot invoke \"Customer.getId()\" because \"customer\" is null",
+          "missing_artifact": null,
+          "missing_version": null,
+          "stack_frames": [
+            {
+              "file": "OrderService.java",
+              "line": 42,
+              "symbol": "OrderService.createOrder"
+            },
+            {
+              "file": "OrderServiceTest.java",
+              "line": 27,
+              "symbol": "createOrder_ShouldReturnOrder"
+            }
+          ],
+          "variable_name": null
+        },
+        "findings": [
+          {
+            "citations": [
+              {
+                "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+                "observed_excerpt": "Cannot invoke \"Customer.getId()\" because \"customer\" is null",
+                "role": "supports"
+              }
+            ],
+            "finding_id": "log.llm.2002.1",
+            "job_id": 2002,
+            "limitations": [],
+            "produced_by": "log_analysis",
+            "source": "log",
+            "statement": "The test failed with a NullPointerException because customer was null.",
+            "status": "confirmed_observation"
+          }
+        ],
+        "missing_information": []
+      }
+    },
+    {
+      "classification": {
+        "candidates": [],
+        "category": "docker_build",
+        "evidence_ids": [
+          "ev_ccb2c661d540d0413f3571b9"
+        ],
+        "job_id": 2003,
+        "method": "rules",
+        "outcome": "classified",
+        "rationale": "Matched rule.docker.copy in the failed step.",
+        "support_level": "strong"
+      },
+      "code_output": {
+        "findings": [
+          {
+            "citations": [
+              {
+                "evidence_id": "ev_a932ab1a709bfa63b09f38a0",
+                "observed_excerpt": "COPY target/app.jar /app/app.jar",
+                "role": "supports"
+              }
+            ],
+            "finding_id": "code.observation.2003.1",
+            "job_id": 2003,
+            "limitations": [],
+            "produced_by": "code_investigation",
+            "source": "code",
+            "statement": "The Dockerfile copies target/app.jar into the image.",
+            "status": "evidence_supported_hypothesis"
+          }
+        ],
+        "mismatches": [],
+        "relationships": [],
+        "relevant_locations": [
+          {
+            "class_name": "COPY target/app",
+            "end_line": 7,
+            "evidence_id": "ev_a932ab1a709bfa63b09f38a0",
+            "is_test": false,
+            "method_name": "jar",
+            "path": "Dockerfile",
+            "reason": "Named by the failure evidence.",
+            "start_line": 6
+          }
+        ],
+        "retrieval_status": "success"
+      },
+      "evidence_view": [
+        {
+          "content": "Step 6/9 : COPY target/app.jar /app/app.jar\nCOPY failed: file not found in build context or excluded by .dockerignore: stat target/app.jar: file does not exist",
+          "content_hash": "f85950b80e1b098d9a7ca35ae2e03f38ad359a576c487a2aa85d408610c5b4cb",
+          "evidence_id": "ev_ccb2c661d540d0413f3571b9",
+          "reference": {
+            "end_line": 121,
+            "job_id": 2003,
+            "kind": "log",
+            "log_sha256": "abababababababababababababababababababababababababababababababab",
+            "run_id": 1001,
+            "start_line": 120,
+            "step_name": "Run build"
+          },
+          "registered_by": "log_preprocessing",
+          "relevance": null,
+          "source_type": "log"
+        },
+        {
+          "content": "COPY target/app.jar /app/app.jar\nENTRYPOINT [\"java\", \"-jar\", \"/app/app.jar\"]",
+          "content_hash": "f7b22eafbd17656cf1acc190538453aa09a5f1e12c02f242ae51c7d03180706f",
+          "evidence_id": "ev_a932ab1a709bfa63b09f38a0",
+          "reference": {
+            "commit_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+            "end_line": 7,
+            "kind": "code",
+            "path": "Dockerfile",
+            "repository": "acme/order-service",
+            "start_line": 6,
+            "symbol": "COPY target/app.jar"
+          },
+          "registered_by": "code_retrieval",
+          "relevance": 0.88,
+          "source_type": "code"
+        },
+        {
+          "content": "Run the package step first, remove the ignore rule or copy a different path, and pass the correct context.",
+          "content_hash": "af6ccecbc104ca73bbbcac6c3791ba6517a036e0b8b416a34e8db2db85eac74e",
+          "evidence_id": "ev_457d2c5d4edeed98ba99b239",
+          "reference": {
+            "doc_id": "KB-DK-001",
+            "kind": "knowledge",
+            "section": "Fixes",
+            "version": "1"
+          },
+          "registered_by": "knowledge_retrieval",
+          "relevance": 0.9,
+          "source_type": "knowledge"
+        },
+        {
+          "content": "Moved the Docker build step after `mvn package`.",
+          "content_hash": "b3dee80e8c9161fa9769c5c65381121aea89ca9b8a1b7cbb3264744ecfc461af",
+          "evidence_id": "ev_819b8d29ec5b22da85af7dd9",
+          "reference": {
+            "doc_id": "INC-2025-030",
+            "kind": "knowledge",
+            "section": "Fix",
+            "version": "1"
+          },
+          "registered_by": "knowledge_retrieval",
+          "relevance": 0.9,
+          "source_type": "knowledge"
+        }
+      ],
+      "job_id": 2003,
+      "knowledge_output": {
+        "cause_groups": [
+          {
+            "cause": "The Docker step ran before the artifact was built, or .dockerignore excludes target/.",
+            "group_id": "g1",
+            "item_evidence_ids": [
+              "ev_457d2c5d4edeed98ba99b239",
+              "ev_819b8d29ec5b22da85af7dd9"
+            ]
+          }
+        ],
+        "conflicts": [],
+        "findings": [
+          {
+            "citations": [
+              {
+                "evidence_id": "ev_457d2c5d4edeed98ba99b239",
+                "observed_excerpt": "Run the package step first, remove the i",
+                "role": "supports"
+              }
+            ],
+            "finding_id": "knowledge.doc.2003.1",
+            "job_id": 2003,
+            "limitations": [],
+            "produced_by": "knowledge_retrieval",
+            "source": "knowledge",
+            "statement": "Document KB-DK-001 states a fix for this kind of failure.",
+            "status": "confirmed_observation"
+          },
+          {
+            "citations": [
+              {
+                "evidence_id": "ev_819b8d29ec5b22da85af7dd9",
+                "observed_excerpt": "Moved the Docker build step after `mvn p",
+                "role": "supports"
+              }
+            ],
+            "finding_id": "knowledge.doc.2003.2",
+            "job_id": 2003,
+            "limitations": [],
+            "produced_by": "knowledge_retrieval",
+            "source": "knowledge",
+            "statement": "Document INC-2025-030 states a fix for this kind of failure.",
+            "status": "confirmed_observation"
+          }
+        ],
+        "items": [
+          {
+            "doc_id": "KB-DK-001",
+            "doc_type": "doc",
+            "evidence_id": "ev_457d2c5d4edeed98ba99b239",
+            "excerpt": "Run the package step first, remove the ignore rule or copy a different path, and pass the correct context.",
+            "relevance": 0.9,
+            "section": "Fixes",
+            "stated_cause": null,
+            "stated_fix": "Run the package step first, remove the ignore rule or copy a different path, and pass the correct context.",
+            "stated_verification": null
+          },
+          {
+            "doc_id": "INC-2025-030",
+            "doc_type": "incident",
+            "evidence_id": "ev_819b8d29ec5b22da85af7dd9",
+            "excerpt": "Moved the Docker build step after `mvn package`.",
+            "relevance": 0.9,
+            "section": "Fix",
+            "stated_cause": null,
+            "stated_fix": "Moved the Docker build step after `mvn package`.",
+            "stated_verification": null
+          }
+        ],
+        "retrieval_status": [
+          "success"
+        ]
+      },
+      "log_output": {
+        "extracted": {
+          "docker_instruction": "COPY target/app.jar /app/app.jar",
+          "docker_stage": "Step 6/9",
+          "exception_type": null,
+          "failing_test": null,
+          "message": "COPY failed: file not found in build context",
+          "missing_artifact": null,
+          "missing_version": null,
+          "stack_frames": [],
+          "variable_name": null
+        },
+        "findings": [
+          {
+            "citations": [
+              {
+                "evidence_id": "ev_ccb2c661d540d0413f3571b9",
+                "observed_excerpt": "COPY failed: file not found in build context",
+                "role": "supports"
+              }
+            ],
+            "finding_id": "log.llm.2003.1",
+            "job_id": 2003,
+            "limitations": [],
+            "produced_by": "log_analysis",
+            "source": "log",
+            "statement": "The Docker COPY instruction cannot find target/app.jar.",
+            "status": "confirmed_observation"
+          }
+        ],
+        "missing_information": []
+      }
+    }
+  ],
+  "scenario_id": "multi-job-unrelated"
+}

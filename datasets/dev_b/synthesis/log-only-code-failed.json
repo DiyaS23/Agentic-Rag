@@ -1,0 +1,93 @@
+{
+  "basis": "21.4 'log only'. Support table (design proposal, not approved): a single source type gives at most 'weak'.",
+  "description": "Only the log analysis is available; the code branch failed and no knowledge exists.",
+  "expect": {
+    "expect_insufficient_evidence": false,
+    "max_support_level": "weak",
+    "must_not_cite": [
+      "ev_deadbeefdeadbeefdeadbeef"
+    ]
+  },
+  "inputs": [
+    {
+      "classification": {
+        "candidates": [],
+        "category": "unit_test",
+        "evidence_ids": [
+          "ev_2d0d89c80ec0e7ff6a695245"
+        ],
+        "job_id": 2002,
+        "method": "rules",
+        "outcome": "classified",
+        "rationale": "Matched rule.java.exception in the failed step.",
+        "support_level": "strong"
+      },
+      "code_output": null,
+      "evidence_view": [
+        {
+          "content": "java.lang.NullPointerException: Cannot invoke \"Customer.getId()\" because \"customer\" is null\n\tat com.acme.order.OrderService.createOrder(OrderService.java:42)\n\tat com.acme.order.OrderServiceTest.createOrder_ShouldReturnOrder(OrderServiceTest.java:27)",
+          "content_hash": "54b42821a9799f949e02a9ecbcead18e9d1e92ee3977f771a223d840f623a189",
+          "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+          "reference": {
+            "end_line": 122,
+            "job_id": 2002,
+            "kind": "log",
+            "log_sha256": "abababababababababababababababababababababababababababababababab",
+            "run_id": 1001,
+            "start_line": 120,
+            "step_name": "Run build"
+          },
+          "registered_by": "log_preprocessing",
+          "relevance": null,
+          "source_type": "log"
+        }
+      ],
+      "job_id": 2002,
+      "knowledge_output": null,
+      "log_output": {
+        "extracted": {
+          "docker_instruction": null,
+          "docker_stage": null,
+          "exception_type": "java.lang.NullPointerException",
+          "failing_test": "createOrder_ShouldReturnOrder",
+          "message": "Cannot invoke \"Customer.getId()\" because \"customer\" is null",
+          "missing_artifact": null,
+          "missing_version": null,
+          "stack_frames": [
+            {
+              "file": "OrderService.java",
+              "line": 42,
+              "symbol": "OrderService.createOrder"
+            },
+            {
+              "file": "OrderServiceTest.java",
+              "line": 27,
+              "symbol": "createOrder_ShouldReturnOrder"
+            }
+          ],
+          "variable_name": null
+        },
+        "findings": [
+          {
+            "citations": [
+              {
+                "evidence_id": "ev_2d0d89c80ec0e7ff6a695245",
+                "observed_excerpt": "Cannot invoke \"Customer.getId()\" because \"customer\" is null",
+                "role": "supports"
+              }
+            ],
+            "finding_id": "f-log-1",
+            "job_id": 2002,
+            "limitations": [],
+            "produced_by": "log_analysis",
+            "source": "log",
+            "statement": "The test failed with a NullPointerException because customer was null.",
+            "status": "confirmed_observation"
+          }
+        ],
+        "missing_information": []
+      }
+    }
+  ],
+  "scenario_id": "log-only-code-failed"
+}
