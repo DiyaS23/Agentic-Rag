@@ -761,6 +761,46 @@
         "executionId": "c0d2762c-04a7-494d-97fa-206ca62c5c2d",
         "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
         "timestamp": 1798634205245
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802393010
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802965765
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798888819620
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889088174
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889411028
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889831716
+      },
+      {
+        "executionId": "6c7f2f96-52f3-4207-a7f8-24c51508bfa8",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798896157891
+      },
+      {
+        "executionId": "6c7f2f96-52f3-4207-a7f8-24c51508bfa8",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798897664959
       }
     ],
     "15.3 Add behaviour tests for the Code Investigation Agent with stubs": [
@@ -809,6 +849,16 @@
         "executionId": "11d2d6d5-ae8d-4f48-89ee-15b74193bcab",
         "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
         "timestamp": 1798710814586
+      },
+      {
+        "executionId": "9274da3f-f1f4-49b0-b07c-9c59fa8d40a4",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798796969843
+      },
+      {
+        "executionId": "9274da3f-f1f4-49b0-b07c-9c59fa8d40a4",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798797765783
       }
     ],
     "9.9 Implement the ChromaDB code index": [
@@ -888,6 +938,16 @@
         "executionId": "11d2d6d5-ae8d-4f48-89ee-15b74193bcab",
         "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
         "timestamp": 1798712294170
+      },
+      {
+        "executionId": "13a6bdfd-b423-4b38-b150-3c52521d8e82",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798892614461
+      },
+      {
+        "executionId": "13a6bdfd-b423-4b38-b150-3c52521d8e82",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798893334102
       }
     ],
     "10. Code-aware retrieval and evaluation (Developer A)": [
@@ -914,6 +974,643 @@
         "executionId": "11d2d6d5-ae8d-4f48-89ee-15b74193bcab",
         "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
         "timestamp": 1798712819576
+      }
+    ],
+    "20.1 Implement the evidence registry": [
+      {
+        "executionId": "4a81ae32-4687-48e3-acf3-2bc41d328e2a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798798095819
+      },
+      {
+        "executionId": "07852fce-c0ab-4962-a0ec-3f4f9f14ed69",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798799423679
+      },
+      {
+        "executionId": "07852fce-c0ab-4962-a0ec-3f4f9f14ed69",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798800184654
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802392808
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802989821
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798888317006
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889088675
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889410804
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891030880
+      }
+    ],
+    "20.2 Implement the evidence validator rules": [
+      {
+        "executionId": "4a81ae32-4687-48e3-acf3-2bc41d328e2a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798798404382
+      },
+      {
+        "executionId": "07852fce-c0ab-4962-a0ec-3f4f9f14ed69",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798799423732
+      },
+      {
+        "executionId": "07852fce-c0ab-4962-a0ec-3f4f9f14ed69",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798800185618
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802392868
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802990837
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798888317049
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889090127
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889410837
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889449788
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891031642
+      }
+    ],
+    "20.3 Write the property test for confirmed-observation excerpt containment": [
+      {
+        "executionId": "4a81ae32-4687-48e3-acf3-2bc41d328e2a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798798952557
+      },
+      {
+        "executionId": "07852fce-c0ab-4962-a0ec-3f4f9f14ed69",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798799423763
+      },
+      {
+        "executionId": "07852fce-c0ab-4962-a0ec-3f4f9f14ed69",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798800186548
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802392908
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802413934
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798888317105
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889090622
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889410883
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891032898
+      }
+    ],
+    "20.4 Write the property test for evidence validator reference rules": [
+      {
+        "executionId": "4a81ae32-4687-48e3-acf3-2bc41d328e2a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798798960361
+      },
+      {
+        "executionId": "07852fce-c0ab-4962-a0ec-3f4f9f14ed69",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798799423813
+      },
+      {
+        "executionId": "07852fce-c0ab-4962-a0ec-3f4f9f14ed69",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798800188037
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802392939
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802991844
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798888317137
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889092152
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889410949
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891033326
+      }
+    ],
+    "20.5 Write the property test for validator determinism and idempotence": [
+      {
+        "executionId": "4a81ae32-4687-48e3-acf3-2bc41d328e2a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798798966562
+      },
+      {
+        "executionId": "07852fce-c0ab-4962-a0ec-3f4f9f14ed69",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798799423849
+      },
+      {
+        "executionId": "07852fce-c0ab-4962-a0ec-3f4f9f14ed69",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798800188624
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802392971
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802992181
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798888317164
+      },
+      {
+        "executionId": "b24f36f8-6495-43e5-bf85-d4ad77dfcedc",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889092625
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889410994
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891034006
+      }
+    ],
+    "18.1 Write the property test for agent output totality": [
+      {
+        "executionId": "07852fce-c0ab-4962-a0ec-3f4f9f14ed69",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798799423888
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802392744
+      },
+      {
+        "executionId": "32a47d38-08b8-4047-9009-8d9643015f32",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798802988782
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889410758
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798890903675
+      }
+    ],
+    "18.2 Add prompt-injection tests for all four agents": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798889882815
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798890891756
+      }
+    ],
+    "18. Cross-agent tests (Shared)": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798890903739
+      }
+    ],
+    "11.1 Specify the knowledge document and incident format": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798890993289
+      }
+    ],
+    "11.2 Prepare the original troubleshooting guides": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798890994607
+      }
+    ],
+    "11.3 Prepare the synthetic previous incident records": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798890995215
+      }
+    ],
+    "11.4 Prepare the knowledge retrieval queries and expected results": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798890996216
+      }
+    ],
+    "11.5 Prepare the mock upstream investigation outputs": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798890997272
+      }
+    ],
+    "11.6 Prepare the recommendation evaluation scenarios": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798890998205
+      }
+    ],
+    "11.7 Add the Developer B dataset validation tests": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798890999474
+      }
+    ],
+    "11. Developer B synthetic dataset preparation (tasks to prepare data, not generated now)": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798890999535
+      }
+    ],
+    "12.1 Implement the corpus loader": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891000213
+      }
+    ],
+    "12.2 Implement the document validator": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891001219
+      }
+    ],
+    "12.3 Write the property test for knowledge document validation": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891001707
+      }
+    ],
+    "12.4 Implement document preprocessing and the section chunker": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891003211
+      }
+    ],
+    "12.5 Implement the knowledge metadata builder": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891004033
+      }
+    ],
+    "12.6 Implement the knowledge embedder adapter": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891005206
+      }
+    ],
+    "12.7 Implement the ChromaDB knowledge index": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891005702
+      }
+    ],
+    "12.8 Write the property test for knowledge ingestion idempotence": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891007309
+      }
+    ],
+    "12.9 Add the knowledge ingestion command": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891007722
+      }
+    ],
+    "12. Knowledge ingestion and indexing (Developer B)": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891007777
+      }
+    ],
+    "13.1 Implement the knowledge retriever with relevance filtering": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891008706
+      }
+    ],
+    "13.2 Write the property test for knowledge chunk provenance": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891009700
+      }
+    ],
+    "13.3 Register the knowledge retriever in the shared contract suites": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891010710
+      }
+    ],
+    "13.4 Implement the knowledge retrieval evaluation harness": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891011701
+      }
+    ],
+    "13.5 Run the knowledge retrieval baseline and model comparison": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891012958
+      }
+    ],
+    "13. Knowledge retrieval and evaluation (Developer B)": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891012991
+      }
+    ],
+    "16.1 Implement query templates and per-type queries": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891013760
+      }
+    ],
+    "16.2 Implement cause grouping, conflict detection, and scoped findings": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891014701
+      }
+    ],
+    "16.3 Add behaviour tests for the Knowledge Retrieval Agent with stubs": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891015714
+      }
+    ],
+    "16.4 Add behaviour tests for the Knowledge Retrieval Agent with the real Knowledge RAG": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891016952
+      }
+    ],
+    "16. Knowledge Retrieval Agent (Developer B)": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891016984
+      }
+    ],
+    "17.1 Implement input handling and the recommendation prompt": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891017701
+      }
+    ],
+    "17.2 Implement the recommendation guard and evidence association": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891018709
+      }
+    ],
+    "17.3 Write the property test for fix recommendation invariants": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891019696
+      }
+    ],
+    "17.4 Write the property test for fix recommendation with absent inputs": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891020708
+      }
+    ],
+    "17.5 Add behaviour tests for the Fix Recommendation Agent": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891021706
+      }
+    ],
+    "17.6 Implement the recommendation evaluation harness": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891022110
+      }
+    ],
+    "17. Fix Recommendation Agent (Developer B)": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891022146
+      }
+    ],
+    "20. Evidence validation (Shared, lead A, reviewer B)": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891034041
+      }
+    ],
+    "23.1 Implement the investigation state and reducers": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891079378
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891282512
+      }
+    ],
+    "23.2 Implement the node wrapper": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891301547
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891529985
+      }
+    ],
+    "23.3 Implement the graph definition and routing with injectable nodes": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891552825
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891960915
+      },
+      {
+        "executionId": "13a6bdfd-b423-4b38-b150-3c52521d8e82",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798892614645
+      },
+      {
+        "executionId": "13a6bdfd-b423-4b38-b150-3c52521d8e82",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798893334276
+      },
+      {
+        "executionId": "13a6bdfd-b423-4b38-b150-3c52521d8e82",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798893740624
+      },
+      {
+        "executionId": "13a6bdfd-b423-4b38-b150-3c52521d8e82",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798893960484
+      }
+    ],
+    "23.4 Write the property test for partial-result propagation": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891977593
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798892115515
+      }
+    ],
+    "23.5 Write the property test for branch isolation": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891983851
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798892116534
+      }
+    ],
+    "23.6 Write the property test for bounded termination with step records": [
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798891991615
+      },
+      {
+        "executionId": "929d5e7f-ec3e-4b9b-bbe3-e946a245714a",
+        "chatSessionId": "sess_8422f30a-3971-45c0-80b8-745affc45230",
+        "timestamp": 1798892116834
       }
     ]
   }

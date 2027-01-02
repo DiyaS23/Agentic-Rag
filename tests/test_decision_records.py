@@ -95,7 +95,8 @@ def test_od2_records_the_phase_2_dependencies() -> None:
     assert "sentence-transformers==6.3.0" in row
     assert "knowledge-embeddings" in row
     assert "approved by both developers" in row
-    for later in ("LangGraph", "FastAPI", "Streamlit"):
+    assert "`langgraph`" in row  # approved in Phase 3 (OD-10)
+    for later in ("FastAPI", "Streamlit"):
         assert later in row
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "Phase 1 foundation only" in pyproject
@@ -120,3 +121,16 @@ def test_production_and_test_registration_are_recorded_separately() -> None:
     assert "src/buildsage/knowledge_rag/registration.py" in production
     assert "test-only" in tests
     assert "never imports them" in tests
+
+
+def test_od10_is_approved_and_no_longer_pending() -> None:
+    approved = DECISIONS.split("## Approved")[1].split("## Provisional")[0]
+    assert "| OD-10 " in approved
+    row = _row("OD-10")
+    assert "parallel branches" in row
+    assert "no LangGraph checkpointer" in row
+    assert "Approved by both developers" in row
+    pending = DECISIONS.split("## Still pending")[1]
+    assert "OD-10" not in pending
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert '"langgraph==' in pyproject

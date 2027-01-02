@@ -625,7 +625,7 @@ flowchart TD
     VR --> FR[fetch_run]
     FR -->|GitHub error / not failed| FIN_ERR
     FR --> CJ[collect_jobs_and_logs]
-    CJ -->|GitHub error before any job| FIN_ERR
+    CJ -->|no jobs, error recorded| SY
     CJ --> PP[preprocess_logs]
     PP --> CL[classify_failures]
     CL --> RT{route_after_classification}
@@ -649,6 +649,8 @@ flowchart TD
     FIN_ERR --> PS
     PS --> END([END])
 ```
+
+A GitHub failure after the run is loaded (for example while listing jobs) does not go to `finalize_error`. `collect_jobs_and_logs` records the error, the run continues with no jobs, and the report is partial (FR-15.7, and the failure table below). `finalize_error` is only for failures before run data exists.
 
 ### Investigation State
 
@@ -1283,7 +1285,7 @@ These properties come from the prework classification. Criteria classified as EX
 - Claims citing an ID not in the registry are excluded as `unsupported_conclusion`.
 - Claims with status `confirmed_observation` or `evidence_supported_hypothesis` and no `supports` citation are excluded as `unsupported_conclusion`.
 - Claims with status `unverified_possibility` and only valid or no citations are kept.
-- Every excluded or downgraded claim has exactly one entry in the validation summary.
+- The validation summary has exactly one entry per input claim. Excluded or downgraded claims are identifiable by their outcome and reason.
 
 **Validates: Requirements 16.3, 16.4, 16.5, 16.6, 16.14**
 

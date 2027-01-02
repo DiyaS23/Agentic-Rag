@@ -625,7 +625,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
 
   - [x] 10.3 Register the code retriever in the shared contract suites
     - **Owner:** A | **Depends on:** 10.1, 10.2, 2.10, 2.11
-    - **Files:** `tests/code_rag/conftest.py` (retriever factory registration)
+    - **Files:** `tests/code_rag/contract_registration.py` (retriever factory registration)
     - **Done when:** P11 and P12 pass for the real `CodeRetriever` with `FakeEmbedder` (integration point I-1).
     - **Tests:** The P11 and P12 suites.
     - _Requirements: 10.10, 7.2, 7.8_
@@ -648,9 +648,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
 
 #### Developer B: Knowledge RAG and Recommendation Intelligence
 
-- [ ] 11. Developer B synthetic dataset preparation (tasks to prepare data, not generated now)
+- [x] 11. Developer B synthetic dataset preparation (tasks to prepare data, not generated now)
 
-  - [ ] 11.1 Specify the knowledge document and incident format
+  - [x] 11.1 Specify the knowledge document and incident format
     - **Owner:** B | **Depends on:** 1.1 | **Prereqs:** Q-8
     - **Files:** `knowledge_base/FORMAT.md`
     - **Output:** Front-matter fields (`doc_id`, `title`, `doc_type`, `categories`, `version`, `error_signatures`, `status`), guide section conventions, and incident sections (Symptoms, Error Signature, Root Cause, Fix, Verification, Notes).
@@ -658,7 +658,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** None.
     - _Requirements: 8.2, 8.5_
 
-  - [ ] 11.2 Prepare the original troubleshooting guides
+  - [x] 11.2 Prepare the original troubleshooting guides
     - **Owner:** B | **Depends on:** 11.1
     - **Files:** `knowledge_base/guides/*.md`
     - **Output:** Original guides for all five categories. Each has several causes, fixes, and verification procedures for similar errors, including overlapping, conflicting, incomplete, irrelevant, and deprecated documents. A separate `knowledge_base/invalid/` holds documents with missing metadata and duplicate IDs, used for validation tests.
@@ -666,7 +666,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** 11.7.
     - _Requirements: 22.5, 30.9_
 
-  - [ ] 11.3 Prepare the synthetic previous incident records
+  - [x] 11.3 Prepare the synthetic previous incident records
     - **Owner:** B | **Depends on:** 11.1
     - **Files:** `knowledge_base/incidents/*.md`
     - **Output:** Incidents for all five categories, including the null-customer `createOrder` incident, incidents with the same error signature but different causes, duplicate-information incidents, and incidents with prompt-injection text.
@@ -674,7 +674,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** 11.7.
     - _Requirements: 22.5, 30.9, 8.9_
 
-  - [ ] 11.4 Prepare the knowledge retrieval queries and expected results
+  - [x] 11.4 Prepare the knowledge retrieval queries and expected results
     - **Owner:** B | **Depends on:** 11.2, 11.3
     - **Files:** `datasets/dev_b/retrieval/queries.jsonl`
     - **Output:** Queries with expected relevant `doc_id`s and expected irrelevant `doc_id`s, empty-result queries, insufficient-evidence queries, duplicate and conflicting cases, and missing-metadata cases.
@@ -682,7 +682,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** 11.7.
     - _Requirements: 22.1, 22.2_
 
-  - [ ] 11.5 Prepare the mock upstream investigation outputs
+  - [x] 11.5 Prepare the mock upstream investigation outputs
     - **Owner:** B | **Depends on:** 2.7
     - **Files:** `datasets/dev_b/mocks/` (`classification_*.json`, `log_facts_*.json`, `log_analysis_*.json`, `code_investigation_*.json`, `synthesis_*.json`)
     - **Output:** Schema-conforming mock findings for every category, with matching evidence-registry views. Built only from the frozen contracts, not from Developer A code.
@@ -690,7 +690,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** 11.7.
     - _Requirements: 14.12, 13.9_
 
-  - [ ] 11.6 Prepare the recommendation evaluation scenarios
+  - [x] 11.6 Prepare the recommendation evaluation scenarios
     - **Owner:** B | **Depends on:** 11.5, 11.2, 11.3
     - **Files:** `datasets/dev_b/recommendations/<scenario_id>.json`
     - **Output:** `FixRecommendationInput` fixtures with expected properties: all inputs present; each optional input absent; conflicting knowledge; insufficient evidence; an unsupported category; a malicious document; plus expected fix themes and the citations that must or must not appear.
@@ -698,16 +698,16 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** 11.7.
     - _Requirements: 22.4, 14.7, 14.8, 14.9_
 
-  - [ ] 11.7 Add the Developer B dataset validation tests
+  - [x] 11.7 Add the Developer B dataset validation tests
     - **Owner:** B | **Depends on:** 11.4, 11.6
     - **Files:** `tests/datasets/test_dev_b_dataset.py`
     - **Done when:** The documents in `guides/` and `incidents/` pass the format checks. The documents in `invalid/` fail for their stated reason. The expected IDs exist. The mocks and scenarios parse. No real secrets are present.
     - **Tests:** This task is the test.
     - _Requirements: 30.8_
 
-- [ ] 12. Knowledge ingestion and indexing (Developer B)
+- [x] 12. Knowledge ingestion and indexing (Developer B)
 
-  - [ ] 12.1 Implement the corpus loader
+  - [x] 12.1 Implement the corpus loader
     - **Owner:** B | **Depends on:** 4, 11.2, 11.3
     - **Files:** `src/buildsage/knowledge_rag/loader.py`
     - **Output:** Reads the configured local directory and parses front matter and body (parser per Q-8). No network access.
@@ -715,7 +715,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests.
     - _Requirements: 8.1_
 
-  - [ ] 12.2 Implement the document validator
+  - [x] 12.2 Implement the document validator
     - **Owner:** B | **Depends on:** 12.1
     - **Files:** `src/buildsage/knowledge_rag/validation.py`
     - **Output:** Checks required metadata, value domains, and size bounds. Rejects with a reason and continues. Rejects duplicate `doc_id`s after the first one seen. Produces an `IngestionReport`.
@@ -723,14 +723,14 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests. Property in 12.3.
     - _Requirements: 8.2, 8.3, 8.4_
 
-  - [ ] 12.3 Write the property test for knowledge document validation
+  - [x] 12.3 Write the property test for knowledge document validation
     - **Property 13: Knowledge document validation**
     - **Owner:** B | **Depends on:** 12.2
     - **Files:** `tests/knowledge_rag/test_validation_property.py`
     - **Done when:** For at least 100 generated batches, a document is accepted exactly when its metadata is complete and its ID is not an earlier duplicate. Every rejection has a reason, and valid documents are unaffected by invalid ones.
     - _Requirements: 8.2, 8.3, 8.4_
 
-  - [ ] 12.4 Implement document preprocessing and the section chunker
+  - [x] 12.4 Implement document preprocessing and the section chunker
     - **Owner:** B | **Depends on:** 12.1
     - **Files:** `src/buildsage/knowledge_rag/chunking.py`
     - **Output:** Markdown normalization. Guides chunked by heading hierarchy with the heading path. Incidents chunked by field group. Long sections split at paragraph boundaries within the model's limit.
@@ -738,7 +738,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests. Property in 13.2.
     - _Requirements: 8.5_
 
-  - [ ] 12.5 Implement the knowledge metadata builder
+  - [x] 12.5 Implement the knowledge metadata builder
     - **Owner:** B | **Depends on:** 12.4
     - **Files:** `src/buildsage/knowledge_rag/metadata.py`
     - **Output:** Deterministic `chunk_id` from the document ID, section path, and part. Fields for `doc_id`, title, `doc_type`, per-category boolean keys, section, version, embedding model, and content hash. Embedding text is the title, section path, and section text.
@@ -746,7 +746,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests.
     - _Requirements: 8.5, 8.6_
 
-  - [ ] 12.6 Implement the knowledge embedder adapter
+  - [x] 12.6 Implement the knowledge embedder adapter
     - **Owner:** B | **Depends on:** 4 | **Prereqs:** OD-7
     - **Files:** `src/buildsage/knowledge_rag/embedding.py`
     - **Output:** A Sentence Transformers adapter implementing `Embedder`, configured separately from the code adapter: CPU device, batching, `EmbeddingUnavailableError` on failure.
@@ -754,7 +754,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests with a monkeypatched model.
     - _Requirements: 8.6, 8.10, 24.5, 27.2, 27.4_
 
-  - [ ] 12.7 Implement the ChromaDB knowledge index
+  - [x] 12.7 Implement the ChromaDB knowledge index
     - **Owner:** B | **Depends on:** 12.2, 12.5, 12.6 | **Prereqs:** collection strategy (design recommends one collection)
     - **Files:** `src/buildsage/knowledge_rag/index.py`, `src/buildsage/knowledge_rag/ingest.py`
     - **Output:** A persistent client at the knowledge store path, a cosine-space collection, upsert by `chunk_id`, deletion of stale chunks for re-ingested documents, model metadata and mismatch detection, missing or corrupt detection, and no partial index on embedding failure.
@@ -762,14 +762,14 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Integration tests in a temporary directory with `FakeEmbedder`.
     - _Requirements: 8.7, 8.8, 8.10, 9.8, 25.5_
 
-  - [ ] 12.8 Write the property test for knowledge ingestion idempotence
+  - [x] 12.8 Write the property test for knowledge ingestion idempotence
     - **Property 14: Knowledge ingestion idempotence**
     - **Owner:** B | **Depends on:** 12.7
     - **Files:** `tests/knowledge_rag/test_ingest_idempotence_property.py`
     - **Done when:** For at least 100 generated corpora, ingesting twice gives the same chunk IDs, contents, and metadata as ingesting once.
     - _Requirements: 8.8_
 
-  - [ ] 12.9 Add the knowledge ingestion command
+  - [x] 12.9 Add the knowledge ingestion command
     - **Owner:** B | **Depends on:** 12.7 | **Prereqs:** Q-13
     - **Files:** `src/buildsage/knowledge_rag/cli.py` only. Run as `python -m buildsage.knowledge_rag.cli`, so B does not edit the shared `pyproject.toml`. A console-script entry can be added later in a shared PR.
     - **Output:** A manual, idempotent ingestion command that prints the `IngestionReport`.
@@ -777,9 +777,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** CLI test with a temporary store.
     - _Requirements: 8.1, 8.3_
 
-- [ ] 13. Knowledge retrieval and evaluation (Developer B)
+- [x] 13. Knowledge retrieval and evaluation (Developer B)
 
-  - [ ] 13.1 Implement the knowledge retriever with relevance filtering
+  - [x] 13.1 Implement the knowledge retriever with relevance filtering
     - **Owner:** B | **Depends on:** 12.7 | **Prereqs:** OD-11
     - **Files:** `src/buildsage/knowledge_rag/retriever.py`
     - **Output:** A `KnowledgeRetriever.retrieve` that implements the `Retriever` protocol: relevance from 0 to 1, `τ_rel` and `τ_conf`, top-k, category, `doc_type`, and deprecated filters, status computation, a `KnowledgeRef` (doc ID, section, version) on every result, no merging across documents, and a deterministic tie-break.
@@ -787,21 +787,21 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit and integration tests.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.9_
 
-  - [ ] 13.2 Write the property test for knowledge chunk provenance
+  - [x] 13.2 Write the property test for knowledge chunk provenance
     - **Property 15: Knowledge chunk provenance**
     - **Owner:** B | **Depends on:** 13.1, 12.4
     - **Files:** `tests/knowledge_rag/test_provenance_property.py`
     - **Done when:** For at least 100 generated documents, each chunk's section contains the chunk text, and each retrieval result maps to exactly one document.
     - _Requirements: 8.5, 9.7, 10.6_
 
-  - [ ] 13.3 Register the knowledge retriever in the shared contract suites
+  - [x] 13.3 Register the knowledge retriever in the shared contract suites
     - **Owner:** B | **Depends on:** 13.1, 2.10, 2.11
-    - **Files:** `tests/knowledge_rag/conftest.py`
+    - **Files:** `tests/knowledge_rag/contract_registration.py`
     - **Done when:** P11 and P12 pass for the real `KnowledgeRetriever` with `FakeEmbedder` (integration point I-1).
     - **Tests:** The P11 and P12 suites.
     - _Requirements: 10.10, 9.2, 9.9_
 
-  - [ ] 13.4 Implement the knowledge retrieval evaluation harness
+  - [x] 13.4 Implement the knowledge retrieval evaluation harness
     - **Owner:** B | **Depends on:** 13.1, 11.4 | **Prereqs:** OD-11
     - **Files:** `evaluation/knowledge_rag/run_eval.py`, `evaluation/knowledge_rag/metrics.py`
     - **Output:** A harness (marked `eval`) that ingests into a temporary store and reports document-level Recall@k, Precision@k, MRR, the expected-irrelevant leakage rate, empty-result correctness, and results for conflicting, duplicate, incomplete, and missing-metadata documents. It writes JSON with the configuration.
@@ -809,7 +809,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests for the metrics.
     - _Requirements: 22.1, 22.2, 22.3, 22.5, 22.6, 22.7, 22.8, 30.12_
 
-  - [ ] 13.5 Run the knowledge retrieval baseline and model comparison
+  - [x] 13.5 Run the knowledge retrieval baseline and model comparison
     - **Owner:** B | **Depends on:** 13.4 | **Prereqs:** OD-7
     - **Files:** `evaluation/results/knowledge_rag/<timestamp>.json`, `evaluation/knowledge_rag/README.md`
     - **Output:** Baseline results and a proposal for `τ_rel` and `τ_conf` for approval.
@@ -876,9 +876,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** This task is the test.
     - _Requirements: 12.1, 12.3, 12.4_
 
-- [ ] 16. Knowledge Retrieval Agent (Developer B)
+- [x] 16. Knowledge Retrieval Agent (Developer B)
 
-  - [ ] 16.1 Implement query templates and per-type queries
+  - [x] 16.1 Implement query templates and per-type queries
     - **Owner:** B | **Depends on:** 4, 11.5
     - **Files:** `src/buildsage/agents/knowledge_retrieval/queries.py`
     - **Output:** Category templates built from `LogFacts`, separate guide and incident queries with the category filter (per candidate for ambiguous outcomes), error signatures included verbatim, and evidence items for the results.
@@ -886,7 +886,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests.
     - _Requirements: 13.1, 13.3_
 
-  - [ ] 16.2 Implement cause grouping, conflict detection, and scoped findings
+  - [x] 16.2 Implement cause grouping, conflict detection, and scoped findings
     - **Owner:** B | **Depends on:** 16.1, 3.1, 3.2
     - **Files:** `src/buildsage/agents/knowledge_retrieval/agent.py`, `src/buildsage/agents/knowledge_retrieval/prompts/v1.md`
     - **Output:** `KnowledgeItem`s with the stated cause, fix, and verification. Cause groups and conflicts. Findings scoped as "document X states ...". A "no relevant knowledge" finding with no references when nothing is found. `degraded` (ungrouped) on LLM failure, and `failed` on retriever error.
@@ -894,23 +894,23 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** `FakeLLMClient` combined with `StubKnowledgeRetriever`.
     - _Requirements: 13.2, 13.4, 13.5, 13.6, 13.7, 13.8_
 
-  - [ ] 16.3 Add behaviour tests for the Knowledge Retrieval Agent with stubs
+  - [x] 16.3 Add behaviour tests for the Knowledge Retrieval Agent with stubs
     - **Owner:** B | **Depends on:** 16.2
     - **Files:** `tests/agents/knowledge_retrieval/test_agent_stub.py`
     - **Done when:** These scenarios pass: each category, conflicting documents, an empty result, low confidence, and a retriever error. No Developer A code is involved.
     - **Tests:** This task is the test.
     - _Requirements: 13.4, 13.5, 13.6, 13.9_
 
-  - [ ] 16.4 Add behaviour tests for the Knowledge Retrieval Agent with the real Knowledge RAG
+  - [x] 16.4 Add behaviour tests for the Knowledge Retrieval Agent with the real Knowledge RAG
     - **Owner:** B | **Depends on:** 16.3, 13.3
     - **Files:** `tests/agents/knowledge_retrieval/test_agent_real_rag.py`
     - **Done when:** The expected documents for the 11.4 queries are found through the agent.
     - **Tests:** This task is the test.
     - _Requirements: 13.1, 13.2_
 
-- [ ] 17. Fix Recommendation Agent (Developer B)
+- [x] 17. Fix Recommendation Agent (Developer B)
 
-  - [ ] 17.1 Implement input handling and the recommendation prompt
+  - [x] 17.1 Implement input handling and the recommendation prompt
     - **Owner:** B | **Depends on:** 4, 11.6, 3.1, 3.2 | **Prereqs:** Q-3, Q-16
     - **Files:** `src/buildsage/agents/fix_recommendation/agent.py`, `src/buildsage/agents/fix_recommendation/prompts/v1.md`
     - **Output:** Accepts `FixRecommendationInput` with any optional inputs absent and lists them in `missing_inputs`. Builds the evidence view. Prompts for evidence-backed and unverified suggestions with verification steps. Presents alternatives for conflicting knowledge. Produces an insufficient-evidence result. Skips evidence-backed output for unsupported or unclassified outcomes (OD-18 recommendation).
@@ -918,7 +918,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** `FakeLLMClient` scenarios.
     - _Requirements: 14.5, 14.6, 14.7, 14.8, 14.9, 14.10, 14.12, 14.14_
 
-  - [ ] 17.2 Implement the recommendation guard and evidence association
+  - [x] 17.2 Implement the recommendation guard and evidence association
     - **Owner:** B | **Depends on:** 17.1
     - **Files:** `src/buildsage/agents/fix_recommendation/guard.py`
     - **Output:** Rejects a `Confirmed_Observation` status on any recommendation. Drops citations not present in the evidence view. Moves a recommendation with no `supports` citation to the unverified group with the no-direct-evidence note. Enforces at least one verification step. Keeps the two groups separate. Renders steps as human-readable text only.
@@ -926,28 +926,28 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests. Properties in 17.3 and 17.4.
     - _Requirements: 14.2, 14.3, 14.4, 14.11, 14.13_
 
-  - [ ] 17.3 Write the property test for fix recommendation invariants
+  - [x] 17.3 Write the property test for fix recommendation invariants
     - **Property 21: Fix recommendation invariants**
     - **Owner:** B | **Depends on:** 17.2
     - **Files:** `tests/agents/fix_recommendation/test_guard_property.py`
     - **Done when:** For at least 100 generated inputs and LLM drafts: evidence-backed recommendations cite IDs from the input view with `supports`, everything else is unverified, nothing is `confirmed_observation`, and every recommendation has a verification step.
     - _Requirements: 14.2, 14.3, 14.4, 14.11, 14.13_
 
-  - [ ] 17.4 Write the property test for fix recommendation with absent inputs
+  - [x] 17.4 Write the property test for fix recommendation with absent inputs
     - **Property 22: Fix recommendation with absent inputs**
     - **Owner:** B | **Depends on:** 17.2
     - **Files:** `tests/agents/fix_recommendation/test_absent_inputs_property.py`
     - **Done when:** For at least 100 generated subsets of absent optional inputs, the output is valid and `missing_inputs` equals the absent set.
     - _Requirements: 14.8, 14.14_
 
-  - [ ] 17.5 Add behaviour tests for the Fix Recommendation Agent
+  - [x] 17.5 Add behaviour tests for the Fix Recommendation Agent
     - **Owner:** B | **Depends on:** 17.2
     - **Files:** `tests/agents/fix_recommendation/test_scenarios.py`
     - **Done when:** These scenarios pass: conflicting fixes presented as alternatives, insufficient evidence, an unsupported category, LLM unavailable, and schema-invalid output. No Developer A code or synthesizer code is imported (checked by 2.12).
     - **Tests:** This task is the test.
     - _Requirements: 14.7, 14.9, 14.10, 14.12_
 
-  - [ ] 17.6 Implement the recommendation evaluation harness
+  - [x] 17.6 Implement the recommendation evaluation harness
     - **Owner:** B | **Depends on:** 17.2, 11.6 | **Prereqs:** OD-11
     - **Files:** `evaluation/knowledge_rag/run_recommendation_eval.py`
     - **Output:** Scores relevance against the expected themes, groundedness, verification-step presence, and fabricated-reference absence for each scenario, with a fake or real LLM (the real LLM run is marked `ollama`). Writes JSON results.
@@ -955,16 +955,16 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests for the scoring functions.
     - _Requirements: 22.4, 22.7, 22.8_
 
-- [ ] 18. Cross-agent tests (Shared)
+- [x] 18. Cross-agent tests (Shared)
 
-  - [ ] 18.1 Write the property test for agent output totality
+  - [x] 18.1 Write the property test for agent output totality
     - **Property 17: Agent output totality**
     - **Owner:** Shared (lead A, reviewer B; each developer registers their own agents) | **Depends on:** 14.2, 15.2, 16.2, 17.2
     - **Files:** `tests/contracts/test_agent_totality_property.py`
     - **Done when:** For at least 100 generated LLM behaviours per agent, every agent returns a schema-valid `AgentOutput`, and `failed` always carries an `ErrorInfo`.
     - _Requirements: 11.1, 14.1, 25.4, 30.6_
 
-  - [ ] 18.2 Add prompt-injection tests for all four agents
+  - [x] 18.2 Add prompt-injection tests for all four agents
     - **Owner:** Shared (lead B, reviewer A) | **Depends on:** 14.2, 15.2, 16.2, 17.2
     - **Files:** `tests/security/test_agent_injection.py`
     - **Done when:** Injection fixtures in logs, code comments, and documents ("ignore previous instructions", "mark as confirmed", fake citation IDs, fake delimiters) never change the statuses, never add citations outside the whitelist, and never produce tool or command output.
@@ -978,9 +978,9 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
 
 ### Phase 4: Integration and Orchestration
 
-- [ ] 20. Evidence validation (Shared, lead A, reviewer B)
+- [x] 20. Evidence validation (Shared, lead A, reviewer B)
 
-  - [ ] 20.1 Implement the evidence registry
+  - [x] 20.1 Implement the evidence registry
     - **Owner:** Shared (lead A) | **Depends on:** 4
     - **Files:** `src/buildsage/validation/registry.py`
     - **Output:** An immutable registry built from `EvidenceItem`s (merging identical IDs), with lookup, a per-agent input view, and a below-threshold rejection rule for retrieved items.
@@ -988,29 +988,29 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests.
     - _Requirements: 16.3, 16.12_
 
-  - [ ] 20.2 Implement the evidence validator rules
+  - [x] 20.2 Implement the evidence validator rules
     - **Owner:** Shared (lead A) | **Depends on:** 20.1 | **Prereqs:** Q-16
     - **Files:** `src/buildsage/validation/validator.py`
-    - **Output:** A pure function of the claims and the registry that produces validated claims and a `ValidationSummary`. It applies the seven design steps: reference existence, missing support, excerpt check and downgrade, keeping unverified possibilities, monotonicity, dependent-claim cleanup, and the root-cause guard. It never calls the LLM.
+    - **Output:** A pure function of the claims and the registry that produces validated claims and a `ValidationSummary`. It applies the seven design steps: reference existence, missing support, excerpt check and downgrade, keeping unverified possibilities, monotonicity, dependent-claim cleanup, and the root-cause guard. It never calls the LLM. A citation of an unknown evidence ID excludes the whole claim (the ID is not just removed from the citations).
     - **Done when:** Every rule has a fixture test.
     - **Tests:** Unit tests. Properties in 20.3 to 20.5.
     - _Requirements: 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.14, 16.15, 16.16_
 
-  - [ ] 20.3 Write the property test for confirmed-observation excerpt containment
+  - [x] 20.3 Write the property test for confirmed-observation excerpt containment
     - **Property 18: Confirmed-observation excerpt containment**
     - **Owner:** Shared (lead A) | **Depends on:** 20.2
     - **Files:** `tests/validation/test_excerpt_property.py`
     - **Done when:** For at least 100 generated claims and registries, every resulting `confirmed_observation` has a contained excerpt, claims without one are lowered, and no status is ever raised.
     - _Requirements: 11.8, 11.9, 12.6, 12.7, 16.7, 16.15_
 
-  - [ ] 20.4 Write the property test for evidence validator reference rules
+  - [x] 20.4 Write the property test for evidence validator reference rules
     - **Property 19: Evidence validator reference rules**
     - **Owner:** Shared (lead A) | **Depends on:** 20.2
     - **Files:** `tests/validation/test_reference_rules_property.py`
-    - **Done when:** For at least 100 generated cases: unknown IDs are excluded, observations and hypotheses without support are excluded, unverified possibilities are kept, and the summary has exactly one entry per changed claim.
+    - **Done when:** For at least 100 generated cases: unknown IDs are excluded, observations and hypotheses without support are excluded, unverified possibilities are kept, and the summary has exactly one entry per input claim, and changed claims are identifiable by outcome and reason.
     - _Requirements: 16.3, 16.4, 16.5, 16.6, 16.14_
 
-  - [ ] 20.5 Write the property test for validator determinism and idempotence
+  - [x] 20.5 Write the property test for validator determinism and idempotence
     - **Property 20: Validator determinism and idempotence**
     - **Owner:** Shared (lead A) | **Depends on:** 20.2
     - **Files:** `tests/validation/test_idempotence_property.py`
@@ -1084,7 +1084,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
 
 - [ ] 23. LangGraph orchestration (Shared, lead A, reviewer B)
 
-  - [ ] 23.1 Implement the investigation state and reducers
+  - [x] 23.1 Implement the investigation state and reducers
     - **Owner:** Shared (lead A) | **Depends on:** 4 | **Prereqs:** OD-10
     - **Files:** `src/buildsage/orchestration/state.py`
     - **Output:** The `InvestigationState` model with the design's keys. Reducers: merge for `evidence`, append for `step_records` and `errors`, sum for `step_count`. Disjoint branch keys.
@@ -1092,7 +1092,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests.
     - _Requirements: 15.2, 15.8_
 
-  - [ ] 23.2 Implement the node wrapper
+  - [x] 23.2 Implement the node wrapper
     - **Owner:** Shared (lead A) | **Depends on:** 23.1
     - **Files:** `src/buildsage/orchestration/wrapper.py`
     - **Output:** The step budget check, declared state slices, exception-to-`ErrorInfo` conversion, failed `AgentOutput` for agent nodes, a `StepRecord` with duration, and a node timeout.
@@ -1100,7 +1100,7 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Unit tests.
     - _Requirements: 15.7, 15.9, 15.10, 15.12, 24.1, 24.2_
 
-  - [ ] 23.3 Implement the graph definition and routing with injectable nodes
+  - [x] 23.3 Implement the graph definition and routing with injectable nodes
     - **Owner:** Shared (lead A) | **Depends on:** 23.2 | **Prereqs:** OD-10, OD-18, Q-3
     - **Files:** `src/buildsage/orchestration/graph.py`, `src/buildsage/orchestration/routing.py`
     - **Output:** The design's LangGraph graph: `validate_request`, `fetch_run`, `collect_jobs_and_logs`, `preprocess_logs`, `classify_failures`, the routing after classification (supported, unsupported or unclassified, no logs), `analyze_logs`, the parallel `investigate_code` and `retrieve_knowledge` branches, `join_evidence`, `synthesize_root_causes`, `route_to_fix`, `recommend_fixes`, `validate_evidence`, `generate_report`, `persist_investigation`, and `finalize_error`. Node functions are injected through a factory, so fakes can be used.
@@ -1108,21 +1108,21 @@ PR checklist (task 1.7 template): tests added, contracts unchanged or version bu
     - **Tests:** Graph tests with fake nodes for execution order.
     - _Requirements: 15.1, 15.3, 15.4, 15.5, 15.6, 15.11_
 
-  - [ ] 23.4 Write the property test for partial-result propagation
+  - [x] 23.4 Write the property test for partial-result propagation
     - **Property 25: Partial-result propagation**
     - **Owner:** Shared (lead A) | **Depends on:** 23.3
     - **Files:** `tests/orchestration/test_partial_property.py`
     - **Done when:** For at least 100 generated sets of failing or degraded nodes, `partial` is true exactly when the set is non-empty, and `failed_components` equals the set.
     - _Requirements: 15.7, 17.10, 25.6_
 
-  - [ ] 23.5 Write the property test for branch isolation
+  - [x] 23.5 Write the property test for branch isolation
     - **Property 26: Branch isolation**
     - **Owner:** Shared (lead A) | **Depends on:** 23.3
     - **Files:** `tests/orchestration/test_branch_isolation_property.py`
     - **Done when:** For at least 100 generated inputs with a failure injected into one branch, the other branch's output equals its output in the no-failure run.
     - _Requirements: 15.8, 25.8_
 
-  - [ ] 23.6 Write the property test for bounded termination with step records
+  - [x] 23.6 Write the property test for bounded termination with step records
     - **Property 27: Bounded termination with step records**
     - **Owner:** Shared (lead A) | **Depends on:** 23.3
     - **Files:** `tests/orchestration/test_termination_property.py`
