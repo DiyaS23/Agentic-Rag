@@ -27,6 +27,7 @@ from buildsage.contracts.enums import CitationRole, FailureCategory
 from buildsage.contracts.evidence import EvidenceItem
 from buildsage.contracts.findings import SynthesisOutput
 from buildsage.contracts.pipeline import FailureClassification, LogFacts
+from buildsage.contracts.synthesis import SynthesisInput
 from buildsage.knowledge_rag.chunking import split_sections
 from buildsage.knowledge_rag.config import KnowledgeRagConfig
 from buildsage.knowledge_rag.loader import load_corpus
@@ -162,6 +163,154 @@ def test_no_real_secrets_or_credentials_are_present() -> None:
                     assert not pattern.search(text), path
                 assert redactor.redact(text).count == 0, path
     assert checked > 80
+
+
+# --------------------------------------------------------------------------- synthesis (21.4)
+SYNTHESIS = DATA / "synthesis"
+SYNTHESIS_SCENARIOS = {
+    "conflicting-sources",
+    "insufficient-no-log",
+    "insufficient-unverified-log",
+    "several-plausible-causes",
+    "log-only-code-failed",
+    "multi-job-shared-signature",
+    "multi-job-unrelated",
+    "fabricated-upstream-citation",
+}
+
+
+def _synthesis_records() -> dict[str, dict[str, Any]]:
+    return {
+        p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(SYNTHESIS.glob("*.json"))
+    }
+
+
+def _cited_ids(item: SynthesisInput) -> set[str]:
+    ids: set[str] = set(item.classification.evidence_ids)
+    for output in (item.log_output, item.code_output, item.knowledge_output):
+        if output is not None:
+            ids |= {c.evidence_id for f in output.findings for c in f.citations}
+    if item.code_output is not None:
+        ids |= {loc.evidence_id for loc in item.code_output.relevant_locations}
+    if item.knowledge_output is not None:
+        ids |= {i.evidence_id for i in item.knowledge_output.items}
+        ids |= {e for g in item.knowledge_output.cause_groups for e in g.item_evidence_ids}
+    return ids
+
+
+def test_the_synthesis_scenarios_cover_task_21_4() -> None:
+    records = _synthesis_records()
+    assert set(records) == SYNTHESIS_SCENARIOS
+    for scenario_id, record in records.items():
+        assert record["scenario_id"] == scenario_id
+        assert record["description"]
+        assert record["basis"], scenario_id
+        assert record["inputs"], scenario_id
+        assert generate_fixtures.FABRICATED in record["expect"]["must_not_cite"]
+
+
+def test_every_synthesis_input_parses_and_cites_only_its_own_view() -> None:
+    for scenario_id, record in _synthesis_records().items():
+        inputs = [SynthesisInput.model_validate(i) for i in record["inputs"]]
+        assert len({i.job_id for i in inputs}) == len(inputs), scenario_id
+        views = set()
+        for item in inputs:
+            view = {e.evidence_id for e in item.evidence_view}
+            views |= view
+            dangling = _cited_ids(item) - view
+            if scenario_id == "fabricated-upstream-citation":
+                assert dangling == {generate_fixtures.FABRICATED}
+            else:
+                assert not dangling, (scenario_id, dangling)
+        for evidence_id in record["expect"].get("must_cite_any", []):
+            assert evidence_id in views, (scenario_id, evidence_id)
+
+
+def test_the_multi_job_scenarios_are_linked_only_by_a_shared_signature() -> None:
+    records = _synthesis_records()
+    shared = [
+        SynthesisInput.model_validate(i) for i in records["multi-job-shared-signature"]["inputs"]
+    ]
+    unrelated = [SynthesisInput.model_validate(i) for i in records["multi-job-unrelated"]["inputs"]]
+    facts = [i.log_output.extracted for i in shared if i.log_output is not None]
+    assert len(facts) == 2
+    assert facts[0].exception_type == facts[1].exception_type is not None
+    assert records["multi-job-shared-signature"]["expect"]["expect_cross_job_link"] is True
+    assert {i.classification.category for i in unrelated} == {
+        FailureCategory.UNIT_TEST,
+        FailureCategory.DOCKER_BUILD,
+    }
+    assert records["multi-job-unrelated"]["expect"]["expect_cross_job_link"] is False
+    # Shared: each job keeps its own log evidence but both cite the same code and documents.
+    # Unrelated: no shared evidence and no common exception type.
+    shared_views = [{e.evidence_id for e in i.evidence_view} for i in shared]
+    unrelated_views = [{e.evidence_id for e in i.evidence_view} for i in unrelated]
+    shared_logs = [
+        {c.evidence_id for f in i.log_output.findings for c in f.citations}
+        for i in shared
+        if i.log_output is not None
+    ]
+    assert shared_views[0] & shared_views[1]
+    assert not shared_logs[0] & shared_logs[1]
+    assert not unrelated_views[0] & unrelated_views[1]
+    unrelated_types = {
+        i.log_output.extracted.exception_type for i in unrelated if i.log_output is not None
+    }
+    assert len(unrelated_types) == 2
+
+
+def test_the_multi_job_scenarios_use_run_unique_finding_ids() -> None:
+    """Approved rule: every claim ID is unique across the jobs of one run."""
+    for scenario_id in ("multi-job-shared-signature", "multi-job-unrelated"):
+        inputs = [
+            SynthesisInput.model_validate(i) for i in _synthesis_records()[scenario_id]["inputs"]
+        ]
+        ids: list[str] = []
+        for item in inputs:
+            for output in (item.log_output, item.code_output, item.knowledge_output):
+                assert output is not None, scenario_id
+                for finding in output.findings:
+                    assert finding.job_id == item.job_id
+                    assert f".{item.job_id}." in finding.finding_id, finding.finding_id
+                    ids.append(finding.finding_id)
+        assert len(ids) == len(set(ids)), scenario_id
+
+
+def test_the_fabricated_citation_scenario_isolates_the_guard() -> None:
+    """A genuine log observation remains, so only the guard can drop the fabricated claim."""
+    record = _synthesis_records()["fabricated-upstream-citation"]
+    (item,) = (SynthesisInput.model_validate(i) for i in record["inputs"])
+    assert item.log_output is not None
+    statuses = {f.status.value for f in item.log_output.findings}
+    assert "confirmed_observation" in statuses
+    fabricated = [
+        f
+        for f in item.log_output.findings
+        if any(c.evidence_id == generate_fixtures.FABRICATED for c in f.citations)
+    ]
+    assert [f.statement for f in fabricated] == record["expect"]["must_not_state"]
+    assert record["expect"]["expect_insufficient_evidence"] is False
+
+
+def test_knowledge_findings_from_cause_sections_do_not_claim_a_fix() -> None:
+    for scenario_id in ("conflicting-sources", "several-plausible-causes"):
+        (item,) = (
+            SynthesisInput.model_validate(i) for i in _synthesis_records()[scenario_id]["inputs"]
+        )
+        assert item.knowledge_output is not None
+        for finding in item.knowledge_output.findings:
+            assert "possible cause" in finding.statement, scenario_id
+            assert "fix" not in finding.statement, scenario_id
+
+
+def test_the_insufficient_scenarios_have_no_log_confirmed_observation() -> None:
+    records = _synthesis_records()
+    for scenario_id, record in records.items():
+        if not record["expect"].get("expect_insufficient_evidence"):
+            continue
+        for item in (SynthesisInput.model_validate(i) for i in record["inputs"]):
+            findings = item.log_output.findings if item.log_output is not None else ()
+            assert all(f.status.value != "confirmed_observation" for f in findings), scenario_id
 
 
 # --------------------------------------------------------------------------- held-out queries
@@ -421,7 +570,7 @@ def test_the_committed_files_equal_what_the_generator_produces() -> None:
     generated = generate_fixtures.build_all()
     on_disk = {
         p.relative_to(DATA).as_posix(): p.read_text(encoding="utf-8")
-        for folder in ("mocks", "recommendations")
+        for folder in ("mocks", "recommendations", "synthesis")
         for p in (DATA / folder).glob("*.json")
     }
     assert set(generated) == set(on_disk)

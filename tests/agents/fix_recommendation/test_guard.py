@@ -33,7 +33,7 @@ def test_a_supported_recommendation_is_evidence_backed() -> None:
     out = guard(draft_with(rec(cites=((LOG, S), (CODE, C))))).output
     (r,) = out.evidence_backed
     assert r.status is EpistemicStatus.EVIDENCE_SUPPORTED_HYPOTHESIS
-    assert r.recommendation_id == "fix.1"
+    assert r.recommendation_id == "fix.2002.1"
     assert [(c.evidence_id, c.role) for c in r.citations] == [(LOG, S), (CODE, C)]
     assert out.unverified == ()
     assert out.insufficient_evidence is False
@@ -183,8 +183,8 @@ def test_ids_are_assigned_by_the_guard_and_groups_stay_separate() -> None:
             rec("C", cites=((CODE, S),)),
         )
     ).output
-    assert [r.recommendation_id for r in out.evidence_backed] == ["fix.1", "fix.3"]
-    assert [r.recommendation_id for r in out.unverified] == ["fix.2"]
+    assert [r.recommendation_id for r in out.evidence_backed] == ["fix.2002.1", "fix.2002.3"]
+    assert [r.recommendation_id for r in out.unverified] == ["fix.2002.2"]
 
 
 def test_root_cause_ids_must_exist() -> None:
@@ -205,7 +205,7 @@ def test_model_alternatives_need_two_surviving_recommendations() -> None:
         ],
     )
     (group,) = guard(draft).output.alternatives
-    assert group.recommendation_ids == ("fix.1", "fix.2")
+    assert group.recommendation_ids == ("fix.2002.1", "fix.2002.2")
     assert group.reason == "Two ways to fix it."
 
 
@@ -219,7 +219,7 @@ def test_conflicting_knowledge_always_gives_alternatives() -> None:
     )
     out = guard_recommendations(draft, payload).output
     (group,) = out.alternatives
-    assert group.recommendation_ids == ("fix.1", "fix.2")
+    assert group.recommendation_ids == ("fix.2002.1", "fix.2002.2")
     assert group.reason.startswith("Conflicting knowledge:")
 
 

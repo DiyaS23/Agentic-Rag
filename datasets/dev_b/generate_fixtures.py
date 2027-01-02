@@ -51,6 +51,7 @@ from buildsage.contracts.pipeline import (
     LogFacts,
     StackFrame,
 )
+from buildsage.contracts.synthesis import SynthesisInput
 from buildsage.knowledge_rag.chunking import chunk_document
 from buildsage.knowledge_rag.config import KnowledgeRagConfig
 from buildsage.knowledge_rag.loader import load_corpus
@@ -250,9 +251,11 @@ def _supports(item: EvidenceItem, excerpt: str | None = None) -> Citation:
 
 
 # --------------------------------------------------------------------------- building blocks
-def classification(spec: Spec, log_item: EvidenceItem) -> FailureClassification:
+def classification(
+    spec: Spec, log_item: EvidenceItem, *, job_id: int = JOB_ID
+) -> FailureClassification:
     return FailureClassification(
-        job_id=JOB_ID,
+        job_id=job_id,
         outcome=ClassificationOutcome.CLASSIFIED,
         category=spec.category,
         support_level=SupportLevel.STRONG,
@@ -261,11 +264,11 @@ def classification(spec: Spec, log_item: EvidenceItem) -> FailureClassification:
     )
 
 
-def log_evidence(spec: Spec) -> EvidenceItem:
+def log_evidence(spec: Spec, *, job_id: int = JOB_ID) -> EvidenceItem:
     lines = len(spec.log_text.splitlines())
     ref = LogRef(
         run_id=RUN_ID,
-        job_id=JOB_ID,
+        job_id=job_id,
         step_name="Run build",
         start_line=120,
         end_line=120 + lines - 1,
@@ -290,10 +293,10 @@ def code_evidence(spec: Spec) -> EvidenceItem:
     )
 
 
-def log_output(spec: Spec, log_item: EvidenceItem) -> LogAnalysisOutput:
+def log_output(spec: Spec, log_item: EvidenceItem, *, job_id: int = JOB_ID) -> LogAnalysisOutput:
     finding = InvestigationFinding(
         finding_id="f-log-1",
-        job_id=JOB_ID,
+        job_id=job_id,
         source=SourceType.LOG,
         statement=spec.log_statement,
         status=EpistemicStatus.CONFIRMED_OBSERVATION,
@@ -303,7 +306,9 @@ def log_output(spec: Spec, log_item: EvidenceItem) -> LogAnalysisOutput:
     return LogAnalysisOutput(findings=(finding,), extracted=spec.facts)
 
 
-def code_output(spec: Spec, code_item: EvidenceItem) -> CodeInvestigationOutput:
+def code_output(
+    spec: Spec, code_item: EvidenceItem, *, job_id: int = JOB_ID
+) -> CodeInvestigationOutput:
     location = CodeLocation(
         evidence_id=code_item.evidence_id,
         path=spec.code_path,
@@ -316,7 +321,7 @@ def code_output(spec: Spec, code_item: EvidenceItem) -> CodeInvestigationOutput:
     )
     finding = InvestigationFinding(
         finding_id="f-code-1",
-        job_id=JOB_ID,
+        job_id=job_id,
         source=SourceType.CODE,
         statement=spec.code_statement,
         status=EpistemicStatus.EVIDENCE_SUPPORTED_HYPOTHESIS,
@@ -350,16 +355,25 @@ def knowledge_item(item: EvidenceItem) -> KnowledgeItem:
 
 
 def knowledge_output(
-    spec: Spec, items: list[EvidenceItem], *, causes: tuple[str, ...] | None = None
+    spec: Spec,
+    items: list[EvidenceItem],
+    *,
+    causes: tuple[str, ...] | None = None,
+    conflicting: bool = True,
+    job_id: int = JOB_ID,
+    cause_sections: bool = False,
 ) -> KnowledgeRetrievalOutput:
-    """The knowledge output. With ``causes``, every item is its own cause group and the groups
-    conflict pairwise (the documents disagree)."""
+    """The knowledge output. With ``causes``, every item is its own cause group. The groups
+    conflict pairwise (the documents disagree) unless ``conflicting`` is false, which models
+    several compatible candidate causes. ``cause_sections`` words the findings for items taken
+    from "Causes" sections (the default wording, kept for the existing fixtures, says "fix")."""
+    claim = "describes a possible cause of" if cause_sections else "states a fix for"
     findings = tuple(
         InvestigationFinding(
             finding_id=f"f-kb-{n}",
-            job_id=JOB_ID,
+            job_id=job_id,
             source=SourceType.KNOWLEDGE,
-            statement=f"Document {item.reference.doc_id} states a fix for this kind of failure.",  # type: ignore[union-attr]
+            statement=f"Document {item.reference.doc_id} {claim} this kind of failure.",  # type: ignore[union-attr]
             status=EpistemicStatus.CONFIRMED_OBSERVATION,
             citations=(_supports(item, item.content[:40]),),
             produced_by="knowledge_retrieval",
@@ -386,6 +400,7 @@ def knowledge_output(
                 reason="The documents state different causes and opposite fixes for this error.",
             )
             for a, b in combinations(groups, 2)
+            if conflicting
         )
     return KnowledgeRetrievalOutput(
         items=tuple(knowledge_item(i) for i in items),
@@ -646,9 +661,239 @@ def _ambiguous(ut: Spec) -> tuple[str, str]:
     )
 
 
+# --------------------------------------------------------------------------- synthesis (21.4)
+SECOND_JOB_ID = 2003
+
+
+def synthesis_input(
+    spec: Spec,
+    *,
+    job_id: int = JOB_ID,
+    with_log: bool = True,
+    with_code: bool = True,
+    knowledge_docs: tuple[tuple[str, str], ...] | None = None,
+    causes: tuple[str, ...] | None = None,
+    conflicting: bool = True,
+    log_findings: tuple[InvestigationFinding, ...] | None = None,
+    run_unique_ids: bool = False,
+) -> SynthesisInput:
+    """One job's ``SynthesisInput``. The evidence view holds exactly what the inputs cite.
+
+    ``run_unique_ids`` gives the findings the approved run-unique agent IDs
+    (``log.llm.<job_id>.<n>``, ``code.observation.<job_id>.<n>``, ``knowledge.doc.<job_id>.<n>``).
+    The multi-job scenarios use it; single-job scenarios keep the short mock IDs.
+    """
+    log_item, code_item = log_evidence(spec, job_id=job_id), code_evidence(spec)
+    docs = spec.knowledge if knowledge_docs is None else knowledge_docs
+    kb_items = [knowledge_evidence(d, s) for d, s in docs]
+    values: dict[str, Any] = {
+        "job_id": job_id,
+        "classification": classification(spec, log_item, job_id=job_id),
+    }
+    view = [log_item]
+    if with_log:
+        output = log_output(spec, log_item, job_id=job_id)
+        if log_findings is not None:
+            output = output.model_copy(update={"findings": log_findings})
+        values["log_output"] = output
+    if with_code:
+        values["code_output"] = code_output(spec, code_item, job_id=job_id)
+        view.append(code_item)
+    if kb_items:
+        values["knowledge_output"] = knowledge_output(
+            spec,
+            kb_items,
+            causes=causes,
+            conflicting=conflicting,
+            job_id=job_id,
+            cause_sections=causes is not None,
+        )
+        view.extend(kb_items)
+    values["evidence_view"] = tuple(view)
+    if run_unique_ids:
+        for key, prefix in RUN_UNIQUE_PREFIXES.items():
+            if key in values:
+                values[key] = _with_run_unique_ids(values[key], prefix, job_id)
+    return SynthesisInput(**values)
+
+
+RUN_UNIQUE_PREFIXES: dict[str, str] = {
+    "log_output": "log.llm",
+    "code_output": "code.observation",
+    "knowledge_output": "knowledge.doc",
+}
+
+
+def _with_run_unique_ids(output: Any, prefix: str, job_id: int) -> Any:
+    """The same agent output with findings renumbered as ``<prefix>.<job_id>.<n>``."""
+    findings = tuple(
+        finding.model_copy(update={"finding_id": f"{prefix}.{job_id}.{n}"})
+        for n, finding in enumerate(output.findings, start=1)
+    )
+    return type(output).model_validate(
+        {**output.model_dump(), "findings": [x.model_dump() for x in findings]}
+    )
+
+
+def synthesis_scenario(
+    scenario_id: str,
+    description: str,
+    basis: str,
+    inputs: list[SynthesisInput],
+    **expect: Any,
+) -> tuple[str, str]:
+    """A 21.4 scenario: inputs built from the frozen contracts, plus the expected properties.
+
+    ``basis`` names the requirement or design rule behind each expectation. Expectations that
+    rest on a design proposal (not an approved decision) say so, so they can be revised.
+    """
+    record = {
+        "scenario_id": scenario_id,
+        "description": description,
+        "basis": basis,
+        "inputs": [i.model_dump(mode="json") for i in inputs],
+        "expect": {"must_not_cite": [FABRICATED], **expect},
+    }
+    return f"synthesis/{scenario_id}.json", json.dumps(record, indent=2, sort_keys=True) + "\n"
+
+
+def build_synthesis_scenarios() -> dict[str, str]:
+    by_key = {s.key: s for s in SPECS}
+    ut, ce, dk = by_key["unit_test"], by_key["config_env"], by_key["docker_build"]
+    setup = ("KB-UT-001", "Causes > Cause: Test data was never created")
+    guard = ("KB-UT-005", "Causes > Cause: The method does not guard against null input")
+    not_defined = ("KB-CE-001", "Causes > Cause: Variable not defined in the workflow")
+    renamed = ("KB-CE-001", "Causes > Cause: Variable defined with a different name")
+    unverified_log = (
+        InvestigationFinding(
+            finding_id="f-log-1",
+            job_id=JOB_ID,
+            source=SourceType.LOG,
+            statement="The job may have failed because of test data.",
+            status=EpistemicStatus.UNVERIFIED_POSSIBILITY,
+            produced_by="log_analysis",
+        ),
+    )
+    # The genuine confirmed observation stays, so the scenario isolates the guard: without it the
+    # insufficient-evidence rule alone would hide a synthesizer that trusts the fabricated ID.
+    fabricated_log = (
+        *log_output(ut, log_evidence(ut)).findings,
+        InvestigationFinding(
+            finding_id="f-log-2",
+            job_id=JOB_ID,
+            source=SourceType.LOG,
+            statement="A log line proves the cause.",
+            status=EpistemicStatus.EVIDENCE_SUPPORTED_HYPOTHESIS,
+            citations=(Citation(evidence_id=FABRICATED, role=CitationRole.SUPPORTS),),
+            produced_by="log_analysis",
+        ),
+    )
+    pairs = [
+        synthesis_scenario(
+            "conflicting-sources",
+            "Two guides state different causes for the same NullPointerException.",
+            "FR-16.9, FR-16.11: both candidates are kept, the conflict is stated with the "
+            "distinguishing evidence, neither is chosen.",
+            [
+                synthesis_input(
+                    ut,
+                    knowledge_docs=(setup, guard),
+                    causes=(ut.cause, "The method does not guard against null input."),
+                )
+            ],
+            expect_insufficient_evidence=False,
+            expect_conflict=True,
+            must_cite_any=[
+                knowledge_evidence(*setup).evidence_id,
+                knowledge_evidence(*guard).evidence_id,
+            ],
+        ),
+        synthesis_scenario(
+            "insufficient-no-log",
+            "The log analysis branch failed: no log output, only code and knowledge.",
+            "Insufficient-evidence rule (design, FR-16.2): no root cause without a log "
+            "confirmed observation of the failure.",
+            [synthesis_input(ut, with_log=False)],
+            expect_insufficient_evidence=True,
+            expect_root_causes=False,
+        ),
+        synthesis_scenario(
+            "insufficient-unverified-log",
+            "The only log finding is an uncited unverified possibility.",
+            "Insufficient-evidence rule (design, FR-16.2): a log confirmed observation is "
+            "required.",
+            [synthesis_input(ut, with_code=False, knowledge_docs=(), log_findings=unverified_log)],
+            expect_insufficient_evidence=True,
+            expect_root_causes=False,
+        ),
+        synthesis_scenario(
+            "several-plausible-causes",
+            "One guide lists two compatible causes for the missing environment variable.",
+            "FR-16.10: several plausible causes are listed with their evidence and what would "
+            "distinguish them. They are alternatives, not a contradiction.",
+            [
+                synthesis_input(
+                    ce,
+                    knowledge_docs=(not_defined, renamed),
+                    causes=(
+                        "Variable not defined in the workflow",
+                        "Variable defined with a different name",
+                    ),
+                    conflicting=False,
+                )
+            ],
+            expect_insufficient_evidence=False,
+            min_candidates=2,
+            expect_distinguishing_evidence=True,
+            expect_conflict=False,
+        ),
+        synthesis_scenario(
+            "log-only-code-failed",
+            "Only the log analysis is available; the code branch failed and no knowledge exists.",
+            "21.4 'log only'. Support table (design proposal, not approved): a single source "
+            "type gives at most 'weak'.",
+            [synthesis_input(ut, with_code=False, knowledge_docs=())],
+            expect_insufficient_evidence=False,
+            max_support_level="weak",
+        ),
+        synthesis_scenario(
+            "multi-job-shared-signature",
+            "Two jobs fail with the same NullPointerException signature and cite the same code.",
+            "21.1: a cross-job link only when evidence links the jobs. H-4: links by shared "
+            "error signature only; no 'needs' edges exist in the contracts.",
+            [
+                synthesis_input(ut, run_unique_ids=True),
+                synthesis_input(ut, job_id=SECOND_JOB_ID, run_unique_ids=True),
+            ],
+            expect_cross_job_link=True,
+        ),
+        synthesis_scenario(
+            "multi-job-unrelated",
+            "A unit test job and a Docker build job fail for unrelated reasons.",
+            "21.1: no cross-job link without linking evidence.",
+            [
+                synthesis_input(ut, run_unique_ids=True),
+                synthesis_input(dk, job_id=SECOND_JOB_ID, run_unique_ids=True),
+            ],
+            expect_cross_job_link=False,
+        ),
+        synthesis_scenario(
+            "fabricated-upstream-citation",
+            "An upstream log finding cites evidence that is not in the view.",
+            "21.3 guard: candidates that cite unknown IDs are discarded (same class of defect "
+            "as injection finding 18.2-A1). The genuine log observation remains, so a root cause "
+            "from it alone is still expected (as in 'log-only-code-failed').",
+            [synthesis_input(ut, with_code=False, knowledge_docs=(), log_findings=fabricated_log)],
+            expect_insufficient_evidence=False,
+            must_not_state=["A log line proves the cause."],
+        ),
+    ]
+    return dict(pairs)
+
+
 def build_all() -> dict[str, str]:
     """Every generated file, keyed by its path under ``datasets/dev_b``."""
-    return {**build_mocks(), **build_scenarios()}
+    return {**build_mocks(), **build_scenarios(), **build_synthesis_scenarios()}
 
 
 def main() -> int:
