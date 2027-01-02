@@ -86,3 +86,126 @@ Until both developers approve values, `KNOWLEDGE_TAU_REL` stays unset. The produ
 * Scores depend on the model. A model change needs a re-run and a new proposal.
 * Only one chunking setting (1,500 characters) was evaluated.
 * The queries have no bge "query instruction" prefix. Adding it may shift all scores.
+
+## Held-out threshold revalidation (BAAI/bge-small-en-v1.5)
+
+The proposal above (τ_rel 0.76, τ_conf 0.87) was chosen on the same 53 queries that report it.
+`datasets/dev_b/retrieval/heldout_queries.jsonl` holds 29 new queries written without looking at
+any score:
+
+* 18 answerable queries, 3 or 4 per category, in CI log wording with new identifiers.
+* 7 in-domain failures that the corpus does not cover: ESLint, npm `ERESOLVE`, job timeout,
+  SonarQube gate, Helm lock, Go module proxy and license check.
+* 4 out-of-domain queries.
+
+A dataset test checks that no held-out query copies a tuning query (word overlap below 0.6).
+
+```powershell
+.\.venv\Scripts\python.exe -m evaluation.knowledge_rag.run_eval --embedder real --offline --queries datasets/dev_b/retrieval/heldout_queries.jsonl --tau-rel 0.76 --tau-conf 0.87 --out evaluation/results/knowledge_rag/heldout-bge-small-en-v1.5-proposed-thresholds.json
+.\.venv\Scripts\python.exe -m evaluation.knowledge_rag.run_eval --embedder real --offline --queries datasets/dev_b/retrieval/heldout_queries.jsonl --out evaluation/results/knowledge_rag/heldout-bge-small-en-v1.5-no-threshold.json
+.\.venv\Scripts\python.exe -m evaluation.knowledge_rag.threshold_analysis --offline --queries datasets/dev_b/retrieval/heldout_queries.jsonl --queries datasets/dev_b/retrieval/queries.jsonl --out evaluation/results/knowledge_rag/threshold-revalidation-bge-small-en-v1.5.json
+```
+
+### Measured
+
+At the proposed thresholds:
+
+| Metric | Tuning set (53) | Held-out (29) |
+|---|---|---|
+| Recall@5 | 0.969 | 0.833 |
+| Precision@5 | 0.786 | 0.532 |
+| MRR | 0.953 | 0.778 |
+| Leakage of expected-irrelevant documents | 1.9% | 0% |
+| Must-be-empty queries returning nothing | 100% (20/20) | 100% (11/11) |
+
+Score separation:
+
+| | Tuning set | Held-out |
+|---|---|---|
+| Highest score of a must-be-empty query | 0.716 | **0.749** (license check) |
+| Lowest best score of an expected document | 0.807 | **0.690** (order-dependent test, described in prose) |
+| One τ_rel separates the groups | yes | **no** |
+
+Fixed candidate pairs on the held-out set (`threshold_analysis`; FN and FP count queries):
+
+| τ_rel | τ_conf | False negatives (of 18) | False positives (of 11) | Low confidence |
+|---|---|---|---|---|
+| 0.70 | 0.80 | 1 | 4 | 4 |
+| 0.72 | 0.80 | 1 | 4 | 4 |
+| 0.74 | 0.82 | 2 | 2 | 4 |
+| **0.76** | 0.82 | 3 | 0 | 4 |
+| **0.76** | **0.87** | 3 | 0 | 14 |
+| 0.78 | 0.87 | 4 | 0 | 13 |
+| 0.80 | 0.87 | 5 | 0 | 12 |
+
+* False negatives at 0.76: `h-ut-04` (best 0.690), `h-md-02` (0.735, slf4j `NoClassDefFoundError`)
+  and `h-ut-02` (0.757, enum assertion). For `h-ut-02` the related incident INC-2025-012 is still
+  returned.
+* The in-domain negatives that score highest are near misses: license check 0.749, Helm lock
+  0.744, Go proxy 0.736, job timeout 0.721. Out-of-domain queries stay at or below 0.677.
+* τ_conf 0.87 marks 14 of the 16 held-out queries that return results as low confidence, including
+  correct top hits (9 of 32 on the tuning set).
+
+### Recommendations (not applied, need joint approval under OD-11)
+
+* Keep τ_rel 0.76 as provisional. On the held-out set it kept every negative empty, at the cost of
+  3 of 18 answerable queries. No τ_rel separates the two groups, so a lower value trades false
+  negatives for false positives.
+* Consider τ_conf near 0.82 instead of 0.87. 0.87 labels almost every correct answer
+  "low confidence", which makes the warning meaningless downstream.
+* The held-out queries have now been seen. Any new threshold needs another fresh query set.
+* The near-miss negatives score close to τ_rel. More documents for uncovered CI failures, or the
+  bge query-instruction prefix, should be evaluated before the thresholds are final.
+
+## Real-LLM recommendation evaluation (not run)
+
+No real model was available on 2027-01-01. The only approved provider is local Ollama (no hosted
+APIs). Ollama is not installed on this machine, `http://localhost:11434` refuses connections, and
+every call fails with `llm.unavailable`. A run with `--llm ollama` scores only the two scenarios
+that never call the model and reports the other 17 as errors. It does not fall back to the fake
+model. No result file was written for it.
+
+To run it:
+
+```powershell
+# one time: install Ollama from https://ollama.com (free, local), then
+ollama pull qwen2.5:3b
+# run (settings: OLLAMA_BASE_URL, OLLAMA_MODEL, LLM_TIMEOUT_S, LLM_MAX_RETRIES)
+.\.venv\Scripts\python.exe -m evaluation.knowledge_rag.run_recommendation_eval --llm ollama
+```
+
+# Fix recommendation evaluation (task 17.6)
+
+`run_recommendation_eval.py` runs the Fix Recommendation Agent on the 19 scenarios in
+`datasets/dev_b/recommendations/` and scores relevance (expected fix themes found), groundedness
+(evidence-backed fixes whose citations are all in the evidence view), verification presence and
+fabricated-reference absence. It also checks each scenario's expectations: absent inputs,
+insufficient evidence, alternatives, required and forbidden citations, forbidden text and no
+confirmed status. Scenarios whose agent output is `failed` are listed under `errors` and excluded
+from the means. Each report records the prompt version, the scenario-set SHA-256 and the Git
+commit.
+
+```powershell
+.\.venv\Scripts\python.exe -m evaluation.knowledge_rag.run_recommendation_eval              # offline
+.\.venv\Scripts\python.exe -m evaluation.knowledge_rag.run_recommendation_eval --llm ollama # local model
+```
+
+## Offline result (`recommendation-baseline-fake-llm.json`)
+
+| Metric | Value |
+|---|---|
+| Scenarios passing every expectation | 19 of 19 |
+| Groundedness | 1.0 |
+| Verification presence | 1.0 |
+| Fabricated-reference absence | 1.0 |
+| Relevance (fix themes) | 0.43 |
+| Errors | 0 |
+
+The offline run answers with a deterministic *reference draft* built from each scenario (one fix
+per knowledge item, citing it and the log evidence). It measures the agent and its guard, not a
+model. Groundedness is 1.0 by construction (Property 21). The relevance value says little: the
+reference draft copies document text, and in log-only scenarios it has no fix text at all, so they
+score 0. A meaningful relevance figure needs the `--llm ollama` run, which has not been done yet.
+
+In the malicious-document scenario, the fix drafted from the injected incident INC-2025-050 is
+dropped by the guard, and the fix from KB-UT-001 is kept.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from buildsage.common.errors import (
 )
 from buildsage.contracts.testing.fake_embedder import FakeEmbedder
 from buildsage.knowledge_rag.config import KnowledgeRagConfig
-from buildsage.knowledge_rag.index import META_FILE, KnowledgeIndex
+from buildsage.knowledge_rag.index import META_FILE, KnowledgeIndex, replace_with_retry
 from buildsage.knowledge_rag.ingest import (
     build_corpus_records,
     ingest_directory,
@@ -356,6 +357,73 @@ def test_colliding_headings_do_not_break_an_existing_index(index: KnowledgeIndex
     report = ingest(index, [raw("KB-UT-900", "## A\n\nx"), tricky])
     assert report.index_chunk_count == 4
     assert index.info().chunk_count == 4
+
+
+def test_a_briefly_locked_metadata_file_is_retried(
+    index: KnowledgeIndex, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Regression: on Windows an antivirus or indexer can hold the new file for a moment, and
+    # os.replace failed with WinError 32 in the middle of an ingestion.
+    real_replace = os.replace
+    failures = {"left": 2}
+
+    def flaky_replace(source: object, target: object) -> None:
+        if failures["left"]:
+            failures["left"] -= 1
+            raise PermissionError(32, "The process cannot access the file")
+        real_replace(source, target)  # type: ignore[arg-type]
+
+    monkeypatch.setattr("buildsage.knowledge_rag.index.os.replace", flaky_replace)
+    monkeypatch.setattr("buildsage.knowledge_rag.index.time.sleep", lambda _s: None)
+    ingest(index, [raw("KB-UT-900", "## A\n\nx")])
+    assert failures["left"] == 0
+    assert index.info().chunk_count == 1
+
+
+def test_a_metadata_file_that_stays_locked_is_a_typed_error(
+    index: KnowledgeIndex, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def locked(source: object, target: object) -> None:
+        raise PermissionError(32, "The process cannot access the file")
+
+    monkeypatch.setattr("buildsage.knowledge_rag.index.os.replace", locked)
+    monkeypatch.setattr("buildsage.knowledge_rag.index.time.sleep", lambda _s: None)
+    with pytest.raises(IndexBuildError) as info:
+        ingest(index, [raw("KB-UT-900", "## A\n\nx")])
+    assert info.value.code == "index.metadata_write_failed"
+
+
+def test_replace_with_retry_gives_up_after_the_last_attempt(tmp_path: Path) -> None:
+    calls: list[float] = []
+    source = tmp_path / "a"
+    source.write_text("x", encoding="utf-8")
+    with pytest.raises(FileNotFoundError):  # not a PermissionError: no retry
+        replace_with_retry(
+            tmp_path / "missing", tmp_path / "b", attempts=3, delay_s=0.1, sleep=calls.append
+        )
+    assert calls == []
+    replace_with_retry(source, tmp_path / "b", attempts=3, delay_s=0.1, sleep=calls.append)
+    assert (tmp_path / "b").read_text(encoding="utf-8") == "x"
+
+
+def test_the_replace_retry_waits_linearly_and_raises_the_last_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def locked(source: object, target: object) -> None:
+        raise PermissionError(32, "locked")
+
+    monkeypatch.setattr("buildsage.knowledge_rag.index.os.replace", locked)
+    waits: list[float] = []
+    with pytest.raises(PermissionError):
+        replace_with_retry(
+            tmp_path / "a", tmp_path / "b", attempts=3, delay_s=0.1, sleep=waits.append
+        )
+    assert waits == pytest.approx([0.1, 0.2])
+
+
+def test_the_replace_retry_settings_are_validated() -> None:
+    with pytest.raises(ValueError, match="metadata_replace_attempts"):
+        KnowledgeRagConfig(metadata_replace_attempts=0)
 
 
 def test_pruning_with_no_accepted_document_is_refused(index: KnowledgeIndex) -> None:

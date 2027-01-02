@@ -91,6 +91,25 @@ by evaluation), **Pending** (not decided).
 |---|---|---|---|
 | Tail of oversized logs | `GitHubClient.download_job_log` returns the raw bytes and the client stops after `max_log_bytes + 1`. For a log larger than the limit, the job and log collector (task 6.6) keeps a head window and a "tail" window of that prefix, not of the real log. Failure lines at the end of a very large log are therefore lost. The truncation is recorded honestly (`truncated`, `kept_ranges`). | Add a read-only operation that returns the head and the tail of a job log plus its total size (streamed, keeping only the two windows), or a ranged download. This adds a method to the shared `GitHubClient` protocol and `FakeGitHubClient`. | Both developers (G-6 contract change, `SCHEMA_VERSION` minor bump) |
 
+## Phase 3, Developer B (Knowledge Retrieval and Fix Recommendation agents): proposals that need joint approval
+
+These are behaviors the tasks and design leave open. They are implemented, tested, and can be changed.
+
+| Topic | Proposal | Status |
+|---|---|---|
+| Unsupported or unclassified job (KRA) | No knowledge retrieval. The output is `ok` with one uncited "not searched" finding, following the OD-18 recommendation (b). | Proposed, depends on OD-18 |
+| Partial retrieval failure (KRA) | Any `error` response among the agent's queries makes the output `failed` (FR-13.6). No knowledge is reported from a search that only partly ran. | Proposed |
+| "No relevant knowledge" finding (KRA) | A finding with no citation and status `unverified_possibility`, because the evidence validator would exclude an uncited `confirmed_observation` (P19). The contract has no "process note" kind of finding. | Proposed; see the contract proposal on process findings |
+| Conflicts (KRA) | Every pair of distinct cause groups is reported as a conflict. The model only supplies the wording. A group's cause is kept only when one of its excerpts states it. | Proposed |
+| Unsupported or unclassified job (FRA) | No evidence-backed output, `insufficient_evidence` with what is needed, and no LLM call (OD-18 recommendation). | Proposed, depends on OD-18 |
+| Empty evidence view (FRA) | `insufficient_evidence` with what is needed, and no LLM call. | Proposed |
+| Missing verification step (FRA guard) | The recommendation is dropped. Nothing is added to fill the gap (design: "decided during contracts"). | Proposed |
+| `confirmed_observation` on a recommendation (FRA guard) | Lowered to `evidence_supported_hypothesis`, then checked like any other recommendation. | Proposed |
+| Unsafe text (FRA guard) | A recommendation with a destructive command or an injection phrase (deny-list) is dropped. A second line of defense after prompt framing. | Proposed |
+| Conflicting knowledge (FRA guard) | Recommendations that cite opposite sides of a knowledge conflict are always grouped as alternatives. | Proposed |
+| Recommendation evaluation (17.6) | The offline run answers with a deterministic reference draft built from the scenario. It measures the agent and its guard. Model quality needs the `--llm ollama` run. | Proposed |
+| Knowledge index metadata write (Windows) | The atomic replace of `index_meta*.json` retries on `PermissionError` (WinError 32: an antivirus or indexer holds the new file) and fails as a typed `IndexBuildError` after the last try. The two values are in `KnowledgeRagConfig`, because this is a local file-system wait, not a network retry (OD-12). Moving them into `Settings` is an option if both developers prefer it. `code_rag/index.py` uses the same replace pattern. | Proposed |
+
 ## Still pending
 
 OD-10, OD-14, OD-15, OD-20, Q-1, Q-4 to Q-7, Q-13 and the Code RAG values of OD-11 stay open.
