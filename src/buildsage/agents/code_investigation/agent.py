@@ -32,8 +32,13 @@ Flow of :meth:`CodeInvestigationAgent.run`:
    schema. Code chunks, log facts and log findings reach the model only inside framed data
    blocks. A deterministic guard turns the draft into contract objects:
 
-   * citations may only name code evidence that was shown to the model, or log evidence IDs that
-     occur in the log output's findings;
+   * citations may only name code evidence that was shown to the model, or log evidence IDs of
+     log findings that were shown to it (the ``log_findings`` block, at most
+     ``MAX_LOG_FINDINGS_SHOWN`` findings). When the input has a log evidence view
+     (``evidence_view``, schema 1.2) a log ID must also be in that view: an upstream ID that no
+     view item backs is dropped in every role, and the deterministic findings and mismatches
+     skip it too. Without a view (legacy callers) this trusted check is not possible, so
+     orchestration must pass the view. Log citations are context only either way;
    * ``confirmed_observation`` needs a ``supports`` citation of CODE evidence with a verified
      excerpt, and the finding must be a plain code fact. A finding that links the error to the
      code (draft ``kind`` other than ``code_fact``, any log citation, or causal wording) is never
@@ -274,6 +279,13 @@ def _test_class_names(facts: LogFacts) -> set[str]:
     return names
 
 
+def _backed_log_ids(payload: CodeInvestigationInput) -> frozenset[str] | None:
+    """IDs of the registered log evidence in the input's view, or ``None`` without a view."""
+    if not payload.evidence_view:
+        return None
+    return frozenset(e.evidence_id for e in payload.evidence_view)
+
+
 def _log_texts(findings: Sequence[InvestigationFinding]) -> dict[str, str]:
     """Citable log evidence: its ID and the (normalized) excerpts that the log findings quote."""
     parts: dict[str, list[str]] = {}
@@ -390,8 +402,16 @@ def _origin_tokens(origin: str) -> list[str]:
     return [t for t in dict.fromkeys(tokens) if len(t) >= 4]
 
 
-def _log_ids_for(origin: str, findings: Sequence[InvestigationFinding]) -> tuple[list[str], bool]:
-    """Log evidence IDs of the findings that mention the location. ``False`` means no match."""
+def _log_ids_for(
+    origin: str,
+    findings: Sequence[InvestigationFinding],
+    backed: frozenset[str] | None = None,
+) -> tuple[list[str], bool]:
+    """Log evidence IDs of the findings that mention the location. ``False`` means no match.
+
+    ``backed`` is the set of registered log IDs (the input's evidence view). ``None`` means no
+    view was given, so every upstream ID is kept.
+    """
     tokens = _origin_tokens(origin)
     found: list[str] = []
     for finding in findings:
@@ -399,13 +419,26 @@ def _log_ids_for(origin: str, findings: Sequence[InvestigationFinding]) -> tuple
             [finding.statement, *(c.observed_excerpt or "" for c in finding.citations)]
         )
         if any(token in haystack for token in tokens):
-            found.extend(c.evidence_id for c in finding.citations)
+            found.extend(
+                c.evidence_id
+                for c in finding.citations
+                if backed is None or c.evidence_id in backed
+            )
     unique = list(dict.fromkeys(found))
     return unique[:MAX_MISMATCH_LOG_IDS], bool(unique)
 
 
-def _all_log_ids(findings: Sequence[InvestigationFinding]) -> list[str]:
-    return list(dict.fromkeys(c.evidence_id for f in findings for c in f.citations))
+def _all_log_ids(
+    findings: Sequence[InvestigationFinding], backed: frozenset[str] | None = None
+) -> list[str]:
+    return list(
+        dict.fromkeys(
+            c.evidence_id
+            for f in findings
+            for c in f.citations
+            if backed is None or c.evidence_id in backed
+        )
+    )
 
 
 def _build_mismatches(
@@ -414,14 +447,15 @@ def _build_mismatches(
     repository: str,
     commit_sha: str,
     redactor: Redactor,
+    backed: frozenset[str] | None = None,
 ) -> tuple[tuple[LocationMismatch, ...], list[str]]:
     mismatches: list[LocationMismatch] = []
     notes: list[str] = []
     guessed = 0
     for entry in not_found:
-        ids, matched = _log_ids_for(entry.origin, findings)
+        ids, matched = _log_ids_for(entry.origin, findings, backed)
         if not matched:
-            ids = _all_log_ids(findings)[:MAX_CONTEXT_LOG_IDS]
+            ids = _all_log_ids(findings, backed)[:MAX_CONTEXT_LOG_IDS]
             guessed += 1
         path = next((q.path for q in entry.queries if q.path), None)
         location = _ORIGIN_LOCATION.search(entry.origin)
@@ -467,7 +501,7 @@ def _observation_findings(
         kind = "Test file" if meta is not None and meta.is_test else "File"
         out.append(
             InvestigationFinding(
-                finding_id=f"code.observation.{len(out) + 1}",
+                finding_id=f"code.observation.{job_id}.{len(out) + 1}",
                 job_id=job_id,
                 source=SourceType.CODE,
                 statement=(
@@ -553,21 +587,24 @@ def _test_to_subject(outcome: RetrievalOutcome, facts: LogFacts) -> tuple[CodeRe
 
 
 def _no_code_finding(
-    job_id: int, log_findings: Sequence[InvestigationFinding], has_facts: bool
+    job_id: int,
+    log_findings: Sequence[InvestigationFinding],
+    has_facts: bool,
+    backed: frozenset[str] | None = None,
 ) -> InvestigationFinding:
     """The "no relevant code found" finding (FR-12.9).
 
     It is an ``unverified_possibility``: the index may simply lack the code. It cites, with role
     ``context``, the log evidence that prompted the search, taken from the log output's findings.
     """
-    ids = _all_log_ids(log_findings)[:MAX_CONTEXT_LOG_IDS]
+    ids = _all_log_ids(log_findings, backed)[:MAX_CONTEXT_LOG_IDS]
     reason = (
         "No relevant code was found in the code index for the failure."
         if has_facts
         else "No relevant code was found because the log analysis gave no facts to search with."
     )
     return InvestigationFinding(
-        finding_id="code.no_relevant_code",
+        finding_id=f"code.no_relevant_code.{job_id}",
         job_id=job_id,
         source=SourceType.CODE,
         statement=reason,
@@ -647,7 +684,7 @@ class _Guard:
                 counts["downgraded"] += 1
                 limitations.append(note)
             finding = InvestigationFinding(
-                finding_id=f"code.llm.{len(report.findings) + 1}",
+                finding_id=f"code.llm.{self._job_id}.{len(report.findings) + 1}",
                 job_id=self._job_id,
                 source=SourceType.CODE,
                 statement=statement,
@@ -729,13 +766,18 @@ class _Guard:
             excerpt = self._excerpt(cit.observed_excerpt, source.text)
             if cit.observed_excerpt and excerpt is None:
                 bad_excerpts += 1
-            key = (cit.evidence_id, cit.role.value, excerpt)
+            # Log evidence cannot be verified here (no EvidenceItem behind it), so it is
+            # context only, as the prompt instructs. Only retrieved code can support a claim.
+            role = (
+                CitationRole.CONTEXT
+                if cit.role is CitationRole.SUPPORTS and not source.is_code
+                else cit.role
+            )
+            key = (cit.evidence_id, role.value, excerpt)
             if key in seen or len(out) >= MAX_CITATIONS:
                 continue
             seen.add(key)
-            out.append(
-                Citation(evidence_id=cit.evidence_id, role=cit.role, observed_excerpt=excerpt)
-            )
+            out.append(Citation(evidence_id=cit.evidence_id, role=role, observed_excerpt=excerpt))
         return tuple(out), bad_ids, bad_excerpts
 
     @staticmethod
@@ -1046,7 +1088,15 @@ class CodeInvestigationAgent:
         job_id = payload.job.job_id
         log_findings = payload.log_output.findings
         registry = {e.evidence_id: e for e in outcome.evidence}
+        backed = _backed_log_ids(payload)
         det = _Deterministic()
+        if backed is not None:
+            unbacked = len(_all_log_ids(log_findings)) - len(_all_log_ids(log_findings, backed))
+            if unbacked:
+                det.notes.append(
+                    f"{unbacked} upstream log evidence ID(s) are not in the log evidence view "
+                    "and were not cited."
+                )
         det.locations, notes = _build_locations(outcome, plan, registry, self._redactor)
         det.notes.extend(notes)
         det.mismatches, notes = _build_mismatches(
@@ -1055,12 +1105,13 @@ class CodeInvestigationAgent:
             payload.repository.full_name,
             payload.commit_sha,
             self._redactor,
+            backed,
         )
         det.notes.extend(notes)
         findings = list(_observation_findings(outcome, job_id))
         det.relationships = _test_to_subject(outcome, facts)
         if outcome.status is RetrievalStatus.NO_RELEVANT_RESULTS:
-            findings.append(_no_code_finding(job_id, log_findings, facts != LogFacts()))
+            findings.append(_no_code_finding(job_id, log_findings, facts != LogFacts(), backed))
         det.findings = tuple(findings)
         return det
 
@@ -1138,8 +1189,17 @@ class CodeInvestigationAgent:
             for e in outcome.evidence
             if e.evidence_id in shown
         }
-        for ev_id, text in _log_texts(payload.log_output.findings).items():
-            sources.setdefault(ev_id, _Source(text, False))
+        # Log evidence is citable only when the model was shown it: the findings inside the
+        # ``log_findings`` limit, and the ID must occur in the prompt (the block may be dropped
+        # or cut). Upstream IDs the model never saw are not backed (issue 18.2-A1).
+        shown_log = payload.log_output.findings[:MAX_LOG_FINDINGS_SHOWN]
+        # With a log evidence view (schema 1.2) the ID must also be backed by an item in it. A
+        # fabricated upstream ID is then dropped in every role. Without a view (legacy callers)
+        # the check is not possible: orchestration must pass the view.
+        backed = _backed_log_ids(payload)
+        for ev_id, text in _log_texts(shown_log).items():
+            if (backed is None or ev_id in backed) and ev_id in framed.prompt:
+                sources.setdefault(ev_id, _Source(text, False))
         guard = _Guard(payload.job.job_id, sources, self._redactor)
         report = guard.check(draft, det.findings, det.relationships)
         notes = list(report.notes)

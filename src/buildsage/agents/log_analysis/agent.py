@@ -159,7 +159,7 @@ class _Guard:
                 downgraded += 1
                 limitations.append(note)
             finding = InvestigationFinding(
-                finding_id=f"log.llm.{len(report.findings) + 1}",
+                finding_id=f"log.llm.{self._job_id}.{len(report.findings) + 1}",
                 job_id=self._job_id,
                 source=SourceType.LOG,
                 statement=statement,
