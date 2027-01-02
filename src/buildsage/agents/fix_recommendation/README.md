@@ -37,7 +37,8 @@ ones are listed in `missing_inputs` on the payload and on the envelope (Property
   second line of defense after the framing of untrusted data.
 * Fixes that cite opposite sides of a knowledge conflict are grouped as alternatives.
 * No evidence-backed fix: `insufficient_evidence` with what is needed.
-* IDs (`fix.1`, ...) are assigned by the guard.
+* IDs (`fix.<job_id>.<n>`, for example `fix.2002.1`) are assigned by the guard, so they are unique
+  across a multi-job run. Alternative group IDs (`alt.<n>`) are not validated claims.
 
 ## Tests and evaluation
 

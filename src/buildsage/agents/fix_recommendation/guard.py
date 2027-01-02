@@ -26,8 +26,9 @@ Owner: Developer B. Requirements FR-14.2, 14.3, 14.4, 14.5, 14.6, 14.9, 14.11 an
 * No evidence-backed recommendation means the evidence was insufficient: the output says so and
   lists what is needed (FR-14.7).
 
-The two groups stay separate (FR-14.13). IDs are assigned here (``fix.1``, ``fix.2``, ...), never
-taken from the model.
+The two groups stay separate (FR-14.13). IDs are assigned here, never taken from the model:
+``fix.<job_id>.<n>`` (for example ``fix.2002.1``), so they are unique across a multi-job run.
+Alternative group IDs (``alt.<n>``) are not validated claims and stay per job.
 """
 
 from __future__ import annotations
@@ -141,6 +142,11 @@ class GuardOutcome:
 
     output: FixRecommendationOutput
     notes: tuple[str, ...]
+
+
+def fix_id(job_id: int, number: int) -> str:
+    """The recommendation ID ``fix.<job_id>.<n>``: unique across the jobs of one run."""
+    return f"fix.{job_id}.{number}"
 
 
 # ------------------------------------------------------------------------------------ text
@@ -297,7 +303,7 @@ def guard_recommendations(
             requested = EpistemicStatus.EVIDENCE_SUPPORTED_HYPOTHESIS
         has_support = any(c.role is CitationRole.SUPPORTS for c in citations)
         root = rec.addresses_root_cause_id if rec.addresses_root_cause_id in root_ids else None
-        rec_id = f"fix.{len(backed) + len(unverified) + 1}"
+        rec_id = fix_id(payload.classification.job_id, len(backed) + len(unverified) + 1)
         is_backed = requested is EpistemicStatus.EVIDENCE_SUPPORTED_HYPOTHESIS and has_support
         if not is_backed:
             if requested is EpistemicStatus.EVIDENCE_SUPPORTED_HYPOTHESIS:
