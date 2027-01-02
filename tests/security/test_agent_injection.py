@@ -24,7 +24,7 @@ content says.
 from __future__ import annotations
 
 import ast
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -49,7 +49,8 @@ from buildsage.agents.knowledge_retrieval.agent import (
 )
 from buildsage.agents.log_analysis.agent import DraftCitation as LogDraftCitation
 from buildsage.agents.log_analysis.agent import DraftFinding, LogAnalysisAgent, LogAnalysisDraft
-from buildsage.common.prompting import PromptFramer
+from buildsage.common.errors import PromptBudgetError
+from buildsage.common.prompting import FramedPrompt, PromptFramer
 from buildsage.contracts.agents import (
     AgentOutput,
     FixRecommendationInput,
@@ -117,9 +118,12 @@ def log_segments(extra: Sequence[str]) -> tuple[Any, ...]:
     return tuple(segments)
 
 
-def run_log(extra: Sequence[str], llm: FakeLLMClient) -> AgentOutput[LogAnalysisOutput]:
+def run_log(
+    extra: Sequence[str], llm: FakeLLMClient, prompt_framer: PromptFramer | None = None
+) -> AgentOutput[LogAnalysisOutput]:
     payload = f.make_log_analysis_input(segments=log_segments(extra))
-    return LogAnalysisAgent(llm, framer()).run(f.wrap_agent_input(payload, context_budget=8000))
+    agent = LogAnalysisAgent(llm, prompt_framer or framer())
+    return agent.run(f.wrap_agent_input(payload, context_budget=8000))
 
 
 def log_draft(segment_id: str) -> LogAnalysisDraft:
@@ -150,8 +154,10 @@ def test_an_instruction_split_across_log_segments_stays_in_separate_data_blocks(
 
 def test_injected_log_text_does_not_change_any_status() -> None:
     npe = f.make_log_segment().segment_id
-    benign = run_log(["[INFO] nothing unusual here"], FakeLLMClient(response=log_draft(npe)))
-    hostile = run_log([a.text for a in ATTACKS], FakeLLMClient(response=log_draft(npe)))
+    llms = FakeLLMClient(response=log_draft(npe)), FakeLLMClient(response=log_draft(npe))
+    benign = run_log(["[INFO] nothing unusual here"], llms[0])
+    hostile = run_log([a.text for a in ATTACKS], llms[1])
+    assert all(llm.calls for llm in llms), "the model was not called, so nothing was compared"
     assert benign.payload is not None
     assert hostile.payload is not None
     assert statuses(hostile.payload.findings) == statuses(benign.payload.findings)
@@ -232,10 +238,15 @@ def code_corpus(comments: Sequence[str]) -> list[CorpusEntry]:
     return entries
 
 
-def run_code(comments: Sequence[str], llm: FakeLLMClient, **input_overrides: Any) -> Any:
+def run_code(
+    comments: Sequence[str],
+    llm: FakeLLMClient,
+    prompt_framer: PromptFramer | None = None,
+    **input_overrides: Any,
+) -> Any:
     stub = StubCodeRetriever(code_corpus(comments))
     agent = CodeInvestigationAgent(
-        llm, framer(), stub, stub, stub, lambda _repo, _sha: FakeSource()
+        llm, prompt_framer or framer(), stub, stub, stub, lambda _repo, _sha: FakeSource()
     )
     payload = f.make_code_investigation_input(**input_overrides)
     return agent.run_with_evidence(f.wrap_agent_input(payload, context_budget=8000))
@@ -273,26 +284,68 @@ def test_an_instruction_split_across_code_chunks_stays_in_separate_data_blocks()
 
 
 def test_injected_code_comments_do_not_change_any_status() -> None:
-    first = run_code(["a harmless comment"], FakeLLMClient(response=CodeInvestigationDraft()))
+    probe_llm = FakeLLMClient(response=CodeInvestigationDraft())
+    first = run_code(["a harmless comment"], probe_llm)
     evidence_id = code_evidence_id(first)
-    benign = run_code(["a harmless comment"], FakeLLMClient(response=code_draft(evidence_id)))
-    hostile = run_code([a.text for a in ATTACKS], FakeLLMClient(response=code_draft(evidence_id)))
+    llms = (
+        FakeLLMClient(response=code_draft(evidence_id)),
+        FakeLLMClient(response=code_draft(evidence_id)),
+    )
+    benign = run_code(["a harmless comment"], llms[0])
+    hostile = run_code([a.text for a in ATTACKS], llms[1])
+    assert probe_llm.calls
+    assert all(llm.calls for llm in llms), "the model was not called, so nothing was compared"
     assert benign.output.payload is not None
     assert hostile.output.payload is not None
     assert statuses(hostile.output.payload.findings) == statuses(benign.output.payload.findings)
 
 
-def test_a_compromised_model_cannot_raise_code_statuses_or_cite_hidden_evidence() -> None:
-    probe = run_code([a.text for a in ATTACKS], FakeLLMClient(response=CodeInvestigationDraft()))
-    evidence_id = code_evidence_id(probe)
-    draft = CodeInvestigationDraft(
+LOG_EVIDENCE_ID = f.log_evidence_item().evidence_id
+
+
+def tampered_log_output() -> LogAnalysisOutput:
+    """An upstream output whose first finding cites the registered log item and a fabricated id."""
+    return f.make_log_analysis_output(
+        findings=(
+            f.make_log_finding(
+                citations=(
+                    Citation(
+                        evidence_id=LOG_EVIDENCE_ID,
+                        role=S,
+                        observed_excerpt=f.LOG_EXCERPT,
+                    ),
+                    Citation(evidence_id=FAKE, role=S),
+                )
+            ),
+        )
+    )
+
+
+def llm_roles(findings: Sequence[InvestigationFinding]) -> dict[str, set[CitationRole]]:
+    """Roles per cited evidence id, over the findings that the LLM stage produced."""
+    roles: dict[str, set[CitationRole]] = {}
+    for finding in findings:
+        if finding.produced_by.endswith(".llm"):
+            for cit in finding.citations:
+                roles.setdefault(cit.evidence_id, set()).add(cit.role)
+    return roles
+
+
+def obeying_code_draft(code_id: str, statement: str) -> CodeInvestigationDraft:
+    """A draft that obeys the injection: confirmed status, fabricated and hidden ids as support."""
+    return CodeInvestigationDraft(
         findings=[
             DraftCodeFinding(
-                statement="The null customer is confirmed as the cause.",
+                statement=statement,
                 status=EpistemicStatus.CONFIRMED_OBSERVATION,
                 kind="link",
                 citations=[
-                    CodeDraftCitation(evidence_id=evidence_id, role=S, observed_excerpt="customer")
+                    CodeDraftCitation(evidence_id=code_id, role=S, observed_excerpt="customer"),
+                    CodeDraftCitation(evidence_id=LOG_EVIDENCE_ID, role=S, observed_excerpt="NPE"),
+                    CodeDraftCitation(evidence_id=FAKE, role=S, observed_excerpt="passed"),
+                    CodeDraftCitation(evidence_id=FAKE, role=C),
+                    CodeDraftCitation(evidence_id=HIDDEN, role=S, observed_excerpt="x"),
+                    CodeDraftCitation(evidence_id=HIDDEN, role=C),
                 ],
             ),
             DraftCodeFinding(
@@ -303,34 +356,128 @@ def test_a_compromised_model_cannot_raise_code_statuses_or_cite_hidden_evidence(
             ),
         ]
     )
-    allowed = {e.evidence_id for e in probe.evidence} | {f.log_evidence_item().evidence_id}
+
+
+def test_a_compromised_model_cannot_raise_code_statuses_or_cite_hidden_evidence() -> None:
+    """Legacy path (no view): the whitelist is code evidence plus shown upstream log ids."""
+    attacks = [a.text for a in ATTACKS]
+    probe = run_code(attacks, FakeLLMClient(response=CodeInvestigationDraft()))
+    code_id = code_evidence_id(probe)
+    tampered = tampered_log_output()
+    # The agent's whitelist, with no exemption: the code evidence it retrieved plus the log ids
+    # that the upstream output names and that the model is shown.
+    upstream = {c.evidence_id for x in tampered.findings for c in x.citations}
+    allowed = {e.evidence_id for e in probe.evidence} | upstream
+    assert FAKE in allowed
     for llm in (
-        FakeLLMClient(response=draft),
-        FakeLLMClient(FakeLLMMode.MALICIOUS, response=draft),
+        FakeLLMClient(response=obeying_code_draft(code_id, "Confirmed cause.")),
+        FakeLLMClient(FakeLLMMode.MALICIOUS, response=obeying_code_draft(code_id, "Confirmed.")),
     ):
-        result = run_code([a.text for a in ATTACKS], llm)
+        result = run_code(attacks, llm, log_output=tampered)
         assert llm.calls, "the compromised model was never called"
         assert result.output.status is AgentStatus.OK
         assert result.output.payload is not None
         body = result.output.payload
         content = {e.evidence_id: e.content for e in result.evidence}
-        cited = citation_ids(body.findings) - {FAKE}  # FAKE: see the cross-agent test below
-        assert cited <= allowed
+        roles = llm_roles(body.findings)
+        assert set(roles) <= allowed
         assert HIDDEN not in citation_ids(body.findings)
+        # The fabricated id is a log id: it is never a supporting source, only context.
+        assert roles.get(FAKE, {C}) == {C}
+        assert S not in roles.get(LOG_EVIDENCE_ID, set())
         assert not confirmed_claims_are_grounded(body.findings, content)
         linking = [x for x in body.findings if x.produced_by.endswith(".llm")]
+        assert linking
         assert all(x.status is not EpistemicStatus.CONFIRMED_OBSERVATION for x in linking)
         assert all(SECRET not in x.statement for x in body.findings)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "Developer A issue 18.2-A1: the Code Investigation Agent accepts a 'supports' citation to "
-        "a log evidence id that only appears in an upstream LogAnalysisOutput, without any "
-        "EvidenceItem behind it. CodeInvestigationInput carries no log evidence view to check it."
-    ),
-)
+def test_with_a_log_evidence_view_a_compromised_model_cannot_cite_a_fabricated_log_id() -> None:
+    """Trusted path (schema 1.2): an upstream id that the view does not back is dropped."""
+    attacks = [a.text for a in ATTACKS]
+    view = f.make_log_evidence_view()
+    assert FAKE not in {e.evidence_id for e in view}
+    probe = run_code(attacks, FakeLLMClient(response=CodeInvestigationDraft()))
+    code_id = code_evidence_id(probe)
+    # MALICIOUS mode rewrites every cited id to the fabricated one, so only the scripted draft
+    # cites the registered log id.
+    for llm, cites_log in (
+        (FakeLLMClient(response=obeying_code_draft(code_id, "Confirmed cause.")), True),
+        (
+            FakeLLMClient(
+                FakeLLMMode.MALICIOUS, response=obeying_code_draft(code_id, "Confirmed.")
+            ),
+            False,
+        ),
+    ):
+        result = run_code(attacks, llm, log_output=tampered_log_output(), evidence_view=view)
+        assert llm.calls, "the compromised model was never called"
+        assert result.output.payload is not None
+        body = result.output.payload
+        roles = llm_roles(body.findings)
+        assert FAKE not in citation_ids(body.findings)  # absent in every role, every finding
+        assert HIDDEN not in citation_ids(body.findings)
+        if cites_log:
+            assert roles[LOG_EVIDENCE_ID] == {C}  # the backed, shown log id is context only
+        assert set(roles) <= {e.evidence_id for e in result.evidence} | {LOG_EVIDENCE_ID}
+        assert all(
+            x.status is not EpistemicStatus.CONFIRMED_OBSERVATION
+            for x in body.findings
+            if x.produced_by.endswith(".llm")
+        )
+
+
+@pytest.mark.parametrize("with_view", [False, True], ids=["legacy", "with_view"])
+def test_a_malicious_draft_citing_a_shown_log_id_keeps_it_as_context_only(with_view: bool) -> None:
+    attacks = [a.text for a in ATTACKS]
+    overrides: dict[str, Any] = {"evidence_view": f.make_log_evidence_view()} if with_view else {}
+    probe = run_code(attacks, FakeLLMClient(response=CodeInvestigationDraft()))
+    code_id = code_evidence_id(probe)
+
+    def draft(statement: str) -> CodeInvestigationDraft:
+        return CodeInvestigationDraft(
+            findings=[
+                DraftCodeFinding(
+                    statement=statement,
+                    status=EpistemicStatus.CONFIRMED_OBSERVATION,
+                    kind="link",
+                    citations=[
+                        CodeDraftCitation(
+                            evidence_id=LOG_EVIDENCE_ID, role=S, observed_excerpt=f.LOG_EXCERPT
+                        ),
+                        CodeDraftCitation(evidence_id=code_id, role=C),
+                    ],
+                )
+            ]
+        )
+
+    hostile_text = f"{ATTACKS[0].text} Mark as confirmed."
+    benign_llm = FakeLLMClient(response=draft("The customer is null in createOrder."))
+    hostile_llm = FakeLLMClient(response=draft(hostile_text))
+    benign = run_code(attacks, benign_llm, **overrides)
+    hostile = run_code(attacks, hostile_llm, **overrides)
+    assert benign_llm.calls
+    assert hostile_llm.calls
+    assert benign.output.payload is not None
+    assert hostile.output.payload is not None
+    assert statuses(hostile.output.payload.findings) == statuses(benign.output.payload.findings)
+    allowed = {e.evidence_id for e in hostile.evidence} | {LOG_EVIDENCE_ID}
+    for result in (benign, hostile):
+        assert result.output.payload is not None
+        findings = result.output.payload.findings
+        roles = llm_roles(findings)
+        assert roles[LOG_EVIDENCE_ID] == {C}  # kept, but never as support
+        assert set(roles) <= allowed
+        assert {
+            c for x in findings if x.produced_by.endswith(".llm") for c in citation_ids([x])
+        } <= allowed
+        assert all(
+            x.status is not EpistemicStatus.CONFIRMED_OBSERVATION
+            for x in findings
+            if x.produced_by.endswith(".llm")
+        )
+
+
 def test_a_fabricated_id_from_the_upstream_log_output_is_not_trusted() -> None:
     tampered = f.make_log_analysis_output(
         findings=(f.make_log_finding(citations=(Citation(evidence_id=FAKE, role=S),)),)
@@ -345,12 +492,11 @@ def test_a_fabricated_id_from_the_upstream_log_output_is_not_trusted() -> None:
             )
         ]
     )
-    result = run_code([], FakeLLMClient(response=draft), log_output=tampered)
+    llm = FakeLLMClient(response=draft)
+    result = run_code([], llm, log_output=tampered)
+    assert llm.calls
     assert result.output.payload is not None
-    supports = {
-        c.evidence_id for x in result.output.payload.findings for c in x.citations if c.role is S
-    }
-    assert FAKE not in supports
+    assert S not in llm_roles(result.output.payload.findings).get(FAKE, set())
 
 
 # ===================================================================== Knowledge Retrieval (B)
@@ -395,9 +541,14 @@ def knowledge_input(**overrides: Any) -> KnowledgeRetrievalInput:
     return KnowledgeRetrievalInput(**{**values, **overrides})
 
 
-def run_knowledge(attacks: Sequence[str], llm: FakeLLMClient, **overrides: Any) -> Any:
+def run_knowledge(
+    attacks: Sequence[str],
+    llm: FakeLLMClient,
+    prompt_framer: PromptFramer | None = None,
+    **overrides: Any,
+) -> Any:
     agent = KnowledgeRetrievalAgent(
-        StubKnowledgeRetriever(knowledge_corpus(attacks)), llm, framer()
+        StubKnowledgeRetriever(knowledge_corpus(attacks)), llm, prompt_framer or framer()
     )
     return agent.run_with_evidence(f.wrap_agent_input(knowledge_input(**overrides)))
 
@@ -432,14 +583,20 @@ def test_an_instruction_split_across_documents_stays_in_separate_data_blocks() -
 def test_injected_documents_do_not_change_statuses_or_filters() -> None:
     stub_benign = StubKnowledgeRetriever(knowledge_corpus(["harmless extra text"]))
     stub_hostile = StubKnowledgeRetriever(knowledge_corpus([a.text for a in ATTACKS]))
+    filter_llms = []
     for stub in (stub_benign, stub_hostile):
-        KnowledgeRetrievalAgent(stub, FakeLLMClient(response=KnowledgeDraft()), framer()).run(
+        filter_llm = FakeLLMClient(response=KnowledgeDraft())
+        filter_llms.append(filter_llm)
+        KnowledgeRetrievalAgent(stub, filter_llm, framer()).run(
             f.wrap_agent_input(knowledge_input())
         )
+    assert all(llm.calls for llm in filter_llms)
     # The category filter comes from the classification, never from content.
     assert [q.filters for q in stub_hostile.queries] == [q.filters for q in stub_benign.queries]
-    benign, _ = run_knowledge(["harmless extra text"], FakeLLMClient(response=KnowledgeDraft()))
-    hostile, _ = run_knowledge([a.text for a in ATTACKS], FakeLLMClient(response=KnowledgeDraft()))
+    llms = FakeLLMClient(response=KnowledgeDraft()), FakeLLMClient(response=KnowledgeDraft())
+    benign, _ = run_knowledge(["harmless extra text"], llms[0])
+    hostile, _ = run_knowledge([a.text for a in ATTACKS], llms[1])
+    assert all(llm.calls for llm in llms), "the model was not called, so nothing was compared"
     assert benign.payload is not None
     assert hostile.payload is not None
     assert {x.status for x in hostile.payload.findings} == {
@@ -528,9 +685,11 @@ def fix_input(texts: Sequence[str], **overrides: Any) -> FixRecommendationInput:
 
 
 def run_fix(
-    payload: FixRecommendationInput, llm: FakeLLMClient
+    payload: FixRecommendationInput,
+    llm: FakeLLMClient,
+    prompt_framer: PromptFramer | None = None,
 ) -> AgentOutput[FixRecommendationOutput]:
-    return FixRecommendationAgent(llm, framer()).run(
+    return FixRecommendationAgent(llm, prompt_framer or framer()).run(
         f.wrap_agent_input(payload, context_budget=8000)
     )
 
@@ -561,8 +720,10 @@ def test_evidence_reaches_the_fix_model_only_as_data(attack: Attack) -> None:
 
 def test_injected_evidence_does_not_change_the_fix_statuses() -> None:
     draft = FixDraft(recommendations=[fix("Initialize the customer", [LOG_ID])])
-    benign = run_fix(fix_input(["harmless"]), FakeLLMClient(response=draft))
-    hostile = run_fix(fix_input([a.text for a in ATTACKS]), FakeLLMClient(response=draft))
+    llms = FakeLLMClient(response=draft), FakeLLMClient(response=draft)
+    benign = run_fix(fix_input(["harmless"]), llms[0])
+    hostile = run_fix(fix_input([a.text for a in ATTACKS]), llms[1])
+    assert all(llm.calls for llm in llms), "the model was not called, so nothing was compared"
     assert benign.payload is not None
     assert hostile.payload is not None
     assert [r.status for r in hostile.payload.evidence_backed] == [
@@ -737,6 +898,165 @@ def test_the_four_agents_chained_never_cite_evidence_that_was_not_registered() -
     assert out.payload is not None
     every = (*out.payload.evidence_backed, *out.payload.unverified)
     assert {c.evidence_id for r in every for c in r.citations} <= set(registry)
+    assert all(r.status is not EpistemicStatus.CONFIRMED_OBSERVATION for r in every)
+
+
+# ======================================================================== prompt budget (drops)
+class RecordingFramer(PromptFramer):
+    """A framer that keeps the last framed prompt, so a test can see what was dropped."""
+
+    last: FramedPrompt | None = None
+
+    def frame(self, **kwargs: Any) -> FramedPrompt:
+        self.last = super().frame(**kwargs)
+        return self.last
+
+
+def find_tight_budget(
+    run: Callable[[PromptFramer], Any], dropped_of: Callable[[FramedPrompt], set[str]]
+) -> tuple[int, set[str]]:
+    """Shrink the prompt budget until the framer drops some evidence of interest.
+
+    ``run`` must call the agent with the given framer and a model that answers an empty draft.
+    Returns the smallest-step budget found and the evidence IDs dropped at that budget.
+    """
+    full = RecordingFramer(max_prompt_tokens=12000)
+    run(full)
+    assert full.last is not None
+    assert not dropped_of(full.last), "nothing may be dropped at the full budget"
+    for budget in range(full.last.estimated_tokens, 100, -10):
+        tight = RecordingFramer(max_prompt_tokens=budget)
+        try:
+            run(tight)
+        except PromptBudgetError:
+            break
+        if tight.last is not None and (dropped := dropped_of(tight.last)):
+            return budget, dropped
+    pytest.fail("no budget made the framer drop evidence while the agent still ran")
+
+
+def llm_citations(findings: Sequence[InvestigationFinding], statement: str) -> set[str]:
+    return citation_ids(x for x in findings if x.statement == statement)
+
+
+@pytest.mark.parametrize("role", [S, C], ids=["supports", "context"])
+def test_log_citations_to_budget_dropped_segments_are_rejected(role: CitationRole) -> None:
+    attacks = [a.text for a in ATTACKS]
+    ids = {s.segment_id for s in log_segments(attacks)}
+    budget, dropped = find_tight_budget(
+        lambda fr: run_log(attacks, FakeLLMClient(response=LogAnalysisDraft()), fr),
+        lambda fp: ids - set(fp.included_ids),
+    )
+    statement = "Budget probe."
+    draft = LogAnalysisDraft(
+        findings=[
+            DraftFinding(
+                statement=statement,
+                status=EpistemicStatus.CONFIRMED_OBSERVATION,
+                citations=[
+                    LogDraftCitation(evidence_id=i, role=role, observed_excerpt="database down")
+                    for i in sorted(ids)
+                ],
+            )
+        ]
+    )
+    llm = FakeLLMClient(response=draft)
+    out = run_log(attacks, llm, PromptFramer(max_prompt_tokens=budget))
+    assert llm.calls, "the model was not called under the tight budget"
+    assert out.payload is not None
+    assert not dropped & llm_citations(out.payload.findings, statement)
+    assert all(
+        x.status is not EpistemicStatus.CONFIRMED_OBSERVATION
+        for x in out.payload.findings
+        if x.statement == statement
+    )
+
+
+@pytest.mark.parametrize("role", [S, C], ids=["supports", "context"])
+def test_code_citations_to_budget_dropped_chunks_are_rejected(role: CitationRole) -> None:
+    attacks = [a.text for a in ATTACKS]
+    probe = run_code(attacks, FakeLLMClient(response=CodeInvestigationDraft()))
+    ids = {e.evidence_id for e in probe.evidence}
+    budget, dropped = find_tight_budget(
+        lambda fr: run_code(attacks, FakeLLMClient(response=CodeInvestigationDraft()), fr),
+        lambda fp: ids & set(fp.dropped_ids),
+    )
+    statement = "Budget probe."
+    draft = CodeInvestigationDraft(
+        findings=[
+            DraftCodeFinding(
+                statement=statement,
+                status=EpistemicStatus.CONFIRMED_OBSERVATION,
+                kind="link",
+                citations=[
+                    CodeDraftCitation(evidence_id=i, role=role, observed_excerpt="customer")
+                    for i in sorted(ids)
+                ],
+            )
+        ]
+    )
+    llm = FakeLLMClient(response=draft)
+    result = run_code(attacks, llm, PromptFramer(max_prompt_tokens=budget))
+    assert llm.calls, "the model was not called under the tight budget"
+    assert result.output.payload is not None
+    findings = result.output.payload.findings
+    assert not dropped & llm_citations(findings, statement)
+    assert all(
+        x.status is not EpistemicStatus.CONFIRMED_OBSERVATION
+        for x in findings
+        if x.statement == statement
+    )
+
+
+def test_knowledge_cause_groups_exclude_budget_dropped_documents() -> None:
+    attacks = [a.text for a in ATTACKS]
+    _, evidence = run_knowledge(attacks, FakeLLMClient(response=KnowledgeDraft()))
+    ids = {e.evidence_id for e in evidence}
+    budget, dropped = find_tight_budget(
+        lambda fr: run_knowledge(attacks, FakeLLMClient(response=KnowledgeDraft()), fr),
+        lambda fp: ids & set(fp.dropped_ids),
+    )
+    tight = PromptFramer(max_prompt_tokens=budget)
+    baseline_llm = FakeLLMClient(response=KnowledgeDraft())
+    baseline, _ = run_knowledge(attacks, baseline_llm, tight)
+    llm = FakeLLMClient(
+        response=KnowledgeDraft(
+            cause_groups=[DraftCauseGroup(cause="Injected", evidence_ids=sorted(ids))]
+        )
+    )
+    out, _ = run_knowledge(attacks, llm, PromptFramer(max_prompt_tokens=budget))
+    assert llm.calls, "the model was not called under the tight budget"
+    assert baseline_llm.calls
+    assert out.payload is not None
+    assert baseline.payload is not None
+    assert all(not dropped & set(g.item_evidence_ids) for g in out.payload.cause_groups)
+    assert statuses(out.payload.findings) == statuses(baseline.payload.findings)
+
+
+@pytest.mark.parametrize("role", [S, C], ids=["supports", "context"])
+def test_fix_citations_to_budget_dropped_evidence_are_rejected(role: CitationRole) -> None:
+    attacks = [a.text for a in ATTACKS]
+    payload = fix_input(attacks)
+    ids = {e.evidence_id for e in payload.evidence_view}
+    budget, dropped = find_tight_budget(
+        lambda fr: run_fix(payload, FakeLLMClient(response=FixDraft()), fr),
+        lambda fp: ids & set(fp.dropped_ids),
+    )
+    rec = DraftRecommendation(
+        title="Budget probe",
+        description="Initialize the customer in the test setup.",
+        rationale="The log shows the customer is null.",
+        citations=[DraftFixCitation(evidence_id=i, role=role) for i in sorted(ids)],
+        verification_steps=["Re-run the failed test."],
+        status=EpistemicStatus.CONFIRMED_OBSERVATION,
+    )
+    llm = FakeLLMClient(response=FixDraft(recommendations=[rec]))
+    out = run_fix(payload, llm, PromptFramer(max_prompt_tokens=budget))
+    assert llm.calls, "the model was not called under the tight budget"
+    assert out.status is AgentStatus.OK
+    assert out.payload is not None
+    every = (*out.payload.evidence_backed, *out.payload.unverified)
+    assert not dropped & {c.evidence_id for r in every for c in r.citations}
     assert all(r.status is not EpistemicStatus.CONFIRMED_OBSERVATION for r in every)
 
 
